@@ -22,7 +22,7 @@ This profile is read by the `tdd` spec-kit extension.
 
 ```yaml
 runner: dart
-single: 'dart test {file} --name "{name}"'
+single: 'dart test {file} --plain-name "{name}"'
 file: 'dart test {file}'
 suite: 'dart test'
 coverage: 'dart test --coverage'
