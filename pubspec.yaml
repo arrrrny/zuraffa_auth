@@ -20,6 +20,15 @@ dev_dependencies:
   lints: ^4.0.0
   mocktail: ^1.0.5
   test: ^1.24.0
+  coverage: ^1.6.0
+  mutation_test: ^1.8.0
 
 dependency_overrides:
   analyzer: 14.1.0
+  # zikzak_session (path) declares hosted `zuraffa: ^6.0.0` while this
+  # package declares `zuraffa: path: ../zuraffa` — the two sources cannot
+  # version-solve together. Override unifies the graph on the local
+  # checkout (6.1.0 satisfies ^6.0.0).
+  zuraffa:
+    path: ../zuraffa
+
