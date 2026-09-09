@@ -17,15 +17,18 @@ void registerAndroidAuthDependencies(
   AndroidAuthContext? context,
   Duration? timeout,
 }) {
-  final wired = channel ??
-      AndroidAuthChannel(
-        invoke: (_, __) => throw const AndroidAuthException(
-          'channel_not_wired',
-          'No Android channel was injected — pass one to '
-          'registerAndroidAuthDependencies.',
-          recoverable: false,
-        ),
-      );
+  final wired = (channel == null)
+      ? AndroidAuthChannel(
+          invoke: (_, __) => throw const AndroidAuthException(
+            'channel_not_wired',
+            'No Android channel was injected — pass one to '
+            'registerAndroidAuthDependencies.',
+            recoverable: false,
+          ),
+        )
+      : (timeout == null)
+          ? channel
+          : AndroidAuthChannel(invoke: channel.invoke, timeout: timeout);
   getIt.registerLazySingleton<AuthProvider>(
     () => AndroidCredentialAuthProvider(
       channel: wired,

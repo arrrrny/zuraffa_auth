@@ -43,8 +43,9 @@ class AndroidSecureSessionStore implements SessionPort {
     final keys = (payload?['keys'] as List?) ?? const [];
     final sessions = <PortableSession>[];
     for (final key in keys) {
-      final id = (key as String).substring(keyPrefix.length);
-      final session = await load(id);
+      final name = key as String;
+      if (!name.startsWith(keyPrefix)) continue;
+      final session = await load(name.substring(keyPrefix.length));
       if (session != null) sessions.add(session);
     }
     return sessions;

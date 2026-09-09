@@ -175,6 +175,28 @@ void main() {
       );
     });
 
+    test('composition honors the injected timeout end to end', () async {
+      final getIt = GetIt.asNewInstance();
+      final scripted = _ScriptedChannel(
+        latency: const Duration(milliseconds: 80),
+        handler: (m, a) => <String, Object?>{'ok': true},
+      );
+      registerAndroidAuthDependencies(
+        getIt,
+        channel: AndroidAuthChannel(invoke: scripted.invoke),
+        timeout: const Duration(milliseconds: 10),
+      );
+      final provider = getIt<AuthProvider>();
+      await expectLater(
+        provider.signIn(
+          const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
+        ),
+        throwsA(isA<AndroidAuthException>()
+            .having((e) => e.code, 'code', 'timeout')
+            .having((e) => e.recoverable, 'recoverable', isTrue)),
+      );
+    });
+
     test('the default window is 30 seconds', () {
       expect(AndroidAuthChannel(invoke: (_, __) async => null).timeout,
           const Duration(seconds: 30));
@@ -301,7 +323,11 @@ void main() {
         handler: (m, a) {
           if (m == 'secureKeys') {
             return {
-              'keys': ['auth-session:good', 'auth-session:bad'],
+              'keys': [
+                'auth-session:good',
+                'auth-session:bad',
+                'other:foreign',
+              ],
             };
           }
           if (m == 'secureRead') {
