@@ -2,7 +2,7 @@
 feature: 003-android-auth-adapter
 verdict: PASS
 standard: .specify/extensions/tdd/templates/tdd-test-quality-rubric.md # rubric graded against (toolchain-level)
-verified_at: working-tree @ feat/android-auth-adapter (pre-PR) # audited state
+verified_at: 91b508c # short SHA audited (fix commit; suite re-verified 24+48 green, gates exit 0)
 behaviors: 21
 proven: 21
 likely: 0
