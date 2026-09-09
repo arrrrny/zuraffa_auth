@@ -9,11 +9,7 @@ environment:
 
 dependencies:
   zuraffa: ^6.2.2
-  zikzak_session:
-    hosted:
-      url: https://pub.zuzu.dev
-      name: zikzak_session
-    version: ^0.2.0
+  zikzak_session: ^0.2.0
   zuraffa_auth: ^1.0.0
 
 dev_dependencies:
@@ -21,12 +17,10 @@ dev_dependencies:
   test: ^1.24.0
 
 dependency_overrides:
-  # Local development only — resolve the federated siblings and the
-  # private session store to this checkout; stripped on publish.
+  # Local development only — resolve the app-facing package to this
+  # checkout; stripped on publish.
   zuraffa_auth:
     path: ../zuraffa_auth
-  zikzak_session:
-    path: ../../../zikzak_session
 
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
