@@ -121,3 +121,6 @@ native embedder is a documented method/error protocol.
   declare `afterFirstUnlock` (the composition root's default).
 - The store persists exactly one session namespace (the service prefix);
   multi-account remains out of scope as in the root package's v1.
+- A native `timeout` error code rides FR-003's semantics (recoverable) —
+  the envelope's own timeout window and a native timeout are the same
+  failure class from the app's point of view.
