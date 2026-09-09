@@ -2,7 +2,7 @@
 ///
 /// Pluggable [AuthProvider] adapters (password servers, OAuth IDPs, API
 /// keys, anonymous) behind an [AuthService] that handles token refresh
-/// and persists the session through zikzak_session — so an authenticated
+/// and persists the session through zuraffa_session — so an authenticated
 /// app restarts still signed in.
 ///
 /// ```dart

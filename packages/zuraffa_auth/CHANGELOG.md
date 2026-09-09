@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- **Session layer renamed**: `zikzak_session` →
+  [`zuraffa_session`](https://pub.dev/packages/zuraffa_session) (^1.1.0) —
+  same API, new pub.dev identity aligned with the Zuraffa fleet.
+- `zuraffa` constraint synced to `^6.2.2`.
+
 ## 1.0.0
 
 - **First published release** of the typed authentication layer for the
@@ -8,7 +15,7 @@
   adapters behind a single port, typed `AuthException` vocabulary,
   sign-in / sign-out / restore, current-session access with automatic
   token refresh.
-- **Session persistence via zikzak_session** (`FileSessionStore`): an
+- **Session persistence via zuraffa_session** (`FileSessionStore`): an
   authenticated app restarts still signed in.
 - **Federated platform adapters**: `zuraffa_auth_android`
   (Credential-Manager-shaped provider + encrypted session store),

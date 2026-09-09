@@ -12,7 +12,7 @@ import 'package:zuraffa_auth_macos/src/macos_auth_exception.dart';
 import 'package:zuraffa_auth_macos/src/macos_credential_auth_provider.dart';
 import 'package:zuraffa_auth_macos/src/macos_keychain_session_store.dart';
 import 'package:zuraffa_auth_macos/src/register.dart';
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 
 /// The scripted channel: records calls, replays a scenario
 /// (responses / errors / latencies) — the fake transport standing in for
@@ -581,7 +581,7 @@ void main() {
       // path override resolves the app-facing package for development.
       expect(pubspec.contains('zuraffa_auth: ^1.0.0'), isTrue);
       expect(pubspec.contains('zuraffa: ^6.2.2'), isTrue);
-      expect(pubspec.contains('zikzak_session: ^0.2.0'), isTrue);
+      expect(pubspec.contains('zuraffa_session: ^1.1.0'), isTrue);
       expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
     });
   });

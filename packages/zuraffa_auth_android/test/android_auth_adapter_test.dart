@@ -12,7 +12,7 @@ import 'package:zuraffa_auth_android/src/android_credential_auth_provider.dart';
 import 'package:zuraffa_auth_android/src/android_secure_session_store.dart';
 import 'package:zuraffa_auth_android/src/register.dart';
 import 'package:zuraffa/zuraffa.dart';
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 
 /// The scripted channel: records calls, replays a scenario
 /// (responses / errors / latencies), and asserts expectations — the fake
@@ -544,7 +544,7 @@ void main() {
       // path override resolves the app-facing package for development.
       expect(pubspec.contains('zuraffa_auth: ^1.0.0'), isTrue);
       expect(pubspec.contains('zuraffa: ^6.2.2'), isTrue);
-      expect(pubspec.contains('zikzak_session: ^0.2.0'), isTrue);
+      expect(pubspec.contains('zuraffa_session: ^1.1.0'), isTrue);
       expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
     });
   });

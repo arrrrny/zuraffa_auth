@@ -8,7 +8,7 @@ matrix: `tdd/mutant-run.md`.
 
 ## Baseline
 
-- scaffold: pubspec (path deps `zuraffa_auth` `../../`, `zikzak_session` +
+- scaffold: pubspec (path deps `zuraffa_auth` `../../`, `zuraffa_session` +
   `zuraffa` `../../../`, `analyzer` override — the issue-#1 graph constraint
   applies to the new package graph too), analysis_options (lints/recommended),
   barrel.

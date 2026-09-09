@@ -180,7 +180,7 @@ missing provider over a seeded store and asserting the cleared state.
 
 - Real provider adapters (HTTP/OAuth transports) are out of scope — providers
   are the plug-in seam; their transports live outside this package.
-- `FileSessionStore` internals are zikzak_session's own contract, exercised
+- `FileSessionStore` internals are zuraffa_session's own contract, exercised
   here only through the `SessionPort` it implements.
 - Multi-session / multi-account support is out of scope — the service
   persists exactly one auth session under `sessionKey` in v1.

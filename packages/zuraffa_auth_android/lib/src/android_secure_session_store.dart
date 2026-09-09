@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 
 import 'android_auth_channel.dart';
 
@@ -31,7 +31,7 @@ class AndroidSecureSessionStore implements SessionPort {
     try {
       return PortableSession.fromJson(jsonDecode(value) as Map<String, dynamic>);
     } catch (_) {
-      // SessionPort contract (FR-009 of zikzak_session): a corrupt session
+      // SessionPort contract (FR-009 of zuraffa_session): a corrupt session
       // reports as not-found, never crashes.
       return null;
     }

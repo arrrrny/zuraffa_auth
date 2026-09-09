@@ -1,6 +1,6 @@
 # zuraffa_auth
 
-Typed authentication for the Zuraffa ecosystem — pluggable providers behind a pure-Dart port, with token auto-refresh and session persistence via zikzak_session.
+Typed authentication for the Zuraffa ecosystem — pluggable providers behind a pure-Dart port, with token auto-refresh and session persistence via zuraffa_session.
 
 ## Platform packages
 
@@ -16,7 +16,7 @@ seam (pure Dart; the native embedder is a documented protocol):
 ```dart
 final auth = AuthService(
   providers: [MyPasswordProvider()],   // any AuthProvider adapter
-  sessions: FileSessionStore(storeDir), // persistence via zikzak_session
+  sessions: FileSessionStore(storeDir), // persistence via zuraffa_session
 );
 
 final session = await auth.signIn(kimi,

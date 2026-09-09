@@ -13,7 +13,7 @@ single command (`dart test test/auth_service_suite_test.dart --plain-name
 ## Baseline
 
 - suite: `dart test` -> 11 passed (the shipped `test/auth_test.dart`)
-- dependency state: the tree did not version-solve at all — `zikzak_session`
+- dependency state: the tree did not version-solve at all — `zuraffa_session`
   (path) declares hosted `zuraffa: ^6.0.0` while this package declares
   `zuraffa: path: ../zuraffa`. Unified via `dependency_overrides` on the
   local path checkout first (see the repo's misfire issues; the fix commit

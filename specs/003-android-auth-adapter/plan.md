@@ -14,7 +14,7 @@ Credential-Manager-shaped `AuthProvider`, an EncryptedSharedPreferences-shaped
 | Dimension | Decision |
 | -- | -- |
 | Language/stack | Dart (pure, no Flutter) — platform packages stay in the ecosystem's interface-based style; the channel is injected |
-| New package layout | `packages/zuraffa_auth_android/` with its own pubspec; path deps `zuraffa_auth` (`../../`), `zikzak_session` + `zuraffa` (`../../../`), `analyzer` override (same graph constraint as root — issue #1 precedent) |
+| New package layout | `packages/zuraffa_auth_android/` with its own pubspec; path deps `zuraffa_auth` (`../../`), `zuraffa_session` + `zuraffa` (`../../../`), `analyzer` override (same graph constraint as root — issue #1 precedent) |
 | Test runner | `dart test` (same Dart profile; commands run inside the package dir) |
 | New dependencies | none beyond the path deps; tests use hand-rolled scripted fakes |
 | Protocol | `getCredential` / `refreshCredential` / `revokeCredential` + `secureWrite` / `secureRead` / `secureKeys` / `secureDelete`; errors arrive as `{'error': {'code', 'message'}}` payloads or thrown non-typed exceptions (`channel_error`); store keys under `auth-session:` |
@@ -42,7 +42,7 @@ packages/zuraffa_auth_android/
 
 ## Risks
 
-- Duplicating the zuraffa/zikzak_session version-solve conflict in the new
+- Duplicating the zuraffa/zuraffa_session version-solve conflict in the new
   package graph — mitigated by the same `dependency_overrides` pattern the
   root uses (proven by `dart pub get` in the loop's baseline step).
 - The scripted channel must be the ONLY transport assumption — tests inject

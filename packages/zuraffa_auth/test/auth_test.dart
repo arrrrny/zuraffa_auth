@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 
 /// Spec `001-auth-port` — provider plugin contract, token auto-refresh,
-/// and session persistence through zikzak_session (restart survival).
+/// and session persistence through zuraffa_session (restart survival).
 void main() {
   late FakePasswordProvider provider;
   late FileSessionStore sessionStore;

@@ -56,7 +56,7 @@ change.
 ## Smells
 
 None high. The store swallows corrupt payloads silently by contract
-(zikzak_session's documented FR), not by accident — the comment in `load`
+(zuraffa_session's documented FR), not by accident — the comment in `load`
 names the contract.
 
 ## Verdict

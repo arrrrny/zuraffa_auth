@@ -1,7 +1,7 @@
 name: zuraffa_auth_ios
 description: >-
   iOS adapter for zuraffa_auth — Apple-authorization provider and Keychain session store with a declared accessibility policy.
-version: 1.0.0
+version: 1.1.0
 homepage: https://zuraffa.com
 
 environment:
@@ -9,7 +9,7 @@ environment:
 
 dependencies:
   zuraffa: ^6.2.2
-  zikzak_session: ^0.2.0
+  zuraffa_session: ^1.1.0
   zuraffa_auth: ^1.0.0
 
 dev_dependencies:

@@ -1,6 +1,6 @@
 import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 
 import 'macos_auth_channel.dart';
 import 'macos_auth_context.dart';

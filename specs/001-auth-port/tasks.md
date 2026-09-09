@@ -7,7 +7,7 @@ list → per-cycle red/green/refactor → evidence audit → PR.
 
 ## 1. Baseline hygiene (prerequisite fixes)
 
-- [x] 1.1 Restore dependency resolution: `zikzak_session` (path) declares
+- [x] 1.1 Restore dependency resolution: `zuraffa_session` (path) declares
       hosted `zuraffa: ^6.0.0` while this package declares
       `zuraffa: path: ../zuraffa` — the two sources cannot version-solve.
       Unified via `dependency_overrides` on the local path checkout.

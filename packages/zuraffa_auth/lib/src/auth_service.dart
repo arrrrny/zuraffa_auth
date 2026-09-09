@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 import 'package:zuraffa/zuraffa.dart';
 
 import 'domain/entities/auth_identity/auth_identity.dart';
@@ -12,7 +12,7 @@ import 'domain/permission/auth_provider.dart';
 export 'domain/permission/auth_provider.dart';
 
 /// The app-facing authentication service: provider plugins + token
-/// refresh + session persistence through zikzak_session (spec 001).
+/// refresh + session persistence through zuraffa_session (spec 001).
 ///
 /// ```dart
 /// final auth = AuthService(

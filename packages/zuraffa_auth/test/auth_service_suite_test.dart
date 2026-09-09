@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:test/test.dart';
-import 'package:zikzak_session/zikzak_session.dart';
+import 'package:zuraffa_session/zuraffa_session.dart';
 import 'package:zuraffa/zuraffa.dart' show GetIt;
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 

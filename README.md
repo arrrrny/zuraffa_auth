@@ -3,7 +3,7 @@
 Typed authentication for the
 [Zuraffa](https://pub.dev/packages/zuraffa) ecosystem: pluggable
 providers behind a pure-Dart port, token auto-refresh, and session
-persistence via zikzak_session.
+persistence via zuraffa_session.
 
 ## Packages
 
