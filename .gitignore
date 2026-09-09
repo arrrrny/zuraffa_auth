@@ -7,3 +7,4 @@ build/
 .zfa/
 .zfa.json
 worktrees/
+.specify/feature.json
