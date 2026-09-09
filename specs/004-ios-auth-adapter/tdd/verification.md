@@ -2,7 +2,7 @@
 feature: 004-ios-auth-adapter
 verdict: PASS
 standard: .specify/extensions/tdd/templates/tdd-test-quality-rubric.md # rubric graded against (toolchain-level)
-verified_at: working-tree @ feat/ios-auth-adapter (pre-PR) # audited state
+verified_at: 68894d0 # short SHA audited (fix commit; suite re-verified 25+48 green, gates exit 0)
 behaviors: 22
 proven: 22
 likely: 0
