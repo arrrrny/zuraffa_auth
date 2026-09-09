@@ -2,7 +2,7 @@
 feature: 002-spec-grammar-refit
 verdict: PASS
 standard: .specify/extensions/tdd/templates/tdd-test-quality-rubric.md # rubric graded against (toolchain-level)
-verified_at: working-tree @ feat/spec-grammar-refit (pre-PR) # audited state
+verified_at: 167a0f8 # short SHA audited (the feature branch with review fixes applied; suite re-verified 48 green + gates exit 0 at this state)
 behaviors: 15
 proven: 15
 likely: 0
