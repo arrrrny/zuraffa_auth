@@ -11,8 +11,31 @@ import 'package:zuraffa_auth/src/spec_conformance/spec_conformance.dart';
 ///
 /// Each group asserts ONLY its own grammar element's violations, so a
 /// corruption makes exactly the matching group fail (SC-004).
+/// Locates the monorepo-rooted [relative] path (e.g.
+/// `specs/001-auth-port/spec.md`) by walking up from the current
+/// directory, so the test behaves the same from any working directory
+/// (repo root or `packages/zuraffa_auth`).
+String _repoFilePath(String relative) {
+  var dir = Directory.current;
+  for (;;) {
+    final candidate = File(
+      [dir.path, ...relative.split('/')].join(Platform.pathSeparator),
+    );
+    if (candidate.existsSync()) return candidate.path;
+    final parent = dir.parent;
+    if (parent.path == dir.path) {
+      // Nowhere to walk: let the reader fail with the original relative
+      // path so the error names what was not found.
+      return relative;
+    }
+    dir = parent;
+  }
+}
+
 void main() {
-  final source = SpecSource.fromFile('specs/001-auth-port/spec.md');
+  final source = SpecSource.fromFile(
+    _repoFilePath('specs/001-auth-port/spec.md'),
+  );
 
   /// Fails iff [element] produced any violation naming [marker].
   void expectElementOk(
@@ -32,9 +55,9 @@ void main() {
   }
 
   ConformanceReport check(String markdown) => SpecConformance.check(
-        SpecSource(path: 'fixture', markdown: markdown),
-        topics: [],
-      );
+    SpecSource(path: 'fixture', markdown: markdown),
+    topics: [],
+  );
 
   group('U1: template version pin (FR-001)', () {
     test('the spec pins **Template Version**: zuraffa-1.0', () {
@@ -58,26 +81,21 @@ void main() {
 
   group('U3: resolvable FR traces (FR-003)', () {
     test('seam-exercising FRs carry traces and no trace dangles', () {
-      expectElementOk(
-        SpecConformance.check(source, topics: []),
-        'FR traces',
-        ['traces'],
-      );
+      expectElementOk(SpecConformance.check(source, topics: []), 'FR traces', [
+        'traces',
+      ]);
     });
   });
 
   group('U4: layer contract declarations (FR-004)', () {
-    test(
-      'AuthService, AuthProvider, SessionPort and the composition root '
-      'are declared with name(Params) -> Return signatures',
-      () {
-        expectElementOk(
-          SpecConformance.check(source, topics: []),
-          'Layer Contracts rows',
-          ['Layer Contracts'],
-        );
-      },
-    );
+    test('AuthService, AuthProvider, SessionPort and the composition root '
+        'are declared with name(Params) -> Return signatures', () {
+      expectElementOk(
+        SpecConformance.check(source, topics: []),
+        'Layer Contracts rows',
+        ['Layer Contracts'],
+      );
+    });
   });
 
   group('U5: key entity declarations (FR-005)', () {
@@ -101,14 +119,14 @@ void main() {
   });
 
   group('U7: semantic freeze (FR-007)', () {
-    test('every frozen normative topic of the original FRs is still asserted',
-        () {
-      expectElementOk(
-        SpecConformance.check(source),
-        'semantic freeze',
-        ['frozen normative topic'],
-      );
-    });
+    test(
+      'every frozen normative topic of the original FRs is still asserted',
+      () {
+        expectElementOk(SpecConformance.check(source), 'semantic freeze', [
+          'frozen normative topic',
+        ]);
+      },
+    );
   });
 
   group('U9: qualified trace rows resolve by their row prefix (FR-003 '
@@ -150,10 +168,7 @@ void main() {
         corrupted.violations().any((v) => v.contains('Template Version')),
         isTrue,
       );
-      expect(
-        corrupted.violations().any((v) => v.contains('**Type**')),
-        isTrue,
-      );
+      expect(corrupted.violations().any((v) => v.contains('**Type**')), isTrue);
     });
   });
 
@@ -172,25 +187,24 @@ void main() {
       expect(report.violations(), isEmpty);
     });
 
-    test('never throws on malformed input — every defect becomes a violation',
-        () {
-      for (final variant in <String>['', 'not even markdown', '## FR only']) {
-        final report = check(variant);
-        expect(report.ok, isFalse, reason: variant);
-      }
-    });
+    test(
+      'never throws on malformed input — every defect becomes a violation',
+      () {
+        for (final variant in <String>['', 'not even markdown', '## FR only']) {
+          final report = check(variant);
+          expect(report.ok, isFalse, reason: variant);
+        }
+      },
+    );
 
     test('removing the pin names the Template Version element', () {
       final report = check(
-        fixture.replaceFirst(
-          '**Template Version**: `zuraffa-1.0`',
-          'gone',
-        ),
+        fixture.replaceFirst('**Template Version**: `zuraffa-1.0`', 'gone'),
       );
       expect(
-        report
-            .violations()
-            .any((v) => v.contains('Template Version pin missing')),
+        report.violations().any(
+          (v) => v.contains('Template Version pin missing'),
+        ),
         isTrue,
         reason: report.violations().join(' | '),
       );
@@ -244,8 +258,8 @@ void main() {
       );
       expect(
         report.violations().any(
-              (v) => v.contains('required entity "AuthToken"'),
-            ),
+          (v) => v.contains('required entity "AuthToken"'),
+        ),
         isTrue,
         reason: report.violations().join(' | '),
       );

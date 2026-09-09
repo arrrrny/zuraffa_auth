@@ -8,3 +8,6 @@ build/
 .zfa.json
 worktrees/
 .specify/feature.json
+
+# spec-kit extension catalog cache (generated, refetches itself)
+.specify/extensions/.cache/

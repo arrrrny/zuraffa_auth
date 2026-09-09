@@ -1,29 +1,20 @@
-# zuraffa_auth
+# zuraffa_auth — monorepo
 
-Typed authentication for the Zuraffa ecosystem — pluggable providers behind a pure-Dart port, with token auto-refresh and session persistence via zikzak_session.
+Typed authentication for the
+[Zuraffa](https://pub.dev/packages/zuraffa) ecosystem: pluggable
+providers behind a pure-Dart port, token auto-refresh, and session
+persistence via zikzak_session.
 
-## Platform packages
+## Packages
 
-Typed platform adapters for the native halves, each over one injected channel
-seam (pure Dart; the native embedder is a documented protocol):
+| Package | Description |
+| --- | --- |
+| [`packages/zuraffa_auth`](packages/zuraffa_auth/) | App-facing package: `AuthService`, `AuthProvider` port, session restore + auto-refresh |
+| [`packages/zuraffa_auth_android`](packages/zuraffa_auth_android/) | Android adapter (Credential-Manager-shaped provider + encrypted session store) |
+| [`packages/zuraffa_auth_ios`](packages/zuraffa_auth_ios/) | iOS adapter (Apple-authorization provider + Keychain store) |
+| [`packages/zuraffa_auth_macos`](packages/zuraffa_auth_macos/) | macOS adapter (local-authorization provider + partition-scoped Keychain store) |
 
-- [zuraffa_auth_android](packages/zuraffa_auth_android) — Credential-Manager-shaped provider + encrypted session store
-- [zuraffa_auth_ios](packages/zuraffa_auth_ios) — Apple-authorization provider + Keychain store with a declared accessibility policy
-- [zuraffa_auth_macos](packages/zuraffa_auth_macos) — local-authorization provider + data-protection Keychain store with partition-scoped writes
+Publish from each package directory (`packages/<name>`); the federated
+siblings depend on each other via hosted dependencies.
 
-## Usage
-
-```dart
-final auth = AuthService(
-  providers: [MyPasswordProvider()],   // any AuthProvider adapter
-  sessions: FileSessionStore(storeDir), // persistence via zikzak_session
-);
-
-final session = await auth.signIn(kimi,
-    AuthCredentials(identifier: ada, secret: pw));
-
-// after an app restart:
-final restored = await auth.restore();
-
-// current session — auto-refreshes an expired token:
-final current = await auth.currentSession();
+See [`specs/`](specs/) for the spec-driven development records.

@@ -1,0 +1,23 @@
+# Changelog
+
+## 1.0.0
+
+- **First published release** of the typed authentication layer for the
+  Zuraffa ecosystem (issue #1, publish-ready template alignment).
+- **Pure-Dart `AuthService`** (FR core): pluggable `AuthProvider`
+  adapters behind a single port, typed `AuthException` vocabulary,
+  sign-in / sign-out / restore, current-session access with automatic
+  token refresh.
+- **Session persistence via zikzak_session** (`FileSessionStore`): an
+  authenticated app restarts still signed in.
+- **Federated platform adapters**: `zuraffa_auth_android`
+  (Credential-Manager-shaped provider + encrypted session store),
+  `zuraffa_auth_ios` (Apple-authorization provider + Keychain store
+  with declared accessibility policy), `zuraffa_auth_macos`
+  (local-authorization provider + data-protection Keychain store with
+  partition-scoped writes) — each over one injected channel seam,
+  pure Dart with a documented native embedder protocol.
+- **Built on the published `zuraffa` framework (^6.2.2)**: no local
+  path checkouts, no analyzer overrides.
+- **zfa TDD discipline**: 5 specs (auth-port, grammar refit, android /
+  iOS / macOS adapters) all verified PASS, 48 behaviors green.

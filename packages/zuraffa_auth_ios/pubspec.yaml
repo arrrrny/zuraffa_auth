@@ -1,27 +1,38 @@
 name: zuraffa_auth_ios
-description: Apple-authorization + Keychain adapter for zuraffa_auth — Sign in with Apple-shaped provider and encrypted session store over an injected platform channel.
-version: 0.1.0
-publish_to: none
+description: >-
+  iOS adapter for zuraffa_auth — Apple-authorization provider and Keychain session store with a declared accessibility policy.
+version: 1.0.0
+homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
 
 dependencies:
-  zuraffa:
-    path: ../../../zuraffa
+  zuraffa: ^6.2.2
   zikzak_session:
-    path: ../../../zikzak_session
-  zuraffa_auth:
-    path: ../../
-
-dependency_overrides:
-  analyzer: 14.1.0
-  # Same constraint as the root package (issue #1): zikzak_session (path)
-  # declares hosted `zuraffa: ^6.0.0` while the ecosystem packages are local
-  # checkouts — override unifies the graph on the local checkout.
-  zuraffa:
-    path: ../../../zuraffa
+    hosted:
+      url: https://pub.zuzu.dev
+      name: zikzak_session
+    version: ^0.2.0
+  zuraffa_auth: ^1.0.0
 
 dev_dependencies:
   lints: ^4.0.0
   test: ^1.24.0
+
+dependency_overrides:
+  # Local development only — resolve the federated siblings and the
+  # private session store to this checkout; stripped on publish.
+  zuraffa_auth:
+    path: ../zuraffa_auth
+  zikzak_session:
+    path: ../../../zikzak_session
+
+repository: https://github.com/arrrrny/zuraffa_auth
+issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
+
+topics:
+  - authentication
+  - auth
+  - ios
+  - zuraffa
