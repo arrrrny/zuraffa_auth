@@ -11,9 +11,8 @@ pre-injection copy).
 
 ## Baseline
 
-- suite: `dart test` -> 47 passed (30 auth + init bootstrap + 1 pre-existing? no:
-  30 = 11 shipped + bootstrap + 18 gap suite; baseline before this feature =
-  30). Analyzer clean.
+- suite: `dart test` -> 30 passed (11 shipped + init bootstrap smoke + 18
+  gap-suite tests); `dart analyze` clean.
 - toolchain drift observed (the feature's reason to exist):
   `zfa tdd plan 001-auth-port` -> `contract drift — missing
   **Template Version** marker … No test list was written.`

@@ -151,7 +151,7 @@ missing provider over a seeded store and asserting the cleared state.
 
 **Function**:
 - `AuthService`: `signIn(String, AuthCredentials) -> Future<AuthSession>`, `restore() -> Future<AuthSession?>`, `currentSession({int}) -> Future<AuthSession?>`, `refreshNow() -> Future<AuthSession>`, `signOut() -> Future<void>`
-- `registerAuthDependencies`: `register(GetIt, {SessionPort}) -> void`
+- `registerAuthDependencies`: `register(GetIt, {Iterable<AuthProvider>}, {SessionPort}) -> void`
 
 **Domain**:
 - `AuthProvider`: `signIn(AuthCredentials) -> Future<AuthResult>`, `refresh(AuthToken) -> Future<AuthToken>`, `signOut(AuthToken) -> Future<void>`
@@ -161,9 +161,9 @@ missing provider over a seeded store and asserting the cleared state.
 
 | Entity | Fields | Purpose |
 | -- | -- | -- |
-| AuthToken | `access: String`, `refresh: String`, `expiresAt: DateTime?` | The issued token bundle a provider hands out and refreshes |
-| AuthIdentity | `id: String`, `displayName: String`, `email: String?`, `createdAt: DateTime`, `updatedAt: DateTime` | The canonical, provider-derived user identity |
-| AuthSession | `token: AuthToken`, `identity: AuthIdentity`, `providerId: String` | The persisted unit (token + identity) restored across restarts |
+| AuthToken | `accessToken: String`, `refreshToken: String?`, `tokenType: String`, `expiresAt: int?`, `scope: String?` | The issued token bundle a provider hands out and refreshes |
+| AuthIdentity | `id: String`, `provider: AuthProviderKind`, `displayName: String`, `email: String?`, `subject: String` | The canonical, provider-derived user identity |
+| AuthSession | `id: String`, `token: AuthToken`, `identity: AuthIdentity`, `createdAt: int`, `updatedAt: int` | The persisted unit (token + identity) restored across restarts |
 
 ## Success Criteria *(mandatory)*
 

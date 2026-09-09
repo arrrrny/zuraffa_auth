@@ -101,7 +101,7 @@ A future edit to `specs/001-auth-port/spec.md` (or a copy-paste authoring mistak
 | -- | -- | -- |
 | SpecSource | `path: String`, `markdown: String` | The spec file under audit, loaded from disk |
 | ConformanceReport | `ok: bool`, `violations: List<String>` | One named violation per grammar defect; empty list means conformant |
-| AuthToken | `access: String`, `refresh: String`, `expiresAt: DateTime?` | (declared by the refined 001 spec; re-declared here as a trace target example) |
+| AuthToken | `access: String`, `refresh: String`, `expiresAt: DateTime?` | (carried from the refined 001 spec's entity vocabulary; no FR of this feature traces to it — the row keeps the shared entity names visible for the trace-resolution contract) |
 
 ## Success Criteria *(mandatory)*
 
