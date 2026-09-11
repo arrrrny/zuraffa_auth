@@ -15,7 +15,7 @@ criteria_covered: 6
 mutation_score: 100 # deliberate-mutant sweep 2/2 killed on the new machinery (tdd/mutant-run.md)
 mutants_survived: 0
 suite: platform core 11 passed; android 24; ios 25; macos 26 — all green, analyzers clean; adapter test files byte-for-byte unchanged
-toolchain_gates: "zfa tdd plan 006-platform-core exit 0 (10 behaviors derived, all routes declared); --strict-routing exit 0"
+toolchain_gates: "zfa tdd plan 006-platform-core exit 0 (10 behaviors derived, all routes declared); --strict-routing exit 0 (re-verified after the Cycle 6 trace correction; sibling specs 003/004/005 strict-audited clean too)"
 real_device: "not applicable — pure-Dart envelope machinery over an injected seam; no platform channel is involved"
 ---
 

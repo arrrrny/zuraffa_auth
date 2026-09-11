@@ -55,6 +55,24 @@ mutant matrix: `tdd/mutant-run.md`.
   `timeout`.
 - observed: targeted test failed (code/recoverable mismatch). Reverted.
 
+## Cycle 6 (post-review correction, honest note): the gates, properly run
+
+- The review's FR-001 prose fix was pushed with a gate re-verification whose
+  `--strict-routing` run FAILED — and on inspection, the pre-edit strict
+  claim in this log and `verification.md` had never actually been run (only
+  the plain plan had). Recorded here rather than papered over.
+- Two real toolchain contract points surfaced (correct refusals, each with
+  actionable fix hints — not misfires): (1) strict mode refuses traces to
+  rows declared in OTHER specs (FR-005/FR-006 traced adapter rows from
+  003/004/005 — dangling within this spec); (2) since issue #1480 the plain
+  plan refuses unit FRs with NO declared trace at all (unit-fallback-refused
+  — the legacy fallback can dead-end at make).
+- Resolution: FR-005 now traces `PlatformAuthEnvelope.call` (true — the
+  adapters delegate to it); FR-006 gained the same trace (true — the
+  dependency exists so the channels can delegate). Sibling specs 003/004/005
+  re-audited in sandboxes: strict exits 0 for all three (their claims were
+  true).
+
 ## Final state
 
 - platform core 11, android 24, ios 25, macos 26 — all green, analyzers

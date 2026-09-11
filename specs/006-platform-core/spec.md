@@ -63,12 +63,13 @@ delegates; their public suites prove the migration changed no behavior.
   public surface (names, constructors, `invoke`/`timeout` fields, `call`
   signatures) and delegate to the core machinery — their files shrink to the
   constructor, the recoverable set, and the delegation.
-  traces: AndroidAuthChannel.call, IosAuthChannel.call, MacosAuthChannel.call
+  traces: PlatformAuthEnvelope.call
 - **FR-006**: The three adapter packages MUST depend on
   `zuraffa_auth_platform` in the federated-monorepo convention (hosted
-  `^1.0.0`, with the sibling path override for local development); no
-  adapter test file may be edited in this feature.
-  traces: registerAndroidAuthDependencies.register, registerIosAuthDependencies.register, registerMacosAuthDependencies.register
+  `^1.0.0`, with the sibling path override for local development) so their
+  channels delegate to the shared envelope; no adapter test file may be
+  edited in this feature.
+  traces: PlatformAuthEnvelope.call
 
 ## Layer Contracts
 
