@@ -1,0 +1,32 @@
+name: zuraffa_auth_platform
+description: >-
+  Shared channel-envelope core for the zuraffa_auth platform adapters:
+  decode, typed-error plumbing, and timeout policy over an injected
+  platform channel.
+version: 1.0.0
+homepage: https://zuraffa.com
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  zuraffa: ^6.2.2
+  zuraffa_auth: ^1.0.0
+
+dev_dependencies:
+  lints: ^4.0.0
+  test: ^1.24.0
+
+dependency_overrides:
+  # Local development only — resolve the app-facing package to this
+  # checkout; stripped on publish.
+  zuraffa_auth:
+    path: ../zuraffa_auth
+
+repository: https://github.com/arrrrny/zuraffa_auth
+issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
+
+topics:
+  - authentication
+  - auth
+  - zuraffa
