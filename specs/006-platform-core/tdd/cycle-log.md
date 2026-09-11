@@ -15,11 +15,11 @@ mutant matrix: `tdd/mutant-run.md`.
 ## Cycle 1 (phase 0, natural red)
 
 - test: `packages/zuraffa_auth_platform/test/platform_auth_envelope_test.dart`
-  (12 tests) written first: decode, verbatim unknown codes, no_credentials
+  (11 tests) written first: decode, verbatim unknown codes, no_credentials
   default, data-driven recoverable sets, channel_error/malformed_response,
   timeout, already-typed passthrough, declared contract.
-- red: 10 failed with `UnimplementedError` (machinery absent); the 2 passes
-  are non-subject checks (typedef shape, default window value).
+- red: 10 failed with `UnimplementedError` (machinery absent); the 1 pass is
+  a non-subject check (the default-window value, readable off the stub).
 
 ## Cycle 2 (green): the implementation
 

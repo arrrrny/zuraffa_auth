@@ -35,7 +35,7 @@ delegates; their public suites prove the migration changed no behavior.
 ## Functional Requirements
 
 - **FR-001**: `zuraffa_auth_platform` MUST expose the shared `ChannelInvoke`
-  typedef and the envelope machinery `platformAuthCall` wrapping one platform
+  typedef and the envelope machinery `PlatformAuthEnvelope.call` wrapping one platform
   call: success payloads decode to the returned map, a native error payload
   (carrying `code`/`message`) surfaces as a typed failure, a thrown non-typed
   transport failure wraps as `channel_error` (non-recoverable), a non-map

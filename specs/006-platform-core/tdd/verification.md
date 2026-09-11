@@ -30,7 +30,7 @@ files byte-for-byte unchanged (`git diff master -- packages/*/test/` empty).
 
 ## Test-first evidence
 
-`test/platform_auth_envelope_test.dart` (12 tests) drives every machinery
+`test/platform_auth_envelope_test.dart` (11 tests) drives every machinery
 path directly through an adapter-shaped fake (its own exception type, an
 android-style recoverable set). The red run is the phase-0 baseline; cycles
 in `tdd/cycle-log.md` map behavior → red reason → green change, including
