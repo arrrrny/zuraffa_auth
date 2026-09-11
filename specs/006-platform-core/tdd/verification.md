@@ -2,7 +2,7 @@
 feature: 006-platform-core
 verdict: PASS
 standard: .specify/extensions/tdd/templates/tdd-test-quality-rubric.md # rubric graded against (toolchain-level)
-verified_at: working-tree @ feat/platform-core (pre-PR) # audited state
+verified_at: 993f0b5 # short SHA audited (fix commit; suites re-verified 11+24+25+26 green, gates exit 0)
 behaviors: 10
 proven: 10
 likely: 0
