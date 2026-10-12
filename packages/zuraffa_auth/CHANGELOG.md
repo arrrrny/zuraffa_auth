@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1
+
+- `zuraffa` constraint raised to `^7.0.0` and `zuraffa_session` to `^1.2.1`, so
+  the package resolves alongside zuraffa 7.x consumers.
+- In-family constraints realigned (`zuraffa_auth: ^1.1.1`,
+  `zuraffa_auth_platform: ^1.0.1`).
+
 ## 1.1.0
 
 - **Session layer renamed**: `zikzak_session` →
