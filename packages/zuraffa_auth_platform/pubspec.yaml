@@ -10,12 +10,12 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
-  zuraffa: ^6.2.2
+  zuraffa: ^6.3.0
   zuraffa_auth: ^1.0.0
 
 dev_dependencies:
   lints: ^4.0.0
-  test: ^1.24.0
+  test: ^1.33.0
 
 dependency_overrides:
   # Local development only — resolve the app-facing package to this

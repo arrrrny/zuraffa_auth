@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  get_it: ^9.2.1
+  get_it: ^9.3.0
   zuraffa_auth:
     path: ../
   zuraffa_session: ^1.1.0
