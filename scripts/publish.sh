@@ -6,7 +6,7 @@ set -e
 
 GREEN='\033[0;32m'; BLUE='\033[0;34m'; RED='\033[0;31m'; NC='\033[0m'
 
-PACKAGES_IN_ORDER=("zuraffa_auth" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos")
+PACKAGES_IN_ORDER=("zuraffa_auth" "zuraffa_auth_platform" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos")
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1; pwd -P)"
 
 for pkg in "${PACKAGES_IN_ORDER[@]}"; do

@@ -23,7 +23,7 @@ git checkout -b "$BRANCH" 2>/dev/null || { echo -e "${RED}Branch $BRANCH already
 echo -e "${GREEN}Created branch $BRANCH${NC}"
 
 # Bump every package version and align in-family constraints to ^VERSION.
-for pkg in "zuraffa_auth" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos"; do
+for pkg in "zuraffa_auth" "zuraffa_auth_platform" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos"; do
     pubspec="packages/$pkg/pubspec.yaml"
     sed -i '' -E "s/^version: .*/version: $VERSION/" "$pubspec"
     sed -i '' -E "/^( *zuraffa_auth: \^)/s|.*|  zuraffa_auth: ^$VERSION|" "$pubspec"
@@ -41,7 +41,7 @@ if [ -z "$ENTRY" ]; then
 
 - $LAST_SUBJECT"
 fi
-for pkg in "zuraffa_auth" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos"; do
+for pkg in "zuraffa_auth" "zuraffa_auth_platform" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos"; do
     f="packages/$pkg/CHANGELOG.md"
     grep -q "^## $VERSION" "$f" && continue
     printf '%s\n\n' "$ENTRY" | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"

@@ -1,17 +1,17 @@
 name: zuraffa_auth_android
 description: >-
   Android adapter for zuraffa_auth — Credential-Manager-shaped provider and encrypted session store over an injected platform channel.
-version: 1.1.0
+version: 1.1.1
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
 
 dependencies:
-  zuraffa: ^6.2.2
-  zuraffa_session: ^1.1.0
-  zuraffa_auth: ^1.0.0
-  zuraffa_auth_platform: ^1.0.0
+  zuraffa: ^7.0.0
+  zuraffa_session: ^1.2.1
+  zuraffa_auth: ^1.1.1
+  zuraffa_auth_platform: ^1.0.1
 
 dev_dependencies:
   lints: ^4.0.0

@@ -564,9 +564,10 @@ void main() {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       // The federated siblings publish as hosted packages; the local
       // path override resolves the app-facing package for development.
-      expect(pubspec.contains('zuraffa_auth: ^1.0.0'), isTrue);
-      expect(pubspec.contains('zuraffa: ^6.2.2'), isTrue);
-      expect(pubspec.contains('zuraffa_session: ^1.1.0'), isTrue);
+      expect(pubspec.contains('zuraffa_auth: ^1.1.1'), isTrue);
+      expect(pubspec.contains('zuraffa: ^7.0.0'), isTrue);
+      expect(pubspec.contains('zuraffa_session: ^1.2.1'), isTrue);
+      expect(pubspec.contains('zuraffa_auth_platform: ^1.0.1'), isTrue);
       expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
     });
   });
