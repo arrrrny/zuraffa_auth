@@ -5,11 +5,13 @@
 ## Package Manager
 
 - **Type**: `pub.dev`
-- **Packages** (in publish order — app package first, the federated adapters declare it hosted):
+- **Packages** (in publish order — the app package first, then the platform core
+  it and the adapters depend on, then the federated adapters):
 1. `zuraffa_auth`
-2. `zuraffa_auth_android`
-3. `zuraffa_auth_ios`
-4. `zuraffa_auth_macos`
+2. `zuraffa_auth_platform`
+3. `zuraffa_auth_android`
+4. `zuraffa_auth_ios`
+5. `zuraffa_auth_macos`
 - **All packages are public**
 
 ## Scripts
