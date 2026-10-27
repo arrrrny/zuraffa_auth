@@ -1,14 +1,14 @@
 name: zuraffa_auth_macos
 description: >-
   macOS adapter for zuraffa_auth — local-authorization provider and data-protection Keychain store with partition-scoped writes.
-version: 1.1.1
+version: 7.2.0
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
 
 dependencies:
-  zuraffa: ^7.0.0
+  zuraffa: ^7.2.0
   zuraffa_session: ^1.2.1
   zuraffa_auth: ^1.1.1
   zuraffa_auth_platform: ^1.0.1
@@ -25,6 +25,7 @@ dependency_overrides:
   zuraffa_auth_platform:
     path: ../zuraffa_auth_platform
 
+  xml: 7.1.0
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
 
