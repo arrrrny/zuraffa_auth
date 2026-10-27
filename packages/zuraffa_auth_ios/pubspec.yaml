@@ -9,9 +9,9 @@ environment:
 
 dependencies:
   zuraffa: ^7.2.0
-  zuraffa_session: ^1.2.1
-  zuraffa_auth: ^1.1.1
-  zuraffa_auth_platform: ^1.0.1
+  zuraffa_session: ^7.2.0
+  zuraffa_auth: ^7.2.0
+  zuraffa_auth_platform: ^7.2.0
 
 dev_dependencies:
   lints: ^4.0.0
@@ -34,3 +34,9 @@ topics:
   - auth
   - ios
   - zuraffa
+  zuraffa_session:
+    path: ../../../zuraffa_session
+  zuraffa_session:
+    path: ../../../zuraffa_session
+  zuraffa_session:
+    path: ../../../zuraffa_session
