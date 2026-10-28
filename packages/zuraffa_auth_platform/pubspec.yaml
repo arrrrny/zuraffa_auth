@@ -33,7 +33,3 @@ topics:
   - authentication
   - auth
   - zuraffa
-  zuraffa_session:
-    path: ../../../zuraffa_session
-  zuraffa_session:
-    path: ../../../zuraffa_session
