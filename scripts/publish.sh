@@ -18,7 +18,14 @@ for pkg in "${PACKAGES_IN_ORDER[@]}"; do
     fi
 
     cd "$ROOT_DIR/packages/$pkg"
-    dart pub publish --dry-run || { echo -e "${RED}Dry-run failed for $pkg${NC}"; exit 1; }
+    # --dry-run exits non-zero on warnings too (#19); only validation ERRORS
+    # abort the release. A stale per-package CHANGELOG is the most common
+    # warning and must not block the run.
+    DRY_OUT=$(dart pub publish --dry-run 2>&1) || true
+    echo "$DRY_OUT" | tail -4 | sed 's/^/    /'
+    if echo "$DRY_OUT" | grep -qE "Package has [0-9]+ error|[0-9]+ errors?\.?$"; then
+        echo -e "${RED}Dry-run failed for $pkg (validation errors)${NC}"; exit 1
+    fi
     dart pub publish --force || { echo -e "${RED}Publish failed for $pkg${NC}"; exit 1; }
 
     # Wait for propagation before the dependents publish.

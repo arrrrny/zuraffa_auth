@@ -560,15 +560,38 @@ void main() {
   });
 
   group('package hygiene', () {
+    // The publish graph is asserted structurally against the workspace's own
+    // pubspecs rather than literal version strings (#18): an intentional
+    // dependency bump rewrites those files together, and this test only
+    // requires the family to stay consistent.
+    String constraintOf(String pubspecText, String pkg) {
+      final match = RegExp('^  $pkg: (\\^?\\S+)', multiLine: true)
+          .firstMatch(pubspecText);
+      return match?.group(1) ?? '';
+    }
+
+    String versionOf(String pubspecText) {
+      final match =
+          RegExp('^version: (\\S+)', multiLine: true).firstMatch(pubspecText);
+      return match?.group(1) ?? '';
+    }
+
     test('pubspec pins the expected publish graph', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
+      final app = File('../zuraffa_auth/pubspec.yaml').readAsStringSync();
+      final platform =
+          File('../zuraffa_auth_platform/pubspec.yaml').readAsStringSync();
       // The federated siblings publish as hosted packages; the local
       // path override resolves the app-facing package for development.
-      expect(pubspec.contains('zuraffa_auth: ^1.1.1'), isTrue);
-      expect(pubspec.contains('zuraffa: ^7.0.0'), isTrue);
-      expect(pubspec.contains('zuraffa_session: ^1.2.1'), isTrue);
-      expect(pubspec.contains('zuraffa_auth_platform: ^1.0.1'), isTrue);
       expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
+      // In-family constraints track the app and platform core versions.
+      expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
+      expect(
+          constraintOf(pubspec, 'zuraffa_auth_platform'), '^${versionOf(platform)}');
+      // Platform-core constraints ride along with the app package's own.
+      expect(constraintOf(pubspec, 'zuraffa'), constraintOf(app, 'zuraffa'));
+      expect(constraintOf(pubspec, 'zuraffa_session'),
+          constraintOf(app, 'zuraffa_session'));
     });
   });
 }
