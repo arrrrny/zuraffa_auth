@@ -63,18 +63,11 @@ jobs:
       # resolve to ../../../<name>, which no fresh clone or runner has.
       # Only those two stanzas are dropped; the in-repo dev overrides and
       # the fleet xml pin stay — the package-hygiene tests pin them.
+      # The strip lives in scripts/strip_fleet_overrides.sh: the same blessed
+      # step PUBLISH.md documents for dev clones, pinned by the fresh-clone
+      # hygiene test in zuraffa_auth_platform (#22).
       - name: strip out-of-repo dev overrides (#22)
-        run: |
-          python3 - <<'EOF'
-          import pathlib, re
-          p = pathlib.Path("pubspec.yaml")
-          t = p.read_text()
-          for name in ("zuraffa", "zuraffa_session"):
-              t = re.sub(r"\n  %s:\n    path: \.\./\.\./\.\./%s\n" % (name, name), "\n", t)
-          stray = [line.strip() for line in t.splitlines() if "../../../" in line]
-          assert not stray, "out-of-repo override survived the strip: %s" % "; ".join(stray)
-          p.write_text(t)
-          EOF
+        run: bash "$GITHUB_WORKSPACE/scripts/strip_fleet_overrides.sh" "$GITHUB_WORKSPACE"
 
       # --no-example: the example app is a publish_to:none Flutter demo, not
       # a fleet member; it cannot resolve on a fresh clone (#22) and is not

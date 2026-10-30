@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fresh-clone setup (#22): `scripts/strip_fleet_overrides.sh` is the blessed CI/dev-clone step — it strips only the out-of-repo `zuraffa`/`zuraffa_session` dev path overrides (the sibling checkouts the fleet tooling regenerates) so `pub get`, `analyze`, `test`, and `publish --dry-run` work on any machine; CI runs it before every member job, and a fresh-clone hygiene test in `packages/zuraffa_auth_platform` pins the behavior.
 - Fleet hardening (spec 1205 FR-7…FR-11): new CI workflow (`.github/workflows/test.yml`) runs analyze, test, and a publish dry-run for every federated member, plus a fleet version-consistency check (`scripts/check_fleet_versions.sh`).
 - README gains the platform support matrix, the 7.3.0 install guide, and the adoption note (healthy but unconsumed; criteria for re-adoption into zik_zak).
 - No member version changed: 7.3.0 stands, and releases continue to ship only via the fleet mono bump (`../zuraffa/scripts/update_fleet.sh`).

@@ -29,10 +29,35 @@
 4. `bash scripts/publish.sh` (allow 10-30 min: propagation waits between packages)
 5. `bash scripts/push_to_master.sh -f`
 
+## Fresh clone / CI setup (#22)
+
+The member pubspecs' `dependency_overrides` resolve the family siblings to
+sibling checkouts (`../../../zuraffa`, `../../../zuraffa_session`) that exist
+only side by side on the maintainer machine, and the fleet tooling
+(`../zuraffa/scripts/update_fleet.sh`) regenerates those blocks on every fleet
+bump — the committed stanzas are dev-only, and a pubspec edit here is not
+durable. On any machine without the siblings (a fresh clone or a CI runner),
+strip only those two stanzas before `pub get` / `analyze` / `test` /
+`publish --dry-run`:
+
+```bash
+./scripts/strip_fleet_overrides.sh
+```
+
+The strip is the blessed CI/dev-clone setup: idempotent, safe to run from
+anywhere, and it keeps the in-repo dev overrides (`path: ../zuraffa_auth`,
+`path: ../zuraffa_auth_platform`) and the fleet `xml` pin that the per-member
+package-hygiene tests pin. `.github/workflows/test.yml` runs it before every
+member job, and the fresh-clone hygiene test in
+`packages/zuraffa_auth_platform` pins its behavior. The example app resolves
+after the strip too, but needs the Flutter SDK (`flutter pub get` in
+`packages/zuraffa_auth/example`).
+
 ## Notes
 
 - `zikzak`-style sibling path overrides never need converting: pub ignores `dependency_overrides` when publishing.
 - The example apps resolve siblings through their own `dependency_overrides` and are never published.
+- The out-of-repo sibling stanzas are dev-only (#22): strip them on machines without the sibling checkouts — see "Fresh clone / CI setup" above.
 
 ---
 
