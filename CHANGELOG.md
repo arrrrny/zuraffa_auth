@@ -1,4 +1,4 @@
-## Unreleased - 2026-10-30
+## Unreleased
 
 - Fleet hardening (spec 1205 FR-7…FR-11): new CI workflow (`.github/workflows/test.yml`) runs analyze, test, and a publish dry-run for every federated member, plus a fleet version-consistency check (`scripts/check_fleet_versions.sh`).
 - README gains the platform support matrix, the 7.3.0 install guide, and the adoption note (healthy but unconsumed; criteria for re-adoption into zik_zak).

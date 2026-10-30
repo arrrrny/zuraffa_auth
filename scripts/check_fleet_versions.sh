@@ -32,7 +32,7 @@ for member in "${MEMBERS[@]}"; do
   fi
 done
 
-if ! grep -q -- "$fleet" "$ROOT/README.md"; then
+if ! grep -q -- "zuraffa_auth: ^$fleet" "$ROOT/README.md"; then
   echo "FAIL: README install guide does not mention $fleet" >&2
   fail=1
 fi

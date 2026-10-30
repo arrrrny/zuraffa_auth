@@ -25,7 +25,7 @@ jobs:
     name: fleet version consistency
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: ./scripts/check_fleet_versions.sh
 
   test:
@@ -44,9 +44,9 @@ jobs:
       run:
         working-directory: packages/${{ matrix.package }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -64,7 +64,8 @@ jobs:
           t = p.read_text()
           for name in ("zuraffa", "zuraffa_session"):
               t = re.sub(r"\n  %s:\n    path: \.\./\.\./\.\./%s\n" % (name, name), "\n", t)
-          assert "../../../" not in t, "out-of-repo override survived the strip"
+          stray = [line.strip() for line in t.splitlines() if "../../../" in line]
+          assert not stray, "out-of-repo override survived the strip: %s" % "; ".join(stray)
           p.write_text(t)
           EOF
 
@@ -90,9 +91,20 @@ jobs:
       # "checked-in file is modified" warning.
       - name: publish dry-run (errors block)
         run: |
-          DRY_OUT=$(dart pub publish --dry-run 2>&1) || true
+          DRY_RC=0
+          DRY_OUT=$(dart pub publish --dry-run 2>&1) || DRY_RC=$?
           echo "$DRY_OUT" | tail -10
-          if echo "$DRY_OUT" | grep -qE "Package has [0-9]+ error|[0-9]+ errors?\.?$"; then
+          # pub exits 65 for warnings-only AND for validation errors, so the
+          # exit code alone can't gate. Any other non-zero exit means the
+          # dry-run could not complete (network, proxy, TLS) — fail, don't pass.
+          if [ "$DRY_RC" -ne 0 ] && [ "$DRY_RC" -ne 65 ]; then
+            echo "::error::${{ matrix.package }}: publish dry-run could not run (exit $DRY_RC)"
+            exit 1
+          fi
+          # 3.13.x prints errors as "Package validation found the following N
+          # errors:"; the legacy "Package has N error." summary is gone, and
+          # warnings ("... following N potential issues:") must not match.
+          if echo "$DRY_OUT" | grep -qE "found the following [0-9]+ errors?:|Package has [0-9]+ error"; then
             echo "::error::${{ matrix.package }}: publish dry-run found validation errors"
             exit 1
           fi
