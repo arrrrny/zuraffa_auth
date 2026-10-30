@@ -21,3 +21,4 @@ export 'src/domain/entities/auth_token/auth_token.dart';
 export 'src/domain/entities/auth_identity/auth_identity.dart';
 export 'src/domain/entities/auth_session/auth_session.dart';
 export 'src/auth_service.dart';
+export 'src/firebase/firebase_auth_provider.dart';

@@ -8,6 +8,15 @@ typedef ChannelInvoke = FutureOr<Object?> Function(
   Map<String, Object?> args,
 );
 
+/// The injected event seam (spec 007): the long-lived credential-change
+/// stream behind an adapter's exchange flow — the current credential as the
+/// first emission, then every subsequent change; `null` events are
+/// signed-out.
+typedef ChannelListen = Stream<Object?> Function(
+  String method,
+  Map<String, Object?> args,
+);
+
 /// Builds the calling adapter's own typed exception (FR-002) — the core
 /// never invents an exception type of its own.
 typedef PlatformExceptionFactory = Exception Function(
@@ -51,10 +60,8 @@ class PlatformAuthEnvelope {
   ) async {
     Object? raw;
     try {
-      raw = await Future.sync(() => invoke(method, args)).timeout(
-        timeout,
-        onTimeout: () => throw const _EnvelopeTimeout(),
-      );
+      raw = await Future.sync(() => invoke(method, args))
+          .timeout(timeout, onTimeout: () => throw const _EnvelopeTimeout());
     } on _EnvelopeTimeout {
       throw onTyped(
         'timeout',

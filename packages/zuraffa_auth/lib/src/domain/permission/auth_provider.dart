@@ -62,6 +62,29 @@ abstract class AuthProvider {
   Future<void> signOut(AuthToken token);
 }
 
+/// A provider that can drive a long-lived token-exchange flow (spec 007,
+/// zik_zak spec 1206 FR-7): a storefront backend consumes the provider's
+/// short-lived identity token and exchanges it for its own session.
+///
+/// The capability is deliberately separate from [AuthProvider] — providers
+/// without an exchange flow (password servers, local authorization) don't
+/// carry it — and consumers probe for it:
+///
+/// ```dart
+/// if (provider is CredentialStreamProvider) {
+///   provider.credentialStream.listen(exchange);
+/// }
+/// ```
+abstract class CredentialStreamProvider {
+  /// Broadcast stream of the provider's current credential: the current
+  /// [AuthResult] arrives on subscription, every subsequent change arrives
+  /// as it happens, and a `null` element is signed-out. For exchange flows
+  /// the identity token is the result token's [AuthToken.accessToken]
+  /// (short-lived JWT the backend verifies) and [AuthResult.subject] is the
+  /// provider-assigned user id.
+  Stream<AuthResult?> get credentialStream;
+}
+
 /// Recoverable, typed auth error.
 class AuthException implements Exception {
   /// Machine-readable reason, stable across releases.
