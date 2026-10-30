@@ -1,0 +1,110 @@
+name: test
+
+# Fleet hardening (issue #20, spec 1205 FR-7): analyze + test + publish
+# dry-run for every federated member, modeled on zuraffa_intents'
+# .github/workflows/test.yml but as a package matrix so a failing member
+# is named by its job (spec 1205 US4).
+#
+# Single ubuntu lane: nothing in these packages is platform-conditional —
+# lib/ and test/ are pure Dart (dart:io is used only for files/paths, no
+# Platform.is* branches) — so one OS exercises the same logic both would.
+# If platform-conditional logic lands, switch to the ubuntu+macos matrix
+# the way zuraffa_intents' workflow does (its header comment documents why).
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fleet-version-consistency:
+    # Spec 1205 FR-11: the mono version policy is a gate, not prose.
+    name: fleet version consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: ./scripts/check_fleet_versions.sh
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - zuraffa_auth
+          - zuraffa_auth_platform
+          - zuraffa_auth_android
+          - zuraffa_auth_ios
+          - zuraffa_auth_macos
+    name: ${{ matrix.package }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      # Dev-only path overrides point at sibling checkouts that exist only
+      # on the maintainer machine (#22): `zuraffa` and `zuraffa_session`
+      # resolve to ../../../<name>, which no fresh clone or runner has.
+      # Only those two stanzas are dropped; the in-repo dev overrides and
+      # the fleet xml pin stay — the package-hygiene tests pin them.
+      - name: strip out-of-repo dev overrides (#22)
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re
+          p = pathlib.Path("pubspec.yaml")
+          t = p.read_text()
+          for name in ("zuraffa", "zuraffa_session"):
+              t = re.sub(r"\n  %s:\n    path: \.\./\.\./\.\./%s\n" % (name, name), "\n", t)
+          stray = [line.strip() for line in t.splitlines() if "../../../" in line]
+          assert not stray, "out-of-repo override survived the strip: %s" % "; ".join(stray)
+          p.write_text(t)
+          EOF
+
+      # --no-example: the example app is a publish_to:none Flutter demo, not
+      # a fleet member; it cannot resolve on a fresh clone (#22) and is not
+      # part of member CI.
+      - name: dart pub get
+        run: dart pub get --no-example
+
+      # lib+test scope: the example app carries pre-existing analyzer noise
+      # and is excluded above.
+      - name: dart analyze
+        run: dart analyze --fatal-infos lib test
+
+      # Fleet guard: test concurrency capped at 2 (AGENTS.md).
+      - name: dart test
+        run: dart test -j 2
+
+      # publish.sh's policy (#19): the dry-run exits non-zero on warnings
+      # too (a stale per-package CHANGELOG is the usual one), so the gate —
+      # like the release script — blocks on validation errors only. The
+      # strip above also dirties the pubspec, which adds a benign
+      # "checked-in file is modified" warning.
+      - name: publish dry-run (errors block)
+        run: |
+          DRY_RC=0
+          DRY_OUT=$(dart pub publish --dry-run 2>&1) || DRY_RC=$?
+          echo "$DRY_OUT" | tail -10
+          # pub exits 65 for warnings-only AND for validation errors, so the
+          # exit code alone can't gate. Any other non-zero exit means the
+          # dry-run could not complete (network, proxy, TLS) — fail, don't pass.
+          if [ "$DRY_RC" -ne 0 ] && [ "$DRY_RC" -ne 65 ]; then
+            echo "::error::${{ matrix.package }}: publish dry-run could not run (exit $DRY_RC)"
+            exit 1
+          fi
+          # 3.13.x prints errors as "Package validation found the following N
+          # errors:"; the legacy "Package has N error." summary is gone, and
+          # warnings ("... following N potential issues:") must not match.
+          if echo "$DRY_OUT" | grep -qE "found the following [0-9]+ errors?:|Package has [0-9]+ error"; then
+            echo "::error::${{ matrix.package }}: publish dry-run found validation errors"
+            exit 1
+          fi
