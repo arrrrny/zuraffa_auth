@@ -9,11 +9,12 @@ persistence via zuraffa_session.
 
 | Package | Description |
 | --- | --- |
-| [`packages/zuraffa_auth`](packages/zuraffa_auth/) | App-facing package: `AuthService`, `AuthProvider` port, session restore + auto-refresh |
+| [`packages/zuraffa_auth`](packages/zuraffa_auth/) | App-facing package: `AuthService`, `AuthProvider` port, session restore + auto-refresh, the Firebase provider's pure-Dart core |
 | [`packages/zuraffa_auth_platform`](packages/zuraffa_auth_platform/) | Shared channel-envelope core for the adapters: decode, typed-error plumbing, timeout policy |
 | [`packages/zuraffa_auth_android`](packages/zuraffa_auth_android/) | Android adapter (Credential-Manager-shaped provider + encrypted session store) |
 | [`packages/zuraffa_auth_ios`](packages/zuraffa_auth_ios/) | iOS adapter (Apple-authorization provider + Keychain store) |
 | [`packages/zuraffa_auth_macos`](packages/zuraffa_auth_macos/) | macOS adapter (local-authorization provider + partition-scoped Keychain store) |
+| [`packages/zuraffa_auth_firebase`](packages/zuraffa_auth_firebase/) | Firebase adapter (anonymous/Google/Apple on the port + the credential stream token exchanges consume) |
 
 ## Platform support
 
@@ -24,11 +25,13 @@ persistence via zuraffa_session.
 | `zuraffa_auth_android` | ✅ | — | — | — |
 | `zuraffa_auth_ios` | — | ✅ | — | — |
 | `zuraffa_auth_macos` | — | — | ✅ | — |
+| `zuraffa_auth_firebase` | ✅ | ✅ | ✅ | — |
 
 `zuraffa_auth` and `zuraffa_auth_platform` are pure Dart and run anywhere
 Dart does; the adapters inject the platform channel, so shipping auth on a
 platform means adding that platform's adapter next to the app-facing
-package.
+package. `zuraffa_auth_firebase` is a Flutter package — its sign-in core is
+pure Dart, but it carries the plugin plumbing and runs where Firebase does.
 
 ## Install (fleet 7.3.0)
 
@@ -44,7 +47,14 @@ dependencies:
   zuraffa_auth_android: ^7.3.0
   zuraffa_auth_ios: ^7.3.0
   zuraffa_auth_macos: ^7.3.0
+  # or the Firebase adapter — it pulls firebase_auth/google_sign_in/
+  # sign_in_with_apple so the app never imports them directly:
+  zuraffa_auth_firebase: ^7.3.0
 ```
+
+The Firebase adapter's real-project setup (Firebase project, Google/Apple
+plumbing, credential-stream wiring) is documented in its
+[README](packages/zuraffa_auth_firebase/README.md).
 
 ## Adoption status
 

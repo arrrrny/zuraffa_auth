@@ -6,7 +6,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
-MEMBERS=(zuraffa_auth zuraffa_auth_platform zuraffa_auth_android zuraffa_auth_ios zuraffa_auth_macos)
+MEMBERS=(zuraffa_auth zuraffa_auth_platform zuraffa_auth_android zuraffa_auth_ios zuraffa_auth_macos zuraffa_auth_firebase)
 
 version_of() {
   sed -n 's/^version: //p' "$ROOT/packages/$1/pubspec.yaml" | head -1 | tr -d '[:space:]'
