@@ -111,22 +111,25 @@ class FirebaseAuthProvider implements AuthProvider, CredentialStreamProvider {
     } catch (_) {}
   }
 
-  /// The last credential snapshot (possibly signed-out), replayed to later
-  /// subscribers of [credentialStream].
-  AuthResult? _lastCredential;
-  bool _hasLastCredential = false;
-
   @override
   Stream<AuthResult?> get credentialStream => Stream.multi((controller) {
-    // Replay the last snapshot so a later subscriber (the vendure
-    // exchange re-subscribing after offline mode) doesn't wait cold;
-    // the gateway's protocol delivers the current credential as its
-    // first emission either way.
-    if (_hasLastCredential) controller.add(_lastCredential);
+    // No manual replay on top of the gateway protocol: `events` delivers
+    // the current credential as its first emission (the plugins gateway
+    // wraps firebase_auth's idTokenChanges, which fires the current user on
+    // listen), so a re-subscribing consumer — the vendure exchange after
+    // offline mode — receives the current credential exactly once.
     final sub = gateway.events('credentialChanges', const {}).listen((event) {
-      final snapshot = _snapshotFrom(event);
-      _lastCredential = snapshot;
-      _hasLastCredential = true;
+      // _snapshotFrom throws for a malformed event; a throw from a data
+      // handler would escape as an unhandled zone error (and stop the
+      // stream) instead of reaching the consumer's onError, so surface it
+      // typed on the stream.
+      final AuthResult? snapshot;
+      try {
+        snapshot = _snapshotFrom(event);
+      } catch (e) {
+        controller.addError(e);
+        return;
+      }
       controller.add(snapshot);
     }, onError: controller.addError);
     controller.onCancel = () => sub.cancel();

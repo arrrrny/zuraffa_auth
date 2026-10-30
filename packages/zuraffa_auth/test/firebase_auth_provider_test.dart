@@ -188,27 +188,62 @@ void main() {
       await sub.cancel();
     });
 
-    test('the last snapshot is replayed to a later subscriber', () async {
-      final provider = providerOf(FirebaseSignInMethod.anonymous);
-      final first = <Object?>[];
-      final sub1 = provider.credentialStream.listen(first.add);
-      await _pump();
-      gateway.emit(_payload(uid: 'anon-1', idToken: 'id-1'));
-      await _pump();
-      await sub1.cancel();
+    test(
+      'a re-subscribing listener receives the current credential exactly once',
+      () async {
+        // The gateway protocol's current-first emission (the real plugins
+        // gateway wraps firebase_auth's idTokenChanges, which fires the
+        // current user on listen) is what hands the credential to the
+        // re-subscribing exchange — the provider must not replay a snapshot
+        // on top of it.
+        gateway.replayCurrentFirst = true;
+        final provider = providerOf(FirebaseSignInMethod.anonymous);
+        final first = <Object?>[];
+        final sub1 = provider.credentialStream.listen(first.add);
+        await _pump();
+        gateway.emit(_payload(uid: 'anon-1', idToken: 'id-1'));
+        await _pump();
+        await sub1.cancel();
 
-      final second = <Object?>[];
-      final sub2 = provider.credentialStream.listen(second.add);
-      await _pump();
+        final second = <Object?>[];
+        final sub2 = provider.credentialStream.listen(second.add);
+        await _pump();
 
-      expect(
-        second,
-        isNotEmpty,
-        reason: 'the vendure exchange re-subscribes and must not wait cold',
-      );
-      expect((second.first! as AuthResult).token.accessToken, 'id-1');
-      await sub2.cancel();
-    });
+        expect(
+          second,
+          hasLength(1),
+          reason:
+              'the gateway replays the current credential first; the '
+              'provider must not deliver it a second time',
+        );
+        expect((second.single! as AuthResult).token.accessToken, 'id-1');
+        await sub2.cancel();
+      },
+    );
+
+    test(
+      'a malformed (non-map) event surfaces typed via onError, not as a zone error',
+      () async {
+        final provider = providerOf(FirebaseSignInMethod.anonymous);
+        Object? error;
+        final sub = provider.credentialStream.listen(
+          (_) {},
+          onError: (Object e) => error = e,
+        );
+        await _pump();
+
+        gateway.emit('not-a-map');
+        await _pump();
+
+        expect(
+          error,
+          isA<FirebaseAuthException>()
+              .having((e) => e.code, 'code', 'malformed_response')
+              .having((e) => e.recoverable, 'recoverable', isFalse),
+        );
+        await sub.cancel();
+      },
+    );
 
     test('stream errors surface typed, not swallowed', () async {
       final provider = providerOf(FirebaseSignInMethod.anonymous);
@@ -386,7 +421,23 @@ class FakeFirebaseGateway implements FirebaseAuthGateway {
 
   final _events = StreamController<Object?>.broadcast();
 
-  void emit(Object? event) => _events.add(event);
+  /// The last [emit]ted event — replayed to fresh listeners when
+  /// [replayCurrentFirst] is on.
+  Object? _lastEvent;
+  bool _hasLastEvent = false;
+
+  /// When true, [events] honors the gateway protocol's current-first
+  /// emission (the real plugins gateway wraps firebase_auth's
+  /// `idTokenChanges`, which fires the current user on listen): a fresh
+  /// listener receives [_lastEvent] before live events. Off by default so
+  /// the other tests script a bare live stream.
+  bool replayCurrentFirst = false;
+
+  void emit(Object? event) {
+    _lastEvent = event;
+    _hasLastEvent = true;
+    _events.add(event);
+  }
 
   void emitError(Object error) => _events.addError(error);
 
@@ -404,7 +455,15 @@ class FakeFirebaseGateway implements FirebaseAuthGateway {
   @override
   Stream<Object?> events(String method, Map<String, Object?> args) {
     listens.add(method);
-    return _events.stream;
+    if (!replayCurrentFirst || !_hasLastEvent) return _events.stream;
+    return Stream.multi((controller) {
+      controller.add(_lastEvent);
+      final sub = _events.stream.listen(
+        controller.add,
+        onError: controller.addError,
+      );
+      controller.onCancel = sub.cancel;
+    });
   }
 }
 

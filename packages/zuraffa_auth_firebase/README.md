@@ -44,10 +44,10 @@ if (provider is CredentialStreamProvider) {
 `CredentialStreamProvider.credentialStream` is a broadcast stream of
 `AuthResult?`:
 
-- the **current credential arrives on subscription** (the gateway protocol's
-  first emission, mirroring firebase_auth's `idTokenChanges`), and the last
-  snapshot is replayed to later subscribers (the exchange re-subscribing
-  after offline mode must not wait cold);
+- the **current credential arrives on subscription** — exactly once, as the
+  gateway protocol's first emission (mirroring firebase_auth's
+  `idTokenChanges`): the exchange re-subscribing after offline mode never
+  waits cold and never receives the same credential twice;
 - every subsequent change arrives as it happens — sign-in, token refresh
   (the gateway force-refreshes on the provider's `refresh`), and sign-out;
 - a `null` element is **signed-out** — the same shape
