@@ -56,6 +56,29 @@ The Firebase adapter's real-project setup (Firebase project, Google/Apple
 plumbing, credential-stream wiring) is documented in its
 [README](packages/zuraffa_auth_firebase/README.md).
 
+## Developing from a fresh clone
+
+The member pubspecs carry dev-only `dependency_overrides` that point the
+family siblings (`zuraffa`, `zuraffa_session`) at checkouts sitting side by
+side on the maintainer machine. On any machine without them — a fresh clone
+or a CI runner — strip those two stanzas once before `pub get`, `analyze`,
+`test`, or a `publish --dry-run`:
+
+```bash
+./scripts/strip_fleet_overrides.sh
+# pure-Dart members resolve with the dart toolchain:
+for d in packages/zuraffa_auth packages/zuraffa_auth_platform \
+         packages/zuraffa_auth_android packages/zuraffa_auth_ios \
+         packages/zuraffa_auth_macos; do (cd "$d" && dart pub get --no-example); done
+# the Flutter member and the example app need the Flutter SDK:
+(cd packages/zuraffa_auth_firebase && flutter pub get)
+(cd packages/zuraffa_auth/example && flutter pub get)
+```
+
+The strip is idempotent and touches only the two out-of-repo stanzas; the
+in-repo dev overrides and the fleet `xml` pin stay
+([PUBLISH.md](PUBLISH.md), [#22](https://github.com/arrrrny/zuraffa_auth/issues/22)).
+
 ## Adoption status
 
 Healthy but unconsumed: the package builds, tests, and publishes as a
