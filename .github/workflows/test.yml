@@ -38,8 +38,15 @@ jobs:
           - zuraffa_auth_android
           - zuraffa_auth_ios
           - zuraffa_auth_macos
+          # The one Flutter member (issue #21): plugin plumbing that cannot
+          # resolve under plain `dart` tooling — its lib/test behavior is
+          # still pure Dart (scripted seams, no live Firebase) and runs
+          # through the flutter lane below.
+          - zuraffa_auth_firebase
     name: ${{ matrix.package }}
     runs-on: ubuntu-latest
+    env:
+      IS_FLUTTER_MEMBER: ${{ matrix.package == 'zuraffa_auth_firebase' }}
     defaults:
       run:
         working-directory: packages/${{ matrix.package }}
@@ -72,17 +79,32 @@ jobs:
       # --no-example: the example app is a publish_to:none Flutter demo, not
       # a fleet member; it cannot resolve on a fresh clone (#22) and is not
       # part of member CI.
-      - name: dart pub get
-        run: dart pub get --no-example
+      - name: pub get
+        run: |
+          if [ "$IS_FLUTTER_MEMBER" = "true" ]; then
+            flutter pub get
+          else
+            dart pub get --no-example
+          fi
 
       # lib+test scope: the example app carries pre-existing analyzer noise
       # and is excluded above.
-      - name: dart analyze
-        run: dart analyze --fatal-infos lib test
+      - name: analyze
+        run: |
+          if [ "$IS_FLUTTER_MEMBER" = "true" ]; then
+            flutter analyze --fatal-infos
+          else
+            dart analyze --fatal-infos lib test
+          fi
 
       # Fleet guard: test concurrency capped at 2 (AGENTS.md).
-      - name: dart test
-        run: dart test -j 2
+      - name: test
+        run: |
+          if [ "$IS_FLUTTER_MEMBER" = "true" ]; then
+            flutter test --concurrency=2
+          else
+            dart test -j 2
+          fi
 
       # publish.sh's policy (#19): the dry-run exits non-zero on warnings
       # too (a stale per-package CHANGELOG is the usual one), so the gate —
