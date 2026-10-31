@@ -1,3 +1,7 @@
+## 7.3.2 - 2026-10-31
+
+Mono-version fleet alignment to 7.3.2: outbound send port lands in zuraffa_intents (shareText/shareFiles behind ShareIntentService); the whole family ships at one version.
+
 ## 1.0.1
 
 - `zuraffa` constraint raised to `^7.0.0` and `zuraffa_auth` to `^1.1.1`. This
