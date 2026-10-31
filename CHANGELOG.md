@@ -1,3 +1,7 @@
+## 7.3.2 - 2026-10-31
+
+Mono-version fleet alignment to 7.3.2: outbound send port lands in zuraffa_intents (shareText/shareFiles behind ShareIntentService); the whole family ships at one version.
+
 ## Unreleased
 
 - Fresh-clone setup (#22): `scripts/strip_fleet_overrides.sh` is the blessed CI/dev-clone step — it strips only the out-of-repo `zuraffa`/`zuraffa_session` dev path overrides (the sibling checkouts the fleet tooling regenerates) so `pub get`, `analyze`, `test`, and `publish --dry-run` work on any machine; CI runs it before every member job, and a fresh-clone hygiene test in `packages/zuraffa_auth_platform` pins the behavior.
