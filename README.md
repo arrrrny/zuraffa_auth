@@ -42,14 +42,14 @@ never publish a member on its own.
 
 ```yaml
 dependencies:
-  zuraffa_auth: ^7.3.0
+  zuraffa_auth: ^7.3.2
   # add the adapter(s) for the platforms you ship:
-  zuraffa_auth_android: ^7.3.0
-  zuraffa_auth_ios: ^7.3.0
-  zuraffa_auth_macos: ^7.3.0
+  zuraffa_auth_android: ^7.3.2
+  zuraffa_auth_ios: ^7.3.2
+  zuraffa_auth_macos: ^7.3.2
   # or the Firebase adapter — it pulls firebase_auth/google_sign_in/
   # sign_in_with_apple so the app never imports them directly:
-  zuraffa_auth_firebase: ^7.3.0
+  zuraffa_auth_firebase: ^7.3.2
 ```
 
 The Firebase adapter's real-project setup (Firebase project, Google/Apple
