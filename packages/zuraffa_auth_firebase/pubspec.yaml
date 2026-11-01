@@ -28,14 +28,6 @@ dev_dependencies:
   test: ^1.33.0
 
 dependency_overrides:
-  # Local development only — resolve the app-facing package and the shared
-  # platform core to this checkout (the Firebase port surface ships with the
-  # next family bump); stripped on publish. Unlike the sibling adapters'
-  # overrides these paths are inside the repo, so they resolve in every clone.
-  zuraffa_auth:
-    path: ../zuraffa_auth
-  zuraffa_auth_platform:
-    path: ../zuraffa_auth_platform
   xml: 7.1.0
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
