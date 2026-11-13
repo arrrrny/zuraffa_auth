@@ -1,7 +1,7 @@
 name: zuraffa_auth_example
 description: "Demonstrates every zuraffa_auth operation end to end on android, ios and macos."
 publish_to: 'none'
-version: 7.4.1
+version: 7.4.2
 
 environment:
   sdk: ^3.13.2
@@ -12,7 +12,7 @@ dependencies:
   get_it: ^9.3.0
   zuraffa_auth:
     path: ../
-  zuraffa_session: ^7.4.1
+  zuraffa_session: ^7.4.2
 
 dev_dependencies:
   flutter_test:
@@ -26,3 +26,8 @@ flutter:
 # still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
 dependency_overrides:
   xml: 7.1.0
+
+  zuraffa_session:
+    path: ../../../../zuraffa_session
+  zuraffa:
+    path: ../../../../zuraffa

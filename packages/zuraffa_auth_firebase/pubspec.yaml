@@ -4,7 +4,7 @@ description: >-
   AuthProvider port with the credential stream token-exchange flows consume;
   firebase_auth, google_sign_in and sign_in_with_apple become implementation
   details of the provider.
-version: 7.4.1
+version: 7.4.2
 homepage: https://zuraffa.com
 
 environment:
@@ -18,10 +18,10 @@ dependencies:
     sdk: flutter
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
-  zuraffa: ^7.4.1
-  zuraffa_session: ^7.4.1
-  zuraffa_auth: ^7.4.1
-  zuraffa_auth_platform: ^7.4.1
+  zuraffa: ^7.4.2
+  zuraffa_session: ^7.4.2
+  zuraffa_auth: ^7.4.2
+  zuraffa_auth_platform: ^7.4.2
 
 dev_dependencies:
   lints: ^4.0.0
@@ -29,6 +29,10 @@ dev_dependencies:
 
 dependency_overrides:
   xml: 7.1.0
+  zuraffa_session:
+    path: ../../../zuraffa_session
+  zuraffa:
+    path: ../../../zuraffa
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
 
