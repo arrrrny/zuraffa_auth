@@ -47,6 +47,31 @@ class AuthToken {
     );
   }
 
+  /// Returns a copy of this entity with [field] set to [value].
+  ///
+  /// Delegates to [copyWith]: the receiver is never mutated and a
+  /// null [value] keeps the current field value.
+  AuthToken copyWithField<T>(Field<AuthToken, T> field, T value) {
+    switch (field.name) {
+      case 'accessToken':
+        return copyWith(accessToken: value as String);
+      case 'refreshToken':
+        return copyWith(refreshToken: value as String?);
+      case 'tokenType':
+        return copyWith(tokenType: value as String);
+      case 'expiresAt':
+        return copyWith(expiresAt: value as int?);
+      case 'scope':
+        return copyWith(scope: value as String?);
+      default:
+        throw ArgumentError.value(
+          field.name,
+          'field',
+          'AuthToken has no settable field with this name',
+        );
+    }
+  }
+
   AuthToken copyWithAuthToken({
     String? accessToken,
     String? refreshToken,

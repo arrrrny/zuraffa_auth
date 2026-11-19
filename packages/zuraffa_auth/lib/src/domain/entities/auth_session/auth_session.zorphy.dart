@@ -47,6 +47,31 @@ class AuthSession {
     );
   }
 
+  /// Returns a copy of this entity with [field] set to [value].
+  ///
+  /// Delegates to [copyWith]: the receiver is never mutated and a
+  /// null [value] keeps the current field value.
+  AuthSession copyWithField<T>(Field<AuthSession, T> field, T value) {
+    switch (field.name) {
+      case 'id':
+        return copyWith(id: value as String);
+      case 'identity':
+        return copyWith(identity: value as AuthIdentity);
+      case 'token':
+        return copyWith(token: value as AuthToken);
+      case 'createdAt':
+        return copyWith(createdAt: value as int);
+      case 'updatedAt':
+        return copyWith(updatedAt: value as int);
+      default:
+        throw ArgumentError.value(
+          field.name,
+          'field',
+          'AuthSession has no settable field with this name',
+        );
+    }
+  }
+
   AuthSession copyWithAuthSession({
     String? id,
     AuthIdentity? identity,

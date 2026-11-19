@@ -47,6 +47,31 @@ class AuthIdentity {
     );
   }
 
+  /// Returns a copy of this entity with [field] set to [value].
+  ///
+  /// Delegates to [copyWith]: the receiver is never mutated and a
+  /// null [value] keeps the current field value.
+  AuthIdentity copyWithField<T>(Field<AuthIdentity, T> field, T value) {
+    switch (field.name) {
+      case 'id':
+        return copyWith(id: value as String);
+      case 'provider':
+        return copyWith(provider: value as AuthProviderKind);
+      case 'displayName':
+        return copyWith(displayName: value as String);
+      case 'email':
+        return copyWith(email: value as String?);
+      case 'subject':
+        return copyWith(subject: value as String);
+      default:
+        throw ArgumentError.value(
+          field.name,
+          'field',
+          'AuthIdentity has no settable field with this name',
+        );
+    }
+  }
+
   AuthIdentity copyWithAuthIdentity({
     String? id,
     AuthProviderKind? provider,
