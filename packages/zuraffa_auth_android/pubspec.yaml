@@ -1,6 +1,6 @@
 name: zuraffa_auth_android
 description: >-
-  Android adapter for zuraffa_auth — Credential-Manager-shaped provider and encrypted session store over an injected platform channel.
+  Android adapter for zuraffa_auth - Credential-Manager-shaped provider and encrypted session store over an injected platform channel.
 version: 7.6.1
 homepage: https://zuraffa.com
 

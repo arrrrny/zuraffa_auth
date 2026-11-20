@@ -1,6 +1,6 @@
 name: zuraffa_auth_macos
 description: >-
-  macOS adapter for zuraffa_auth — local-authorization provider and data-protection Keychain store with partition-scoped writes.
+  macOS adapter for zuraffa_auth - local-authorization provider and data-protection Keychain store with partition-scoped writes.
 version: 7.6.1
 homepage: https://zuraffa.com
 
