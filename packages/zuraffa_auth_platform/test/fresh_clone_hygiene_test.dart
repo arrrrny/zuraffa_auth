@@ -54,7 +54,11 @@ List<String> _fleetPubspecRels(Directory repoRoot) {
     if (entry is! Directory) continue;
     final name = entry.path.split('/').last;
     rels.add('packages/$name/pubspec.yaml');
-    if (Directory('${entry.path}/example').existsSync()) {
+    // Only a real example app carries an example/pubspec.yaml. Some members
+    // ship a README-only example/ dir (pana docs, ea6787d) with no pubspec —
+    // keying on the file, not the directory, keeps the walk from chasing a
+    // pubspec that was never there.
+    if (File('${entry.path}/example/pubspec.yaml').existsSync()) {
       rels.add('packages/$name/example/pubspec.yaml');
     }
   }
