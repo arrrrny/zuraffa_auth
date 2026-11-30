@@ -108,7 +108,7 @@ sequenceDiagram
     Note over Exchange,Provider: no provider-side replay — no duplicate
 ```
 
-Sources: [firebase_auth_provider.dart](packages/zuraffa_auth/lib/src/firebase/firebase_auth_provider.dart#L114-L136), [firebase_plugins_gateway.dart](packages/zuraffa_auth/lib/src/firebase/firebase_plugins_gateway.dart#L59-L68), [firebase_auth_provider_test.dart](packages/zuraffa_auth/test/firebase_auth_provider_test.dart#L191-L222)
+Sources: [firebase_auth_provider.dart](packages/zuraffa_auth/lib/src/firebase/firebase_auth_provider.dart#L114-L136), [firebase_plugins_gateway.dart](packages/zuraffa_auth_firebase/lib/src/firebase_plugins_gateway.dart#L59-L68), [firebase_auth_provider_test.dart](packages/zuraffa_auth/test/firebase_auth_provider_test.dart#L191-L222)
 
 ## The Storefront Token-Exchange Flow
 
