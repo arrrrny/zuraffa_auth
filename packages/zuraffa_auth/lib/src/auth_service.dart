@@ -189,14 +189,14 @@ class AuthService {
     final freshToken = await provider.refresh(session.token, context);
     final token = freshToken.valueOrNull;
     if (token == null) {
-      return Err(
-        freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId),
-      );
+      return Err(freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId));
     }
     return Ok(session.copyWith(token: token, updatedAt: now()));
   }
 
-  Future<Result<AuthSession?, AppFailure>> _loadRaw(ZfaContext context) async {
+  Future<Result<AuthSession?, AppFailure>> _loadRaw(
+    ZfaContext context,
+  ) async {
     try {
       final snapshot = await sessions.load(sessionKey, ctx: context);
       if (snapshot == null) return const Ok<AuthSession?, AppFailure>(null);

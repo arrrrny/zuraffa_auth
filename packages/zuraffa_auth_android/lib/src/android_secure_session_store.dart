@@ -61,7 +61,9 @@ class AndroidSecureSessionStore implements SessionStorePort {
 
   @override
   Future<bool> delete(String id, {required ZfaContext ctx}) async {
-    final result = await channel.call('secureDelete', {'key': '$keyPrefix$id'});
+    final result = await channel.call('secureDelete', {
+      'key': '$keyPrefix$id',
+    });
     if (result.isErr) throw result.errorOrNull!;
     return result.valueOrNull?['deleted'] == true;
   }

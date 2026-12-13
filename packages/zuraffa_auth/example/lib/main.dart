@@ -103,10 +103,7 @@ class ZuraffaAuthExampleApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'zuraffa_auth example',
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF7B61FF),
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF7B61FF), useMaterial3: true),
       home: AuthPage(service: initialService),
     );
   }
@@ -132,7 +129,9 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void initState() {
     super.initState();
-    _auth = widget.service ?? AuthService(providers: [DemoAuthProvider()]);
+    _auth =
+        widget.service ??
+        AuthService(providers: [DemoAuthProvider()]);
     _restore();
   }
 
@@ -206,25 +205,21 @@ class _AuthPageState extends State<AuthPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Sign in (provider: demo)',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    Text('Sign in (provider: demo)',
+                        style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     TextField(
                       key: const Key('field-identifier'),
                       controller: _identifier,
                       decoration: const InputDecoration(
-                        labelText: 'identifier (email or username)',
-                      ),
+                          labelText: 'identifier (email or username)'),
                     ),
                     TextField(
                       key: const Key('field-secret'),
                       controller: _secret,
                       obscureText: true,
                       decoration: const InputDecoration(
-                        labelText: "secret (try 'password', or anything else)",
-                      ),
+                          labelText: "secret (try 'password', or anything else)"),
                     ),
                     const SizedBox(height: 8),
                     FilledButton(
@@ -242,12 +237,9 @@ class _AuthPageState extends State<AuthPage> {
                 leading: const Icon(Icons.restore),
                 title: const Text('restore'),
                 subtitle: const Text(
-                  're-read the persisted session (restart the app to see it survive)',
-                ),
+                    're-read the persisted session (restart the app to see it survive)'),
                 trailing: IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: _restore,
-                ),
+                    icon: const Icon(Icons.refresh), onPressed: _restore),
               ),
             ),
           ] else ...[
@@ -258,10 +250,8 @@ class _AuthPageState extends State<AuthPage> {
                   key: const Key('session-card'),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Session',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+                    Text('Session',
+                        style: Theme.of(context).textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text('subject: ${session.identity.subject}'),
                     Text('displayName: ${session.identity.displayName}'),
@@ -270,8 +260,7 @@ class _AuthPageState extends State<AuthPage> {
                     Text('provider: ${session.identity.provider.name}'),
                     Text('access token: ${session.token.accessToken}'),
                     Text(
-                      'expires: ${DateTime.fromMillisecondsSinceEpoch(session.token.expiresAt ?? 0)}',
-                    ),
+                        'expires: ${DateTime.fromMillisecondsSinceEpoch(session.token.expiresAt ?? 0)}'),
                   ],
                 ),
               ),
@@ -318,8 +307,9 @@ class _JsonFileSessionStore implements SessionStorePort {
   Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
     ctx.cancellation.throwIfCancelled();
     await _dir.create(recursive: true);
-    await _fileFor(snapshot.metadata.id)
-        .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+    await _fileFor(
+      snapshot.metadata.id,
+    ).writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
   }
 
   @override

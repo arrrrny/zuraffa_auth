@@ -1,5 +1,4 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-
 import 'session/session_compat.dart';
 
 import 'auth_service.dart';

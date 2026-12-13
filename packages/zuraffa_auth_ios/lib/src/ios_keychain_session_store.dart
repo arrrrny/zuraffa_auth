@@ -67,10 +67,7 @@ class IosKeychainSessionStore implements SessionStorePort {
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
-      final session = await load(
-        name.substring(servicePrefix.length),
-        ctx: ctx,
-      );
+      final session = await load(name.substring(servicePrefix.length), ctx: ctx);
       if (session != null) sessions.add(session);
     }
     return sessions;
@@ -92,7 +89,7 @@ class IosKeychainSessionStore implements SessionStorePort {
       throw IosAuthException(
         'invalid_policy',
         '"${policy.value}" is not a known accessibility policy '
-            '(known: ${knownPolicies.join(", ")})',
+        '(known: ${knownPolicies.join(", ")})',
         recoverable: false,
       ).toFailure();
     }
