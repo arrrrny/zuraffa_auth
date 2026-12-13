@@ -1,3 +1,5 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
 import '../entities/auth_token/auth_token.dart';
 import '../entities/enums/auth_provider_kind.dart';
 
@@ -43,6 +45,10 @@ class AuthResult {
 
 /// A pluggable identity provider (the interface any auth backend
 /// implements): password servers, OAuth IDPs, API-key gates, anonymous.
+///
+/// Every method is a capability-port call: it takes the trailing
+/// [ZfaContext] and answers a typed [Result] — a raw exception never crosses
+/// this boundary.
 abstract class AuthProvider {
   /// The provider's unique id (e.g. 'kimi', 'github').
   String get id;
@@ -50,71 +56,66 @@ abstract class AuthProvider {
   /// What kind of provider this is.
   AuthProviderKind get kind;
 
-  /// Authenticates with [credentials]; throws
-  /// [AuthException.invalidCredentials] on rejection.
-  Future<AuthResult> signIn(AuthCredentials credentials);
+  /// Authenticates with [credentials]; answers
+  /// [AppFailure.unauthenticated] (code `invalid_credentials`) on rejection.
+  Future<Result<AuthResult, AppFailure>> signIn(
+    AuthCredentials credentials,
+    ZfaContext context,
+  );
 
-  /// Refreshes [token] into a fresh bundle; throws
-  /// [AuthException.refreshFailed] when the refresh token is rejected.
-  Future<AuthToken> refresh(AuthToken token);
+  /// Refreshes [token] into a fresh bundle; answers
+  /// [AppFailure.unauthenticated] (code `refresh_failed`) when the refresh
+  /// token is rejected.
+  Future<Result<AuthToken, AppFailure>> refresh(
+    AuthToken token,
+    ZfaContext context,
+  );
 
-  /// Revokes [token] best-effort; never throws.
-  Future<void> signOut(AuthToken token);
+  /// Revokes [token] best-effort; never answers an error for a transport
+  /// failure.
+  Future<Result<void, AppFailure>> signOut(
+    AuthToken token,
+    ZfaContext context,
+  );
 }
 
 /// A provider that can drive a long-lived token-exchange flow (spec 007,
 /// zik_zak spec 1206 FR-7): a storefront backend consumes the provider's
 /// short-lived identity token and exchanges it for its own session.
 ///
-/// The capability is deliberately separate from [AuthProvider] — providers
-/// without an exchange flow (password servers, local authorization) don't
-/// carry it — and consumers probe for it:
-///
-/// ```dart
-/// if (provider is CredentialStreamProvider) {
-///   provider.credentialStream.listen(exchange);
-/// }
-/// ```
+/// The stream emits [AuthResult] values (a `null` element is signed-out) and
+/// surfaces every failure as an unwrapped [AppFailure] on `onError`.
 abstract class CredentialStreamProvider {
-  /// Broadcast stream of the provider's current credential: the current
-  /// [AuthResult] arrives on subscription, every subsequent change arrives
-  /// as it happens, and a `null` element is signed-out. For exchange flows
-  /// the identity token is the result token's [AuthToken.accessToken]
-  /// (short-lived JWT the backend verifies) and [AuthResult.subject] is the
-  /// provider-assigned user id.
+  /// Broadcast stream of the provider's current credential.
   Stream<AuthResult?> get credentialStream;
 }
 
-/// Recoverable, typed auth error.
-class AuthException implements Exception {
-  /// Machine-readable reason, stable across releases.
-  final String code;
-
-  /// Human-readable description.
-  final String message;
-
-  const AuthException(this.code, this.message);
-
+/// The typed auth failure vocabulary shared by the service and the adapters.
+abstract final class AuthFailures {
   /// The provider rejected the credentials.
-  factory AuthException.invalidCredentials(String provider) => AuthException(
-    'invalid_credentials',
-    '$provider rejected the credentials.',
-  );
+  static AppFailure invalidCredentials(String provider) =>
+      AppFailure.unauthenticated(
+        message: '$provider rejected the credentials.',
+        code: 'invalid_credentials',
+        provider: provider,
+      );
 
   /// The refresh token was rejected or expired.
-  factory AuthException.refreshFailed(String provider) =>
-      AuthException('refresh_failed', '$provider rejected the refresh token.');
+  static AppFailure refreshFailed(String provider) => AppFailure.unauthenticated(
+    message: '$provider rejected the refresh token.',
+    code: 'refresh_failed',
+    provider: provider,
+  );
 
   /// No provider registered under the requested id.
-  factory AuthException.unknownProvider(String provider) => AuthException(
-    'unknown_provider',
-    'No auth provider registered under "$provider".',
+  static AppFailure unknownProvider(String provider) => AppFailure.notFound(
+    message: 'No auth provider registered under "$provider".',
+    code: 'unknown_provider',
   );
 
   /// No signed-in session exists.
-  factory AuthException.notSignedIn() =>
-      const AuthException('not_signed_in', 'No active auth session.');
-
-  @override
-  String toString() => 'AuthException($code): $message';
+  static AppFailure notSignedIn() => AppFailure.unauthenticated(
+    message: 'No active auth session.',
+    code: 'not_signed_in',
+  );
 }

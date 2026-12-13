@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'firebase_auth_channel.dart';
 
@@ -27,32 +28,47 @@ class FirebasePluginsGateway implements FirebaseAuthGateway {
       google = googleSignIn ?? GoogleSignIn.instance;
 
   /// The channel wiring this gateway's seams through the envelope and
-  /// taxonomy — the recommended registration argument.
-  FirebaseAuthChannel get channel =>
-      FirebaseAuthChannel(invoke: call, listen: events);
+  /// taxonomy — the recommended provider argument.
+  FirebaseAuthChannel get channel => FirebaseAuthChannel(
+    invoke: (method, args) async => (await call(method, args)).fold<Object?>(
+      (payload) => payload,
+      (failure) => <String, Object?>{
+        'error': <String, Object?>{
+          'code': failure.code ?? 'unknown',
+          'message': failure.message,
+        },
+      },
+    ),
+    listen: events,
+  );
 
   @override
-  Future<Map<String, Object?>?> call(
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
   ) async {
     try {
       switch (method) {
         case 'signInAnonymously':
-          return await _payloadFrom((await auth.signInAnonymously()).user);
+          return Ok(await _payloadFrom((await auth.signInAnonymously()).user));
         case 'signInWithGoogle':
-          return await _payloadFrom(await _signInWithGoogle());
+          return Ok(await _payloadFrom(await _signInWithGoogle()));
         case 'signInWithApple':
-          return await _payloadFrom(await _signInWithApple());
+          return Ok(await _payloadFrom(await _signInWithApple()));
         case 'refreshToken':
-          return await _refreshToken(args);
+          return Ok(await _refreshToken(args));
         case 'signOut':
           await auth.signOut();
-          return {'signedOut': true};
+          return const Ok({'signedOut': true});
       }
-      return _error('unknown_method', 'Unknown Firebase method: $method');
+      return Ok(_error('unknown_method', 'Unknown Firebase method: $method'));
     } catch (e) {
-      return _error(protocolCode(e), e.toString());
+      return Err(
+        FirebaseAuthException(
+          protocolCode(e),
+          e.toString(),
+        ).toFailure(provider: 'firebase'),
+      );
     }
   }
 

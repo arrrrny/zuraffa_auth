@@ -4,15 +4,12 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
-import 'package:zuraffa/zuraffa.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 import 'package:zuraffa_auth_macos/src/macos_auth_channel.dart';
 import 'package:zuraffa_auth_macos/src/macos_auth_context.dart';
-import 'package:zuraffa_auth_macos/src/macos_auth_exception.dart';
 import 'package:zuraffa_auth_macos/src/macos_credential_auth_provider.dart';
 import 'package:zuraffa_auth_macos/src/macos_keychain_session_store.dart';
-import 'package:zuraffa_auth_macos/src/register.dart';
-import 'package:zuraffa_session/zuraffa_session.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The scripted channel: records calls, replays a scenario
 /// (responses / errors / latencies) — the fake transport standing in for
@@ -34,15 +31,21 @@ class _ScriptedChannel {
   }
 }
 
-PortableSession _session(String id) => PortableSession(
-  id: id,
-  name: 'N-$id',
-  origin: 'https://example.com',
-  createdAt: 1,
-  updatedAt: 2,
+SessionSnapshot _session(String id) => SessionSnapshot(
+  metadata: SessionMeta(
+    id: id,
+    type: 'auth',
+    origin: 'https://example.com',
+    profileId: 'default',
+    createdAt: 1,
+    updatedAt: 2,
+  ),
   cookies: const [],
-  storage: const [],
+  partitions: const [],
+  credentials: const {},
 );
+
+final _ctx = ZfaContext.root();
 
 Map<String, Object?> _authorizationPayload() => {
   'accessToken': 'macos-access-1',
@@ -77,7 +80,7 @@ void main() {
     test('a success payload passes through as the returned map', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'ok': true});
       final channel = MacosAuthChannel(invoke: scripted.invoke);
-      expect(await channel.call('ping', {}), {'ok': true});
+      expect((await channel.call('ping', {})).valueOrNull, {'ok': true});
       expect(scripted.calls, ['ping']);
     });
 
@@ -92,11 +95,10 @@ void main() {
         final channel = MacosAuthChannel(invoke: scripted.invoke);
         await expectLater(
           channel.call('ping', {}),
-          throwsA(
-            isA<MacosAuthException>()
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>()
                 .having((e) => e.code, 'code', 'weird_native')
-                .having((e) => e.message, 'message', 'boom'),
-          ),
+                .having((e) => e.message, 'message', 'boom'))),
         );
       },
     );
@@ -119,19 +121,18 @@ void main() {
               'error': {'code': 'no_credentials', 'message': 'none'},
             },
           ),
-          throwsA(
-            isA<AuthException>().having(
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>().having(
               (e) => e.code,
               'code',
               'invalid_credentials',
-            ),
-          ),
+            ))),
         );
       },
     );
 
     test(
-      'user_cancelled and interaction_not_allowed are recoverable',
+      'user_cancelled and interaction_not_allowed map to Cancelled/PolicyDenied',
       () async {
         for (final code in ['user_cancelled', 'interaction_not_allowed']) {
           await expectLater(
@@ -140,13 +141,10 @@ void main() {
                 'error': {'code': code, 'message': 'x'},
               },
             ),
-            throwsA(
-              isA<MacosAuthException>().having(
-                (e) => e.recoverable,
-                'recoverable($code)',
-                isTrue,
-              ),
-            ),
+            completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+              code == 'user_cancelled'
+                  ? isA<CancelledFailure>()
+                  : isA<PolicyDeniedFailure>())),
           );
         }
       },
@@ -162,13 +160,12 @@ void main() {
                 'error': {'code': code, 'message': 'x'},
               },
             ),
-            throwsA(
-              isA<MacosAuthException>().having(
-                (e) => e.recoverable,
+            completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+              isA<AppFailure>().having(
+                (e) => e.isRetryable,
                 'recoverable($code)',
                 isFalse,
-              ),
-            ),
+              ))),
           );
         }
       },
@@ -181,11 +178,10 @@ void main() {
             'error': {'code': 'totally_new_code', 'message': 'x'},
           },
         ),
-        throwsA(
-          isA<MacosAuthException>()
+        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+          isA<AppFailure>()
               .having((e) => e.code, 'code', 'totally_new_code')
-              .having((e) => e.recoverable, 'recoverable', isFalse),
-        ),
+              .having((e) => e.isRetryable, 'recoverable', isFalse))),
       );
     });
 
@@ -194,11 +190,10 @@ void main() {
       () async {
         await expectLater(
           run((m, a) => throw StateError('transport exploded')),
-          throwsA(
-            isA<MacosAuthException>()
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>()
                 .having((e) => e.code, 'code', 'channel_error')
-                .having((e) => e.recoverable, 'recoverable', isFalse),
-          ),
+                .having((e) => e.isRetryable, 'recoverable', isFalse))),
         );
       },
     );
@@ -218,11 +213,10 @@ void main() {
         );
         await expectLater(
           channel.call('authorize', {}),
-          throwsA(
-            isA<MacosAuthException>()
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>()
                 .having((e) => e.code, 'code', 'timeout')
-                .having((e) => e.recoverable, 'recoverable', isTrue),
-          ),
+                .having((e) => e.isRetryable, 'recoverable', isTrue))),
         );
       },
     );
@@ -242,9 +236,15 @@ void main() {
         final scripted = _ScriptedChannel(
           handler: (m, a) => _authorizationPayload(),
         );
-        final result = await _provider(scripted).signIn(
-          const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
-        );
+        final result = await _provider(scripted)
+            .signIn(
+              const AuthCredentials(
+                identifier: 'user@example.com',
+                secret: 'pw',
+              ),
+              _ctx,
+            )
+            .then((r) => r.valueOrNull!);
         expect(result.token.accessToken, 'macos-access-1');
         expect(result.subject, 'macos-user-1');
         expect(result.displayName, 'macOS User');
@@ -260,6 +260,7 @@ void main() {
         );
         await _provider(scripted).signIn(
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
+          _ctx,
         );
         expect(scripted.argsLog.single['identifier'], 'user@example.com');
         expect(scripted.argsLog.single['bundleId'], 'com.example.app');
@@ -284,15 +285,18 @@ void main() {
           'scope': null,
         },
       );
-      final fresh = await _provider(scripted).refresh(
-        AuthToken(
-          accessToken: 'macos-access-1',
-          refreshToken: 'macos-refresh-1',
-          tokenType: 'Bearer',
-          expiresAt: 1_800_000,
-          scope: null,
-        ),
-      );
+      final fresh = await _provider(scripted)
+          .refresh(
+            AuthToken.fromTrusted(
+              accessToken: 'macos-access-1',
+              refreshToken: 'macos-refresh-1',
+              tokenType: 'Bearer',
+              expiresAt: 1_800_000,
+              scope: null,
+            ),
+            _ctx,
+          )
+          .then((r) => r.valueOrNull!);
       expect(scripted.calls, ['refreshCredential']);
       expect(fresh.accessToken, 'macos-access-2');
       expect(fresh.expiresAt, 1_900_000);
@@ -307,13 +311,14 @@ void main() {
         },
       );
       await _provider(scripted).signOut(
-        AuthToken(
+        AuthToken.fromTrusted(
           accessToken: 'a',
           refreshToken: null,
           tokenType: 'Bearer',
           expiresAt: null,
           scope: null,
         ),
+        _ctx,
       );
       expect(scripted.calls, ['revokeCredential']);
     });
@@ -325,16 +330,16 @@ void main() {
         handler: (m, a) {
           if (m == 'secureWrite') return {'written': true};
           if (m == 'secureRead') {
-            return {'value': jsonEncode(_session('s1').toJson())};
+            return {'value': jsonEncode(_session('s1').toSecureJson())};
           }
           throw StateError('unexpected $m');
         },
       );
       final store = _store(scripted);
-      await store.save(_session('s1'));
-      final restored = await store.load('s1');
-      expect(restored!.id, 's1');
-      expect(restored.name, 'N-s1');
+      await store.save(_session('s1'), ctx: _ctx);
+      final restored = await store.load('s1', ctx: _ctx);
+      expect(restored!.metadata.id, 's1');
+      expect(restored.metadata.type, 'auth');
       expect(scripted.argsLog[0]['key'], 'zuraffa-auth.session.s1');
       expect(scripted.argsLog[1]['key'], 'zuraffa-auth.session.s1');
     });
@@ -350,21 +355,21 @@ void main() {
         },
       );
       final store = _store(scripted, dataProtection: true);
-      await store.save(_session('s1'));
-      await store.load('s1');
+      await store.save(_session('s1'), ctx: _ctx);
+      await store.load('s1', ctx: _ctx);
       expect(scripted.argsLog[0]['dataProtection'], isTrue);
       expect(scripted.argsLog[1]['dataProtection'], isTrue);
     });
 
     test('writes carry the bundleId partition owner', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
-      await _store(scripted).save(_session('s1'));
+      await _store(scripted).save(_session('s1'), ctx: _ctx);
       expect(scripted.argsLog.single['partitions'], ['com.example.app']);
     });
 
     test('the legacy flavor travels as dataProtection: false', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
-      await _store(scripted, dataProtection: false).save(_session('s1'));
+      await _store(scripted, dataProtection: false).save(_session('s1'), ctx: _ctx);
       expect(scripted.argsLog.single['dataProtection'], isFalse);
     });
   });
@@ -376,12 +381,12 @@ void main() {
         final scripted = _ScriptedChannel(
           handler: (m, a) => {'value': '{not-json'},
         );
-        expect(await _store(scripted).load('s1'), isNull);
+        expect(await _store(scripted).load('s1', ctx: _ctx), isNull);
       },
     );
 
     test('list skips unreadable and foreign entries, keeps the rest', () async {
-      final good = jsonEncode(_session('good').toJson());
+      final good = jsonEncode(_session('good').toSecureJson());
       final scripted = _ScriptedChannel(
         handler: (m, a) {
           if (m == 'secureKeys') {
@@ -401,53 +406,45 @@ void main() {
           throw StateError('unexpected $m');
         },
       );
-      final sessions = await _store(scripted).list();
-      expect(sessions.single.id, 'good');
+      final sessions = await _store(scripted).listAll(ctx: _ctx);
+      expect(sessions.single.metadata.id, 'good');
     });
 
     test('delete reports whether a session was removed', () async {
       final scripted = _ScriptedChannel(
         handler: (m, a) => m == 'secureDelete' ? {'deleted': true} : null,
       );
-      expect(await _store(scripted).delete('s1'), isTrue);
+      expect(await _store(scripted).delete('s1', ctx: _ctx), isTrue);
     });
   });
 
   group('U10: composition root (FR-010)', () {
-    test('registers the macOS provider and store on GetIt', () async {
-      final getIt = GetIt.asNewInstance();
-      registerMacosAuthDependencies(
-        getIt,
-        channel: MacosAuthChannel(invoke: (_, __) async => null),
-      );
-      final provider = getIt<AuthProvider>();
+    test('the adapter wires provider and store by constructor injection', () {
+      final channel = MacosAuthChannel(invoke: (_, __) async => null);
+      final provider = MacosCredentialAuthProvider(channel: channel);
       expect(provider.id, 'macos-authorization');
       expect(provider.kind, AuthProviderKind.biometric);
-      expect(getIt<SessionPort>(), isA<MacosKeychainSessionStore>());
-      expect(getIt<AuthProvider>(), same(provider));
+      expect(MacosKeychainSessionStore(channel: channel),
+          isA<SessionStorePort>());
     });
 
     test('composition honors the injected timeout end to end', () async {
-      final getIt = GetIt.asNewInstance();
       final scripted = _ScriptedChannel(
         latency: const Duration(milliseconds: 80),
         handler: (m, a) => <String, Object?>{'ok': true},
       );
-      registerMacosAuthDependencies(
-        getIt,
-        channel: MacosAuthChannel(invoke: scripted.invoke),
-        timeout: const Duration(milliseconds: 10),
-      );
-      await expectLater(
-        getIt<AuthProvider>().signIn(
-          const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
-        ),
-        throwsA(
-          isA<MacosAuthException>()
-              .having((e) => e.code, 'code', 'timeout')
-              .having((e) => e.recoverable, 'recoverable', isTrue),
+      final provider = MacosCredentialAuthProvider(
+        channel: MacosAuthChannel(
+          invoke: scripted.invoke,
+          timeout: const Duration(milliseconds: 10),
         ),
       );
+      final result = await provider.signIn(
+        const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
+        _ctx,
+      );
+      expect(result.errorOrNull!.code, 'timeout');
+      expect(result.errorOrNull!.isRetryable, isTrue);
     });
   });
 
@@ -476,7 +473,8 @@ void main() {
         final session = await auth.signIn(
           'macos-authorization',
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
-        );
+          _ctx,
+        ).then((r) => r.valueOrNull!);
         expect(session.token.accessToken, 'macos-access-1');
         expect(session.identity.subject, 'macos-user-1');
         expect(scripted.calls, contains('secureWrite'));
@@ -505,12 +503,12 @@ void main() {
         auth.signIn(
           'macos-authorization',
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
+          _ctx,
         ),
-        throwsA(
-          isA<MacosAuthException>()
+        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+          isA<AppFailure>()
               .having((e) => e.code, 'code', 'user_cancelled')
-              .having((e) => e.recoverable, 'recoverable', isTrue),
-        ),
+              .having((e) => e.isRetryable, 'recoverable', isFalse))),
       );
     });
   });
@@ -541,6 +539,7 @@ void main() {
       await first.signIn(
         'macos-authorization',
         const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
+        _ctx,
       );
       final restartScripted = _ScriptedChannel(
         handler: (m, a) {
@@ -569,8 +568,8 @@ void main() {
           context: _context,
         ),
       );
-      final restored = await second.restore();
-      expect(restored!.token.accessToken, 'macos-access-1');
+      final restored = await second.restore(_ctx).then((r) => r.valueOrNull!);
+      expect(restored.token.accessToken, 'macos-access-1');
     });
   });
 

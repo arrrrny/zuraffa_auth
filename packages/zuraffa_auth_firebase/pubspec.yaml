@@ -1,6 +1,6 @@
 name: zuraffa_auth_firebase
 description: Firebase Auth adapter for zuraffa_auth - phone, email/password, and OAuth sign-in bridging Firebase Auth with encrypted sessions.
-version: 7.6.1
+version: 8.0.0-dev.33
 homepage: https://zuraffa.com
 
 environment:
@@ -14,16 +14,19 @@ dependencies:
     sdk: flutter
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
-  zuraffa: ^7.6.1
-  zuraffa_session: ^7.6.1
-  zuraffa_auth: ^7.6.1
-  zuraffa_auth_platform: ^7.6.1
+  zuraffa_auth: ^8.0.0-dev.33
+  zuraffa_auth_platform: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.33
 
 dev_dependencies:
   lints: ^4.0.0
   test: ^1.33.0
 
 dependency_overrides:
+  zuraffa_auth:
+    path: ../zuraffa_auth
+  zuraffa_auth_platform:
+    path: ../zuraffa_auth_platform
   xml: 7.1.0
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues

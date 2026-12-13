@@ -1,20 +1,20 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:test/test.dart';
-import 'package:zuraffa_session/zuraffa_session.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 
 /// Spec `001-auth-port` — provider plugin contract, token auto-refresh,
 /// and session persistence through zuraffa_session (restart survival).
 void main() {
   late FakePasswordProvider provider;
-  late FileSessionStore sessionStore;
+  late InMemorySessionStore sessionStore;
   late AuthService auth;
+  final context = ZfaContext.root();
 
   setUp(() {
     provider = FakePasswordProvider();
-    sessionStore = FileSessionStore(_storeDir());
+    sessionStore = InMemorySessionStore();
     auth = AuthService(
       providers: [provider],
       sessions: sessionStore,
@@ -22,54 +22,46 @@ void main() {
     );
   });
 
-  tearDown(() async {
-    final dir = _storeDir();
-    if (dir.existsSync()) await dir.delete(recursive: true);
-  });
-
   group('signIn', () {
     test('authenticates via the provider and persists the session', () async {
-      final session = await auth.signIn(
-        'kimi',
-        AuthCredentials(identifier: 'ada', secret: 'right'),
+      final session = _value(
+        await auth.signIn(
+          'kimi',
+          AuthCredentials(identifier: 'ada', secret: 'right'),
+          context,
+        ),
       );
 
       expect(session.identity.subject, 'user-ada');
       expect(session.identity.email, 'ada@example.com');
       expect(session.token.accessToken, 'access-1');
       // Persisted through the session port.
-      expect(await sessionStore.list(), hasLength(1));
+      expect(await sessionStore.listAll(ctx: context), hasLength(1));
     });
 
     test('invalid credentials are a typed, recoverable error', () async {
-      await expectLater(
-        auth.signIn('kimi', AuthCredentials(identifier: 'a', secret: 'wrong')),
-        throwsA(
-          isA<AuthException>().having(
-            (e) => e.code,
-            'code',
-            'invalid_credentials',
-          ),
-        ),
+      final result = await auth.signIn(
+        'kimi',
+        AuthCredentials(identifier: 'a', secret: 'wrong'),
+        context,
       );
+      expect(result, isA<Err<AuthSession, AppFailure>>());
+      expect(result.errorOrNull!.code, 'invalid_credentials');
+      expect(result.errorOrNull!.isRetryable, isFalse);
       expect(
-        await sessionStore.list(),
+        await sessionStore.listAll(ctx: context),
         isEmpty,
         reason: 'failed sign-ins persist nothing',
       );
     });
 
     test('an unknown provider is a typed error', () async {
-      await expectLater(
-        auth.signIn('nope', AuthCredentials(identifier: 'a', secret: 'b')),
-        throwsA(
-          isA<AuthException>().having(
-            (e) => e.code,
-            'code',
-            'unknown_provider',
-          ),
-        ),
+      final result = await auth.signIn(
+        'nope',
+        AuthCredentials(identifier: 'a', secret: 'b'),
+        context,
       );
+      expect(result.errorOrNull!.code, 'unknown_provider');
     });
   });
 
@@ -80,6 +72,7 @@ void main() {
         await auth.signIn(
           'kimi',
           AuthCredentials(identifier: 'ada', secret: 'right'),
+          context,
         );
 
         // Simulated restart: brand-new service, same store.
@@ -88,7 +81,7 @@ void main() {
           sessions: sessionStore,
           now: () => 1_000_000,
         );
-        final restored = await revived.restore();
+        final restored = _value(await revived.restore(context));
 
         expect(restored, isNotNull);
         expect(restored!.identity.subject, 'user-ada');
@@ -97,8 +90,8 @@ void main() {
     );
 
     test('no persisted session restores as null', () async {
-      expect(await auth.restore(), isNull);
-      expect(await auth.currentSession(), isNull);
+      expect(_value(await auth.restore(context)), isNull);
+      expect(_value(await auth.currentSession(context)), isNull);
     });
   });
 
@@ -107,6 +100,7 @@ void main() {
       await auth.signIn(
         'kimi',
         AuthCredentials(identifier: 'ada', secret: 'right'),
+        context,
       );
       // provider issues expiresAt = 1_050_000; clock at 1_100_000 is past.
       final lateAuth = AuthService(
@@ -115,7 +109,7 @@ void main() {
         now: () => 1_100_000,
       );
 
-      final current = await lateAuth.currentSession();
+      final current = _value(await lateAuth.currentSession(context));
 
       expect(current, isNotNull);
       expect(
@@ -125,11 +119,13 @@ void main() {
       );
       expect(provider.refreshCalls, 1);
       // The refreshed session is persisted back.
-      final restored = await AuthService(
-        providers: [provider],
-        sessions: sessionStore,
-        now: () => 1_100_000,
-      ).restore();
+      final restored = _value(
+        await AuthService(
+          providers: [provider],
+          sessions: sessionStore,
+          now: () => 1_100_000,
+        ).restore(context),
+      );
       expect(restored!.token.accessToken, 'access-2');
     });
 
@@ -137,21 +133,20 @@ void main() {
       await auth.signIn(
         'kimi',
         AuthCredentials(identifier: 'ada', secret: 'right'),
+        context,
       );
       // clock 1_000_000 + 10s window (1_010_000) < expiresAt 1_050_000.
-      final current = await auth.currentSession(refreshWindowMs: 10000);
+      final current = _value(
+        await auth.currentSession(context, refreshWindowMs: 10000),
+      );
 
       expect(current!.token.accessToken, 'access-1');
       expect(provider.refreshCalls, 0);
     });
 
-    test('refreshNow throws typed errors when signed out', () async {
-      await expectLater(
-        auth.refreshNow(),
-        throwsA(
-          isA<AuthException>().having((e) => e.code, 'code', 'not_signed_in'),
-        ),
-      );
+    test('refreshNow answers a typed error when signed out', () async {
+      final result = await auth.refreshNow(context);
+      expect(result.errorOrNull!.code, 'not_signed_in');
     });
   });
 
@@ -160,17 +155,18 @@ void main() {
       await auth.signIn(
         'kimi',
         AuthCredentials(identifier: 'ada', secret: 'right'),
+        context,
       );
 
-      await auth.signOut();
+      _value(await auth.signOut(context));
 
       expect(provider.revokeCalls, hasLength(1));
-      expect(await sessionStore.list(), isEmpty);
-      expect(await auth.restore(), isNull);
+      expect(await sessionStore.listAll(ctx: context), isEmpty);
+      expect(_value(await auth.restore(context)), isNull);
     });
 
     test('signOut with no session is a no-op', () async {
-      await auth.signOut();
+      _value(await auth.signOut(context));
       expect(provider.revokeCalls, isEmpty);
     });
   });
@@ -182,11 +178,12 @@ void main() {
         await auth.signIn(
           'kimi',
           AuthCredentials(identifier: 'ada', secret: 'right'),
+          context,
         );
 
-        final stored = (await sessionStore.list()).single;
-        final entry = stored.storage.where((e) => e.key == 'authJson').single;
-        final decoded = jsonDecode(entry.value) as Map<String, dynamic>;
+        final stored = (await sessionStore.listAll(ctx: context)).single;
+        final decoded =
+            jsonDecode(stored.credentials['authJson']!) as Map<String, dynamic>;
         expect(decoded['identity']['subject'], 'user-ada');
         expect(decoded['token']['accessToken'], 'access-1');
       },
@@ -194,14 +191,10 @@ void main() {
   });
 }
 
-/// Store dir per test run (FileSessionStore creates subdirectories).
-var _storeSeq = 0;
-Directory _storeDir() {
-  _storeSeq += 1;
-  return Directory(
-    '/tmp/zuraffa_auth_test_${DateTime.now().millisecondsSinceEpoch}_$_storeSeq',
-  );
-}
+/// Unwraps a successful [Result], failing the test on an error.
+T _value<T>(Result<T, AppFailure> result) =>
+    result.getOrElse(() => throw StateError('unexpected failure: '
+        '${result.errorOrNull}'));
 
 /// A deterministic password provider for tests.
 class FakePasswordProvider extends AuthProvider {
@@ -215,37 +208,51 @@ class FakePasswordProvider extends AuthProvider {
   AuthProviderKind get kind => AuthProviderKind.password;
 
   @override
-  Future<AuthResult> signIn(AuthCredentials credentials) async {
+  Future<Result<AuthResult, AppFailure>> signIn(
+    AuthCredentials credentials,
+    ZfaContext context,
+  ) async {
     if (credentials.secret != 'right') {
-      throw AuthException.invalidCredentials(id);
+      return Err(AuthFailures.invalidCredentials(id));
     }
-    return AuthResult(
-      token: AuthToken(
-        accessToken: 'access-1',
-        refreshToken: 'refresh-1',
-        tokenType: 'Bearer',
-        expiresAt: 1_050_000,
+    return Ok(
+      AuthResult(
+        token: AuthToken.fromTrusted(
+          accessToken: 'access-1',
+          refreshToken: 'refresh-1',
+          tokenType: 'Bearer',
+          expiresAt: 1_050_000,
+          scope: null,
+        ),
+        subject: 'user-${credentials.identifier}',
+        email: '${credentials.identifier}@example.com',
+      ),
+    );
+  }
+
+  @override
+  Future<Result<AuthToken, AppFailure>> refresh(
+    AuthToken token,
+    ZfaContext context,
+  ) async {
+    refreshCalls += 1;
+    return Ok(
+      AuthToken.fromTrusted(
+        accessToken: 'access-${refreshCalls + 1}',
+        refreshToken: token.refreshToken,
+        tokenType: token.tokenType,
+        expiresAt: 1_500_000,
         scope: null,
       ),
-      subject: 'user-${credentials.identifier}',
-      email: '${credentials.identifier}@example.com',
     );
   }
 
   @override
-  Future<AuthToken> refresh(AuthToken token) async {
-    refreshCalls += 1;
-    return AuthToken(
-      accessToken: 'access-${refreshCalls + 1}',
-      refreshToken: token.refreshToken,
-      tokenType: token.tokenType,
-      expiresAt: 1_500_000,
-      scope: null,
-    );
-  }
-
-  @override
-  Future<void> signOut(AuthToken token) async {
+  Future<Result<void, AppFailure>> signOut(
+    AuthToken token,
+    ZfaContext context,
+  ) async {
     revokeCalls.add(token.accessToken);
+    return const Ok<void, AppFailure>(null);
   }
 }

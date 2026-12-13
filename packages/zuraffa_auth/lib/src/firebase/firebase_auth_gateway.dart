@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:zuraffa_core/zuraffa_core.dart';
+
 /// The Firebase sign-in method a [FirebaseAuthProvider] instance dispatches.
 enum FirebaseSignInMethod {
   /// Firebase anonymous auth (no user interaction).
@@ -19,13 +21,16 @@ enum FirebaseSignInMethod {
 /// live Firebase project.
 abstract class FirebaseAuthGateway {
   /// Request/response seam: `signInAnonymously`, `signInWithGoogle`,
-  /// `signInWithApple`, `refreshToken`, `signOut`. Success payloads decode
-  /// to the returned map; an error payload (carrying `code`/`message`)
-  /// surfaces as the typed `FirebaseAuthException`.
-  Future<Map<String, Object?>?> call(String method, Map<String, Object?> args);
+  /// `signInWithApple`, `refreshToken`, `signOut`. Success payloads are an
+  /// [Ok] carrying the decoded map; a transport or protocol failure is an
+  /// [Err] carrying the typed [AppFailure].
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
+    String method,
+    Map<String, Object?> args,
+  );
 
   /// The credential-change event seam: `credentialChanges` — the current
   /// credential as the first emission, then every subsequent change; a
-  /// `null` event is signed-out. Stream errors are typed.
+  /// `null` event is signed-out. Stream errors are typed [AppFailure].
   Stream<Object?> events(String method, Map<String, Object?> args);
 }

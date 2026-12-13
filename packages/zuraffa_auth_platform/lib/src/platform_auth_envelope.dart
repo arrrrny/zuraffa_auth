@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The injected transport seam (moved from the adapters).
 typedef ChannelInvoke = FutureOr<Object?> Function(
@@ -17,92 +17,128 @@ typedef ChannelListen = Stream<Object?> Function(
   Map<String, Object?> args,
 );
 
-/// Builds the calling adapter's own typed exception (FR-002) — the core
-/// never invents an exception type of its own.
-typedef PlatformExceptionFactory = Exception Function(
-  String code,
-  String message, {
-  required bool recoverable,
-});
+/// The adapter's taxonomy hook: map a native code to a typed [AppFailure],
+/// or return null to fall through to the envelope default.
+typedef PlatformErrorMapper = AppFailure? Function(String code, String message);
 
-/// The adapter's taxonomy hook: map a native code to the typed failure, or
-/// return null to fall through to the core default.
-typedef PlatformErrorMapper = Exception? Function(String code, String message);
-
-/// Sentinel for the envelope's own timeout: thrown by the `onTimeout`
-/// callback and converted to the adapter's typed `timeout` failure — never
-/// observable outside [call].
+/// Sentinel for the envelope's own timeout: converted to a typed
+/// [TimeoutFailure] — never observable outside [call].
 class _EnvelopeTimeout implements Exception {
   const _EnvelopeTimeout();
 }
 
 /// The shared channel envelope: every adapter platform call goes through
 /// [call] — success payloads decode to the returned map, native error
-/// payloads and thrown transport failures surface as typed exceptions
-/// (built by the calling adapter's own factory), and a call past [timeout]
-/// surfaces as a recoverable `timeout`.
+/// payloads and thrown transport failures become typed [AppFailure] variants,
+/// and a call past [timeout] surfaces as a typed timeout.
+///
+/// The answer is a [Result]: a raw exception never crosses this boundary.
 class PlatformAuthEnvelope {
   final ChannelInvoke invoke;
   final Duration timeout;
-  final PlatformExceptionFactory onTyped;
+
+  /// The adapter identity stamped into unauthenticated failures.
+  final String provider;
+
   final PlatformErrorMapper? mapNativeError;
 
   const PlatformAuthEnvelope({
     required this.invoke,
-    required this.onTyped,
+    required this.provider,
     this.mapNativeError,
     this.timeout = const Duration(seconds: 30),
   });
 
-  Future<Map<String, Object?>?> call(
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
   ) async {
     Object? raw;
     try {
-      raw = await Future.sync(() => invoke(method, args))
-          .timeout(timeout, onTimeout: () => throw const _EnvelopeTimeout());
-    } on _EnvelopeTimeout {
-      throw onTyped(
-        'timeout',
-        'The platform call exceeded the timeout window.',
-        recoverable: true,
+      raw = await Future.sync(() => invoke(method, args)).timeout(
+        timeout,
+        onTimeout: () => throw const _EnvelopeTimeout(),
       );
-    } on AuthException {
-      rethrow;
+    } on _EnvelopeTimeout {
+      return Err(
+        AppFailure.timeout(
+          message: 'The platform call "$method" exceeded the timeout window.',
+          code: 'timeout',
+        ),
+      );
     } catch (e) {
-      throw onTyped(
-        'channel_error',
-        'The platform call "$method" failed: $e',
-        recoverable: false,
+      if (e is AppFailure) return Err(e);
+      return Err(
+        _classify(
+          'channel_error',
+          'The platform call "$method" failed: $e',
+        ),
       );
     }
-    if (raw == null) return null;
+    if (raw == null) return const Ok<Map<String, Object?>?, AppFailure>(null);
     if (raw is! Map) {
-      throw onTyped(
-        'malformed_response',
-        'The platform call "$method" returned a non-map payload: $raw',
-        recoverable: false,
+      return Err(
+        _classify(
+          'malformed_response',
+          'The platform call "$method" returned a non-map payload: $raw',
+        ),
       );
     }
     final result = Map<String, Object?>.from(raw);
     final error = result['error'];
     if (error is Map) {
-      throw _typedError(method, Map<String, Object?>.from(error));
+      return Err(_typedError(Map<String, Object?>.from(error)));
     }
-    return result;
+    return Ok(result);
   }
 
   /// The FR-003 core mapping (`no_credentials` → `invalid_credentials`,
   /// native message preserved) evaluated before the adapter's taxonomy.
-  Exception _typedError(String method, Map<String, Object?> error) {
+  AppFailure _typedError(Map<String, Object?> error) {
     final code = (error['code'] as String?) ?? 'unknown';
     final message = (error['message'] as String?) ?? '';
     if (code == 'no_credentials') {
-      return AuthException('invalid_credentials', message);
+      return AppFailure.unauthenticated(
+        message: message,
+        code: 'invalid_credentials',
+        provider: provider,
+      );
     }
+    return _classify(code, message);
+  }
+
+  /// The deterministic native-code → [AppFailure] vocabulary.
+  AppFailure _classify(String code, String message) {
     final mapped = mapNativeError?.call(code, message);
     if (mapped != null) return mapped;
-    return onTyped(code, message, recoverable: false);
+    return switch (code) {
+      'timeout' => AppFailure.timeout(message: message, code: code),
+      'user_cancelled' => AppFailure.cancelled(message: message, code: code),
+      'network_request_failed' ||
+      'network_error' => AppFailure.network(message: message, code: code),
+      'too_many_requests' => AppFailure.rateLimit(message: message, code: code),
+      'permission_denied' ||
+      'entitlement_missing' ||
+      'biometry_lockout' ||
+      'interaction_not_allowed' ||
+      'user_auth_failed' => AppFailure.policyDenied(
+        message: message,
+        code: code,
+      ),
+      'no_credentials' ||
+      'invalid_credentials' ||
+      'refresh_failed' => AppFailure.unauthenticated(
+        message: message,
+        code: code,
+        provider: provider,
+      ),
+      'keychain_unavailable' ||
+      'api_unavailable' ||
+      'crypto_failed' ||
+      'secure_storage_unavailable' ||
+      'invalid_policy' => AppFailure.storage(message: message, code: code),
+      'channel_error' => AppFailure.unexpected(message: message, code: code),
+      _ => AppFailure.unexpected(message: message, code: code),
+    };
   }
 }

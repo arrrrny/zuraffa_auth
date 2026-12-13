@@ -1,7 +1,7 @@
 name: zuraffa_auth_example
 description: "Demonstrates every zuraffa_auth operation end to end on android, ios and macos."
 publish_to: 'none'
-version: 7.6.1
+version: 8.0.0-dev.33
 
 environment:
   sdk: ^3.13.2
@@ -9,10 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  get_it: ^9.3.0
+  zuraffa_core: ^8.0.0-dev.33
   zuraffa_auth:
     path: ../
-  zuraffa_session: ^7.6.1
 
 dev_dependencies:
   flutter_test:

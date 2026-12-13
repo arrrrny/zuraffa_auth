@@ -1,25 +1,25 @@
 // dart format width=80
-// ignore_for_file: UNNECESSARY_CAST
-// ignore_for_file: type=lint
-
 part of 'auth_identity.dart';
 
-// **************************************************************************
-// ZorphyGenerator
-// **************************************************************************
+// ignore_for_file: UNNECESSARY_CAST
+// ignore_for_file: type=lint
+final class _ZorphyCopyWithSentinel {
+  const _ZorphyCopyWithSentinel();
+}
 
-@JsonSerializable(explicitToJson: true, checked: true)
-class AuthIdentity {
-  AuthIdentity({
-    required String this.id,
-    required AuthProviderKind this.provider,
-    required String this.displayName,
-    String? this.email,
-    required String this.subject,
+const Object _sentinel = _ZorphyCopyWithSentinel();
+bool _zorphyCopyWithIdentical(Object? a, Object? b) {
+  return identical(a, b);
+}
+
+final class AuthIdentity implements ZorphyValueBase {
+  const AuthIdentity.fromTrusted({
+    required this.id,
+    required this.provider,
+    required this.displayName,
+    this.email,
+    required this.subject,
   });
-
-  factory AuthIdentity.fromJson(Map<String, dynamic> json) =>
-      _$AuthIdentityFromJson(json);
 
   final String id;
 
@@ -31,326 +31,452 @@ class AuthIdentity {
 
   final String subject;
 
-  AuthIdentity copyWith({
-    String? id,
-    AuthProviderKind? provider,
-    String? displayName,
-    String? email,
-    String? subject,
-  }) {
-    return AuthIdentity(
-      id: id ?? this.id,
-      provider: provider ?? this.provider,
-      displayName: displayName ?? this.displayName,
-      email: email ?? this.email,
-      subject: subject ?? this.subject,
-    );
-  }
+  static const AuthIdentityLenses lenses = AuthIdentityLenses();
 
-  /// Returns a copy of this entity with [field] set to [value].
-  ///
-  /// Delegates to [copyWith]: the receiver is never mutated and a
-  /// null [value] keeps the current field value.
-  AuthIdentity copyWithField<T>(Field<AuthIdentity, T> field, T value) {
-    switch (field.name) {
-      case 'id':
-        return copyWith(id: value as String);
-      case 'provider':
-        return copyWith(provider: value as AuthProviderKind);
-      case 'displayName':
-        return copyWith(displayName: value as String);
-      case 'email':
-        return copyWith(email: value as String?);
-      case 'subject':
-        return copyWith(subject: value as String);
-      default:
-        throw ArgumentError.value(
-          field.name,
-          'field',
-          'AuthIdentity has no settable field with this name',
-        );
-    }
-  }
+  static const String idPointer = '/id';
 
-  AuthIdentity copyWithAuthIdentity({
-    String? id,
-    AuthProviderKind? provider,
-    String? displayName,
-    String? email,
-    String? subject,
-  }) {
-    return copyWith(
-      id: id,
-      provider: provider,
-      displayName: displayName,
-      email: email,
-      subject: subject,
-    );
-  }
+  static const String providerPointer = '/provider';
 
-  AuthIdentity patchWithAuthIdentity([AuthIdentityPatch? patchInput]) {
-    final _patcher = patchInput ?? AuthIdentityPatch();
-    final _patchMap = _patcher.patchMap;
-    return AuthIdentity(
-      id: _patchMap.containsKey(AuthIdentity$.id)
-          ? ((_patchMap[AuthIdentity$.id] is Function)
-                    ? _patchMap[AuthIdentity$.id](this.id)
-                    : (_patchMap[AuthIdentity$.id] is Patch)
-                    ? _patchMap[AuthIdentity$.id].applyTo(this.id)
-                    : _patchMap[AuthIdentity$.id])
-                as String
-          : this.id,
-      provider: _patchMap.containsKey(AuthIdentity$.provider)
-          ? ((_patchMap[AuthIdentity$.provider] is Function)
-                    ? _patchMap[AuthIdentity$.provider](this.provider)
-                    : (_patchMap[AuthIdentity$.provider] is Patch)
-                    ? _patchMap[AuthIdentity$.provider].applyTo(this.provider)
-                    : _patchMap[AuthIdentity$.provider])
-                as AuthProviderKind
-          : this.provider,
-      displayName: _patchMap.containsKey(AuthIdentity$.displayName)
-          ? ((_patchMap[AuthIdentity$.displayName] is Function)
-                    ? _patchMap[AuthIdentity$.displayName](this.displayName)
-                    : (_patchMap[AuthIdentity$.displayName] is Patch)
-                    ? _patchMap[AuthIdentity$.displayName].applyTo(
-                        this.displayName,
-                      )
-                    : _patchMap[AuthIdentity$.displayName])
-                as String
-          : this.displayName,
-      email: _patchMap.containsKey(AuthIdentity$.email)
-          ? ((_patchMap[AuthIdentity$.email] is Function)
-                    ? _patchMap[AuthIdentity$.email](this.email)
-                    : (_patchMap[AuthIdentity$.email] is Patch)
-                    ? _patchMap[AuthIdentity$.email].applyTo(this.email)
-                    : _patchMap[AuthIdentity$.email])
-                as String?
-          : this.email,
-      subject: _patchMap.containsKey(AuthIdentity$.subject)
-          ? ((_patchMap[AuthIdentity$.subject] is Function)
-                    ? _patchMap[AuthIdentity$.subject](this.subject)
-                    : (_patchMap[AuthIdentity$.subject] is Patch)
-                    ? _patchMap[AuthIdentity$.subject].applyTo(this.subject)
-                    : _patchMap[AuthIdentity$.subject])
-                as String
-          : this.subject,
-    );
-  }
+  static const String displayNamePointer = '/displayName';
+
+  static const String emailPointer = '/email';
+
+  static const String subjectPointer = '/subject';
+
+  AuthIdentityCopyWith get copyWith => _AuthIdentityCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is AuthIdentity &&
-        id == other.id &&
-        provider == other.provider &&
-        displayName == other.displayName &&
-        email == other.email &&
-        subject == other.subject;
+        this.id == other.id &&
+        this.provider == other.provider &&
+        this.displayName == other.displayName &&
+        this.email == other.email &&
+        this.subject == other.subject;
   }
 
   @override
-  int get hashCode {
-    return Object.hash(
-      this.id,
-      this.provider,
-      this.displayName,
-      this.email,
-      this.subject,
+  int get hashCode =>
+      Object.hashAll([id, provider, displayName, email, subject]);
+
+  @override
+  String toString() =>
+      'AuthIdentity(id: ${id}, provider: ${provider}, displayName: ${displayName}, email: ${email}, subject: ${subject})';
+
+  static ZorphyBoundaryResult<AuthIdentity> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<AuthIdentity>(
+        targetType: 'AuthIdentity',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'id',
+          'provider',
+          'displayName',
+          'email',
+          'subject',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_id = rawMap['id'];
+    final String? _id = _boundaryAs<String>(raw_id, idPointer, violations);
+    final Object? raw_provider = rawMap['provider'];
+    final AuthProviderKind? _provider =
+        ZorphyPatchWire.enumByName<AuthProviderKind>(
+          AuthProviderKind.values,
+          raw_provider,
+          providerPointer,
+          violations,
+        );
+    final Object? raw_displayName = rawMap['displayName'];
+    final String? _displayName = _boundaryAs<String>(
+      raw_displayName,
+      displayNamePointer,
+      violations,
+    );
+    final Object? raw_email = rawMap['email'];
+    String? _email;
+    if (raw_email != null) {
+      _email = _boundaryAs<String>(raw_email, emailPointer, violations);
+    }
+    final Object? raw_subject = rawMap['subject'];
+    final String? _subject = _boundaryAs<String>(
+      raw_subject,
+      subjectPointer,
+      violations,
+    );
+    if (violations.isNotEmpty) {
+      return BoundaryErr<AuthIdentity>(
+        targetType: 'AuthIdentity',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<AuthIdentity>(
+      AuthIdentity.fromTrusted(
+        id: _id!,
+        provider: _provider!,
+        displayName: _displayName!,
+        email: _email,
+        subject: _subject!,
+      ),
     );
   }
 
-  @override
-  String toString() {
-    return 'AuthIdentity(' +
-        'id: ${id}' +
-        ', ' +
-        'provider: ${provider}' +
-        ', ' +
-        'displayName: ${displayName}' +
-        ', ' +
-        'email: ${email}' +
-        ', ' +
-        'subject: ${subject})';
-  }
-
-  Map<String, dynamic> toJsonLean() {
-    final Map<String, dynamic> data = _$AuthIdentityToJson(this);
-    _sanitizeJson(data);
-    return data;
-  }
-
-  dynamic _sanitizeJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      json.remove('__typename');
-      return json..forEach((key, value) {
-        json[key] = _sanitizeJson(value);
-      });
-    } else if (json is List) {
-      return json.map((e) => _sanitizeJson(e)).toList();
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding AuthIdentity',
+      );
     }
-    return json;
-  }
-}
-
-extension AuthIdentityPropertyHelpers on AuthIdentity {
-  bool get hasId {
-    return this.id.isNotEmpty;
-  }
-
-  bool get noId {
-    return this.id.isEmpty;
-  }
-
-  bool get isProviderPassword {
-    return this.provider == AuthProviderKind.password;
+    final map = <String, Object?>{};
+    map['id'] = this.id;
+    map['provider'] = this.provider.name;
+    map['displayName'] = this.displayName;
+    final _email = this.email;
+    if (_email != null) {
+      map['email'] = _email;
+    }
+    map['subject'] = this.subject;
+    return map;
   }
 
-  bool get isProviderOauth {
-    return this.provider == AuthProviderKind.oauth;
+  static ZorphyBoundaryResult<AuthIdentity> fromJson(
+    Map<String, dynamic> json,
+  ) {
+    return AuthIdentity.fromWire(json);
   }
 
-  bool get isProviderApiKey {
-    return this.provider == AuthProviderKind.apiKey;
-  }
-
-  bool get isProviderAnonymous {
-    return this.provider == AuthProviderKind.anonymous;
-  }
-
-  bool get isProviderBiometric {
-    return this.provider == AuthProviderKind.biometric;
-  }
-
-  bool get hasDisplayName {
-    return this.displayName.isNotEmpty;
-  }
-
-  bool get noDisplayName {
-    return this.displayName.isEmpty;
-  }
-
-  bool get hasEmail {
-    return this.email?.isNotEmpty == true;
-  }
-
-  bool get noEmail {
-    return this.email?.isEmpty ?? true;
-  }
-
-  String get emailRequired {
-    return this.email ?? (throw StateError('email is required but was null'));
-  }
-
-  bool get hasSubject {
-    return this.subject.isNotEmpty;
-  }
-
-  bool get noSubject {
-    return this.subject.isEmpty;
-  }
-}
-
-extension AuthIdentitySerialization on AuthIdentity {
   Map<String, dynamic> toJson() {
-    return _$AuthIdentityToJson(this);
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [AuthIdentity].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<AuthIdentity, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      idPointer => ZorphyLens<AuthIdentity, Object?>(
+        path: idPointer,
+        get: (root) => root.id,
+        set: (root, value) => root.copyWith(id: value as String),
+      ),
+      providerPointer => ZorphyLens<AuthIdentity, Object?>(
+        path: providerPointer,
+        get: (root) => root.provider,
+        set: (root, value) =>
+            root.copyWith(provider: value as AuthProviderKind),
+      ),
+      displayNamePointer => ZorphyLens<AuthIdentity, Object?>(
+        path: displayNamePointer,
+        get: (root) => root.displayName,
+        set: (root, value) => root.copyWith(displayName: value as String),
+      ),
+      emailPointer => ZorphyLens<AuthIdentity, Object?>(
+        path: emailPointer,
+        get: (root) => root.email,
+        set: (root, value) => root.copyWith(email: value as String?),
+      ),
+      subjectPointer => ZorphyLens<AuthIdentity, Object?>(
+        path: subjectPointer,
+        get: (root) => root.subject,
+        set: (root, value) => root.copyWith(subject: value as String),
+      ),
+      _ => null,
+    };
   }
 }
 
-enum AuthIdentity$ { id, provider, displayName, email, subject }
+abstract interface class AuthIdentityCopyWith {
+  AuthIdentity call({
+    String? id,
+    AuthProviderKind? provider,
+    String? displayName,
+    String? email,
+    String? subject,
+  });
+}
 
-class AuthIdentityPatch extends PatchBase<AuthIdentity, AuthIdentity$> {
-  AuthIdentity applyTo(AuthIdentity entity) {
-    return entity.patchWithAuthIdentity(this);
-  }
+final class _AuthIdentityCopyWith implements AuthIdentityCopyWith {
+  const _AuthIdentityCopyWith(this._value);
 
-  AuthIdentityPatch withId(String? value) {
-    patchMap[AuthIdentity$.id] = value;
-    return this;
-  }
+  final AuthIdentity _value;
 
-  AuthIdentityPatch withProvider(AuthProviderKind? value) {
-    patchMap[AuthIdentity$.provider] = value;
-    return this;
-  }
-
-  AuthIdentityPatch withDisplayName(String? value) {
-    patchMap[AuthIdentity$.displayName] = value;
-    return this;
-  }
-
-  AuthIdentityPatch withEmail(String? value) {
-    patchMap[AuthIdentity$.email] = value;
-    return this;
-  }
-
-  AuthIdentityPatch withSubject(String? value) {
-    patchMap[AuthIdentity$.subject] = value;
-    return this;
+  @override
+  AuthIdentity call({
+    Object? id,
+    Object? provider,
+    Object? displayName,
+    Object? email = _sentinel,
+    Object? subject,
+  }) {
+    _value;
+    return AuthIdentity.fromTrusted(
+      id: id == null ? _value.id : id as String,
+      provider: provider == null
+          ? _value.provider
+          : provider as AuthProviderKind,
+      displayName: displayName == null
+          ? _value.displayName
+          : displayName as String,
+      email: _zorphyCopyWithIdentical(email, _sentinel)
+          ? _value.email
+          : email as String?,
+      subject: subject == null ? _value.subject : subject as String,
+    );
   }
 }
 
-/// Field descriptors for [AuthIdentity] query construction
+class AuthIdentityMockData {
+  AuthIdentityMockData._();
+
+  static AuthIdentity single({int seed = 0, int depth = 0}) {
+    return AuthIdentity.fromTrusted(
+      id: 'id-${seed}',
+      provider: AuthProviderKind.values[seed % AuthProviderKind.values.length],
+      displayName: 'displayname-${seed}',
+      email: 'email-${seed}',
+      subject: 'subject-${seed}',
+    );
+  }
+
+  static AuthIdentity? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<AuthIdentity> list({int count = 10}) {
+    return List<AuthIdentity>.generate(count, (index) => single(seed: index));
+  }
+}
+
+String _boundaryDescribe(Object? value) {
+  if (value == null) return 'null';
+  final text = value.toString();
+  final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+  return '${value.runtimeType} ("$clipped")';
+}
+
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+  if (value is T) return value;
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+/// Typed lenses over [AuthIdentity] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `AuthIdentity.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class AuthIdentityLenses {
+  const AuthIdentityLenses();
+
+  ZorphyLens<AuthIdentity, String> get id =>
+      const ZorphyLens<AuthIdentity, String>(
+        path: AuthIdentity.idPointer,
+        get: _getId,
+        set: _setId,
+      );
+
+  static String _getId(AuthIdentity root) => root.id;
+
+  static AuthIdentity _setId(AuthIdentity root, String value) =>
+      root.copyWith(id: value);
+
+  ZorphyLens<AuthIdentity, AuthProviderKind> get provider =>
+      const ZorphyLens<AuthIdentity, AuthProviderKind>(
+        path: AuthIdentity.providerPointer,
+        get: _getProvider,
+        set: _setProvider,
+      );
+
+  static AuthProviderKind _getProvider(AuthIdentity root) => root.provider;
+
+  static AuthIdentity _setProvider(AuthIdentity root, AuthProviderKind value) =>
+      root.copyWith(provider: value);
+
+  ZorphyLens<AuthIdentity, String> get displayName =>
+      const ZorphyLens<AuthIdentity, String>(
+        path: AuthIdentity.displayNamePointer,
+        get: _getDisplayName,
+        set: _setDisplayName,
+      );
+
+  static String _getDisplayName(AuthIdentity root) => root.displayName;
+
+  static AuthIdentity _setDisplayName(AuthIdentity root, String value) =>
+      root.copyWith(displayName: value);
+
+  ZorphyLens<AuthIdentity, String?> get email =>
+      const ZorphyLens<AuthIdentity, String?>(
+        path: AuthIdentity.emailPointer,
+        get: _getEmail,
+        set: _setEmail,
+      );
+
+  static String? _getEmail(AuthIdentity root) => root.email;
+
+  static AuthIdentity _setEmail(AuthIdentity root, String? value) =>
+      root.copyWith(email: value);
+
+  ZorphyLens<AuthIdentity, String> get subject =>
+      const ZorphyLens<AuthIdentity, String>(
+        path: AuthIdentity.subjectPointer,
+        get: _getSubject,
+        set: _setSubject,
+      );
+
+  static String _getSubject(AuthIdentity root) => root.subject;
+
+  static AuthIdentity _setSubject(AuthIdentity root, String value) =>
+      root.copyWith(subject: value);
+}
+
+/// Typed field descriptors over [AuthIdentity] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `AuthIdentityFields.all`.
 abstract final class AuthIdentityFields {
-  static const id = Field<AuthIdentity, String>('id', _$id);
+  static const ZorphyField<AuthIdentity, String> id =
+      ZorphyField<AuthIdentity, String>(
+        name: 'id',
+        jsonKey: 'id',
+        pointer: AuthIdentity.idPointer,
+        get: _getId,
+        set: _setId,
+      );
 
-  static const provider = Field<AuthIdentity, AuthProviderKind>(
-    'provider',
-    _$provider,
+  static const ZorphyField<AuthIdentity, AuthProviderKind> provider =
+      ZorphyField<AuthIdentity, AuthProviderKind>(
+        name: 'provider',
+        jsonKey: 'provider',
+        pointer: AuthIdentity.providerPointer,
+        get: _getProvider,
+        set: _setProvider,
+      );
+
+  static const ZorphyField<AuthIdentity, String> displayName =
+      ZorphyField<AuthIdentity, String>(
+        name: 'displayName',
+        jsonKey: 'displayName',
+        pointer: AuthIdentity.displayNamePointer,
+        get: _getDisplayName,
+        set: _setDisplayName,
+      );
+
+  static const ZorphyField<AuthIdentity, String?> email =
+      ZorphyField<AuthIdentity, String?>(
+        name: 'email',
+        jsonKey: 'email',
+        pointer: AuthIdentity.emailPointer,
+        get: _getEmail,
+        set: _setEmail,
+      );
+
+  static const ZorphyField<AuthIdentity, String> subject =
+      ZorphyField<AuthIdentity, String>(
+        name: 'subject',
+        jsonKey: 'subject',
+        pointer: AuthIdentity.subjectPointer,
+        get: _getSubject,
+        set: _setSubject,
+      );
+
+  static final List<ZorphyField<AuthIdentity, Object?>> all = List.unmodifiable(
+    [
+      id.asObject,
+      provider.asObject,
+      displayName.asObject,
+      email.asObject,
+      subject.asObject,
+    ],
   );
 
-  static const displayName = Field<AuthIdentity, String>(
-    'displayName',
-    _$displayName,
-  );
+  static String _getId(AuthIdentity root) => root.id;
 
-  static const email = Field<AuthIdentity, String?>('email', _$email);
+  static AuthIdentity _setId(AuthIdentity root, String value) =>
+      root.copyWith(id: value);
 
-  static const subject = Field<AuthIdentity, String>('subject', _$subject);
+  static AuthProviderKind _getProvider(AuthIdentity root) => root.provider;
 
-  static String _$id(AuthIdentity e) {
-    return e.id;
-  }
+  static AuthIdentity _setProvider(AuthIdentity root, AuthProviderKind value) =>
+      root.copyWith(provider: value);
 
-  static AuthProviderKind _$provider(AuthIdentity e) {
-    return e.provider;
-  }
+  static String _getDisplayName(AuthIdentity root) => root.displayName;
 
-  static String _$displayName(AuthIdentity e) {
-    return e.displayName;
-  }
+  static AuthIdentity _setDisplayName(AuthIdentity root, String value) =>
+      root.copyWith(displayName: value);
 
-  static String? _$email(AuthIdentity e) {
-    return e.email;
-  }
+  static String? _getEmail(AuthIdentity root) => root.email;
 
-  static String _$subject(AuthIdentity e) {
-    return e.subject;
-  }
-}
+  static AuthIdentity _setEmail(AuthIdentity root, String? value) =>
+      root.copyWith(email: value);
 
-extension AuthIdentityCompareE on AuthIdentity {
-  Map<String, dynamic> compareToAuthIdentity(AuthIdentity other) {
-    final Map<String, dynamic> diff = {};
+  static String _getSubject(AuthIdentity root) => root.subject;
 
-    if (id != other.id) {
-      diff['id'] = () => other.id;
-    }
-
-    if (provider != other.provider) {
-      diff['provider'] = () => other.provider;
-    }
-
-    if (displayName != other.displayName) {
-      diff['displayName'] = () => other.displayName;
-    }
-
-    if (email != other.email) {
-      diff['email'] = () => other.email;
-    }
-
-    if (subject != other.subject) {
-      diff['subject'] = () => other.subject;
-    }
-    return diff;
-  }
+  static AuthIdentity _setSubject(AuthIdentity root, String value) =>
+      root.copyWith(subject: value);
 }

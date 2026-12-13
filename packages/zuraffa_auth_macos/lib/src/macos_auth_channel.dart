@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'macos_auth_exception.dart';
 
@@ -25,18 +26,20 @@ class MacosAuthChannel {
     this.timeout = const Duration(seconds: 30),
   });
 
-  Future<Map<String, Object?>?> call(String method, Map<String, Object?> args) =>
-      PlatformAuthEnvelope(
-        invoke: invoke,
-        timeout: timeout,
-        onTyped: MacosAuthException.new,
-        mapNativeError: _mapNativeError,
-      ).call(method, args);
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
+    String method,
+    Map<String, Object?> args,
+  ) => PlatformAuthEnvelope(
+    invoke: invoke,
+    provider: 'macos',
+    timeout: timeout,
+    mapNativeError: _mapNativeError,
+  ).call(method, args);
 
-  static Exception _mapNativeError(String code, String message) =>
+  static AppFailure _mapNativeError(String code, String message) =>
       MacosAuthException(
         code,
         message,
         recoverable: recoverableCodes.contains(code),
-      );
+      ).toFailure();
 }

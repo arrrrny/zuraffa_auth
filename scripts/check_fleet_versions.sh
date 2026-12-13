@@ -1,7 +1,7 @@
 #!/bin/bash
 # Fleet version consistency (issue #20, spec 1205 FR-11): the mono version
 # policy is a gate, not prose. Every member publishes at one fleet version,
-# `zuraffa` constraints ride at ^<version>, and the README install guide
+# `zuraffa_core` constraints ride at ^<version>, and the README install guide
 # names the same version. Wired into .github/workflows/test.yml.
 set -euo pipefail
 
@@ -25,9 +25,9 @@ for member in "${MEMBERS[@]}"; do
     echo "FAIL: $member is $version, fleet version is $fleet" >&2
     fail=1
   fi
-  constraint="$(constraint_of "$member" zuraffa)"
+  constraint="$(constraint_of "$member" zuraffa_core)"
   if [ "$constraint" != "^$fleet" ]; then
-    echo "FAIL: $member constrains zuraffa as $constraint, expected ^$fleet" >&2
+    echo "FAIL: $member constrains zuraffa_core as $constraint, expected ^$fleet" >&2
     fail=1
   fi
 done
@@ -38,6 +38,6 @@ if ! grep -q -- "zuraffa_auth: ^$fleet" "$ROOT/README.md"; then
 fi
 
 if [ "$fail" -eq 0 ]; then
-  echo "OK: all members and the zuraffa constraint agree at $fleet; README install guide shows it"
+  echo "OK: all members and the zuraffa_core constraint agrees at $fleet; README install guide shows it"
 fi
 exit "$fail"

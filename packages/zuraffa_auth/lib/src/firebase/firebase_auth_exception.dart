@@ -1,3 +1,5 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
+
 /// The Firebase adapter's typed failure: every channel/transport failure
 /// surfaces as this, never a raw plugin exception.
 class FirebaseAuthException implements Exception {
@@ -10,17 +12,29 @@ class FirebaseAuthException implements Exception {
   /// Human-readable description.
   final String message;
 
-  /// Whether the failure is expected and retryable (cancellation, network,
-  /// rate-limit, timeout).
-  final bool recoverable;
+  const FirebaseAuthException(this.code, this.message);
 
-  const FirebaseAuthException(
-    this.code,
-    this.message, {
-    required this.recoverable,
-  });
+  /// Normalizes this protocol failure into the typed [AppFailure] vocabulary.
+  AppFailure toFailure({String provider = 'firebase'}) => switch (code) {
+    'timeout' => AppFailure.timeout(message: message, code: code),
+    'user_cancelled' => AppFailure.cancelled(message: message, code: code),
+    'network_request_failed' ||
+    'channel_error' => AppFailure.network(message: message, code: code),
+    'too_many_requests' => AppFailure.rateLimit(message: message, code: code),
+    'no_credentials' ||
+    'invalid_credentials' => AppFailure.unauthenticated(
+      message: message,
+      code: 'invalid_credentials',
+      provider: provider,
+    ),
+    'refresh_failed' => AppFailure.unauthenticated(
+      message: message,
+      code: code,
+      provider: provider,
+    ),
+    _ => AppFailure.unexpected(message: message, code: code),
+  };
 
   @override
-  String toString() =>
-      'FirebaseAuthException($code, recoverable: $recoverable): $message';
+  String toString() => 'FirebaseAuthException($code): $message';
 }

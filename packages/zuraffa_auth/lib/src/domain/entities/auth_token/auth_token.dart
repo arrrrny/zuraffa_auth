@@ -4,10 +4,9 @@
 import 'package:zorphy_annotation/zorphy_annotation.dart';
 
 part 'auth_token.zorphy.dart';
-part 'auth_token.g.dart';
 
 /// AuthToken entity
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyValue()
 abstract class $AuthToken {
   String get accessToken;
   String? get refreshToken;

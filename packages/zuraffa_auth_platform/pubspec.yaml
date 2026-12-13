@@ -3,21 +3,24 @@ description: >-
   Shared channel-envelope core for the zuraffa_auth platform adapters:
   decode, typed-error plumbing, and timeout policy over an injected
   platform channel.
-version: 7.6.1
+version: 8.0.0-dev.33
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
 
 dependencies:
-  zuraffa: ^7.6.1
-  zuraffa_auth: ^7.6.1
+  zuraffa_auth: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.33
 
 dev_dependencies:
   lints: ^4.0.0
   test: ^1.33.0
 
 dependency_overrides:
+  zuraffa_auth:
+    path: ../zuraffa_auth
+
   xml: 7.1.0
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues

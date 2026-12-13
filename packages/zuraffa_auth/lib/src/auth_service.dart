@@ -1,36 +1,38 @@
 import 'dart:convert';
 
-import 'package:zuraffa_session/zuraffa_session.dart';
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'domain/entities/auth_identity/auth_identity.dart';
 import 'domain/entities/auth_session/auth_session.dart';
 import 'domain/entities/auth_token/auth_token.dart';
 import 'domain/entities/enums/auth_provider_kind.dart';
 import 'domain/permission/auth_provider.dart';
+import 'session/session_compat.dart';
 
 export 'domain/permission/auth_provider.dart';
 
 /// The app-facing authentication service: provider plugins + token
 /// refresh + session persistence through zuraffa_session (spec 001).
 ///
+/// Every method is a capability-port call: it takes the trailing
+/// [ZfaContext] and answers a typed [Result] carrying an [AppFailure] on
+/// error, so a caller never has to catch a raw exception.
+///
 /// ```dart
 /// final auth = AuthService(
 ///   providers: [MyPasswordProvider()],
-///   sessions: FileSessionStore(storeDir),
+///   sessions: SecureSessionFileStore(root: dir, secrets: storage),
 /// );
-/// final session = await auth.signIn(
-///   'kimi', AuthCredentials(identifier: 'ada', secret: 'pw'));
-/// // ... after an app restart:
-/// final restored = await auth.restore();
-/// final fresh = await auth.currentSession(); // auto-refreshed
+/// final result = await auth.signIn(
+///   'kimi', AuthCredentials(identifier: 'ada', secret: 'pw'), context);
 /// ```
 class AuthService {
   /// Registered providers by id.
   final Map<String, AuthProvider> providers;
 
-  /// The portable session store persisting the auth session.
-  final SessionPort sessions;
+  /// The secure session store persisting the auth session (zuraffa_session
+  /// v8 `SessionStorePort`).
+  final SessionStorePort sessions;
 
   /// Storage key holding the persisted auth session.
   final String sessionKey;
@@ -42,70 +44,107 @@ class AuthService {
 
   AuthService({
     Iterable<AuthProvider> providers = const [],
-    SessionPort? sessions,
+    SessionStorePort? sessions,
     this.sessionKey = 'auth',
     int Function()? now,
   }) : providers = {for (final provider in providers) provider.id: provider},
-       sessions = sessions ?? _InMemorySessions(),
+       sessions = sessions ?? InMemorySessionStore(),
        now = now ?? _defaultClock;
 
   // ── sign in / out ───────────────────────────────────────────────────
 
   /// Authenticates against the provider [providerId] with [credentials],
   /// persists the session, and returns it.
-  Future<AuthSession> signIn(
+  Future<Result<AuthSession, AppFailure>> signIn(
     String providerId,
     AuthCredentials credentials,
+    ZfaContext context,
   ) async {
     final provider = providers[providerId];
     if (provider == null) {
-      throw AuthException.unknownProvider(providerId);
+      return Err(AuthFailures.unknownProvider(providerId));
     }
-    final result = await provider.signIn(credentials);
+    final signedIn = await provider.signIn(credentials, context);
+    final result = signedIn.valueOrNull;
+    if (result == null) {
+      return Err(signedIn.errorOrNull ?? AuthFailures.notSignedIn());
+    }
     final session = _newSession(providerId, provider.kind, result);
-    await _persist(session);
-    return session;
+    final persisted = await _persist(session, context);
+    return persisted.map((_) => session);
   }
 
   /// Signs out: revokes the token best-effort and clears the persisted
   /// session.
-  Future<void> signOut() async {
-    final session = await _loadRaw();
-    if (session == null) return;
+  Future<Result<void, AppFailure>> signOut(ZfaContext context) async {
+    final loaded = await _loadRaw(context);
+    final session = loaded.valueOrNull;
+    if (session == null) {
+      // A failed load (corrupt payload or a store error) still leaves the
+      // persisted payload behind: clear it best-effort so sign-out is not a
+      // silent no-op.
+      if (loaded.isErr) {
+        try {
+          await sessions.delete(sessionKey, ctx: context);
+        } catch (_) {}
+      }
+      return const Ok<void, AppFailure>(null);
+    }
     final provider = providers[session.identity.id];
     if (provider != null) {
-      await provider.signOut(session.token).catchError((_) {});
+      // Best-effort revocation: the provider's failure (a typed Err or a
+      // thrown error) never blocks the local sign-out.
+      try {
+        await provider.signOut(session.token, context);
+      } catch (_) {}
     }
-    await sessions.delete(sessionKey);
+    try {
+      await sessions.delete(sessionKey, ctx: context);
+    } catch (e) {
+      return Err(_storageFailure(e));
+    }
+    return const Ok<void, AppFailure>(null);
   }
 
   // ── current session ────────────────────────────────────────────────
 
   /// Restores the persisted session after an app restart (no refresh).
-  /// Returns the session or `null` when none was persisted.
-  Future<AuthSession?> restore() => _loadRaw();
+  /// Answers `null` when none was persisted.
+  Future<Result<AuthSession?, AppFailure>> restore(ZfaContext context) =>
+      _loadRaw(context);
 
   /// The current session, refreshed when its token is expired or about
-  /// to expire within [refreshWindowMs]. Returns `null` when signed out.
-  Future<AuthSession?> currentSession({int refreshWindowMs = 60000}) async {
-    final session = await _loadRaw();
-    if (session == null) return null;
+  /// to expire within [refreshWindowMs]. Answers `null` when signed out.
+  Future<Result<AuthSession?, AppFailure>> currentSession(
+    ZfaContext context, {
+    int refreshWindowMs = 60000,
+  }) async {
+    final loaded = await _loadRaw(context);
+    final session = loaded.valueOrNull;
+    if (session == null) return loaded;
     if (!_needsRefresh(session.token, refreshWindowMs)) {
-      return session;
+      return loaded;
     }
-    final refreshed = await _refresh(session);
-    await _persist(refreshed);
-    return refreshed;
+    final refreshed = await _refresh(session, context);
+    if (refreshed.isErr) {
+      return Err(refreshed.errorOrNull!);
+    }
+    final persisted = await _persist(refreshed.valueOrNull!, context);
+    if (persisted.isErr) return Err(persisted.errorOrNull!);
+    return Ok<AuthSession?, AppFailure>(refreshed.valueOrNull);
   }
 
-  /// Forces a token refresh now; throws [AuthException.notSignedIn]
-  /// when there is no session and [AuthException.refreshFailed] when the
-  /// provider rejects the refresh token.
-  Future<AuthSession> refreshNow() async {
-    final session = await _loadRaw();
-    if (session == null) throw AuthException.notSignedIn();
-    final refreshed = await _refresh(session);
-    await _persist(refreshed);
+  /// Forces a token refresh now; answers
+  /// [AuthFailures.notSignedIn] when there is no session and
+  /// `refresh_failed` when the provider rejects the refresh token.
+  Future<Result<AuthSession, AppFailure>> refreshNow(ZfaContext context) async {
+    final loaded = await _loadRaw(context);
+    final session = loaded.valueOrNull;
+    if (session == null) return Err(AuthFailures.notSignedIn());
+    final refreshed = await _refresh(session, context);
+    if (refreshed.isErr) return refreshed;
+    final persisted = await _persist(refreshed.valueOrNull!, context);
+    if (persisted.isErr) return Err(persisted.errorOrNull!);
     return refreshed;
   }
 
@@ -117,9 +156,9 @@ class AuthService {
     AuthResult result,
   ) {
     final stamp = now();
-    return AuthSession(
+    return AuthSession.fromTrusted(
       id: 'auth-$providerId-${result.subject}',
-      identity: AuthIdentity(
+      identity: AuthIdentity.fromTrusted(
         id: providerId,
         provider: kind,
         displayName: result.displayName ?? result.subject,
@@ -138,79 +177,109 @@ class AuthService {
     return now() + refreshWindowMs >= expiresAt;
   }
 
-  Future<AuthSession> _refresh(AuthSession session) async {
+  Future<Result<AuthSession, AppFailure>> _refresh(
+    AuthSession session,
+    ZfaContext context,
+  ) async {
     final providerId = session.identity.id;
     final provider = providers[providerId];
     if (provider == null) {
-      throw AuthException.unknownProvider(providerId);
+      return Err(AuthFailures.unknownProvider(providerId));
     }
-    final freshToken = await provider.refresh(session.token);
-    return session.copyWith(token: freshToken, updatedAt: now());
+    final freshToken = await provider.refresh(session.token, context);
+    final token = freshToken.valueOrNull;
+    if (token == null) {
+      return Err(freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId));
+    }
+    return Ok(session.copyWith(token: token, updatedAt: now()));
   }
 
-  Future<AuthSession?> _loadRaw() async {
-    final stored = await sessions.load(sessionKey);
-    if (stored == null) return null;
-    final entry = stored.storage.where((e) => e.key == _kAuthJson).firstOrNull;
-    if (entry == null) return null;
-    return _sessionFromPayload(jsonDecode(entry.value) as Map<String, dynamic>);
-  }
-
-  Future<void> _persist(AuthSession session) async {
-    await sessions.save(
-      PortableSession(
-        id: sessionKey,
-        name: 'auth:${session.identity.id}',
-        origin: 'zuraffa://auth',
-        createdAt: session.createdAt,
-        updatedAt: session.updatedAt,
-        cookies: const [],
-        storage: [
-          StorageEntry(
-            key: _kAuthJson,
-            value: jsonEncode(session.toJson()),
-            area: 'localStorage',
-            origin: 'zuraffa://auth',
+  Future<Result<AuthSession?, AppFailure>> _loadRaw(
+    ZfaContext context,
+  ) async {
+    try {
+      final snapshot = await sessions.load(sessionKey, ctx: context);
+      if (snapshot == null) return const Ok<AuthSession?, AppFailure>(null);
+      final raw = snapshot.credentials[_kAuthJson];
+      if (raw == null) return const Ok<AuthSession?, AppFailure>(null);
+      final decoded = AuthSession.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
+      return decoded.fold<Result<AuthSession?, AppFailure>>(
+        (session) => Ok(session),
+        (error) => Err(
+          AppFailure.boundaryViolation(
+            message:
+                'The persisted auth session is malformed: ${error.targetType}',
+            violations: error.violations,
+            code: 'auth_session_corrupt',
           ),
-        ],
-      ),
+        ),
+      );
+    } on FormatException catch (e) {
+      return Err(
+        AppFailure.boundaryViolation(
+          message: 'The persisted auth session is not valid JSON: ${e.message}',
+          violations: const [],
+          code: 'auth_session_corrupt',
+        ),
+      );
+    } on SessionFailure catch (e) {
+      return Err(
+        AppFailure.storage(
+          message: 'The auth session store failed: ${e.message}',
+          code: e.code,
+        ),
+      );
+    } catch (e) {
+      return Err(_storageFailure(e));
+    }
+  }
+
+  Future<Result<void, AppFailure>> _persist(
+    AuthSession session,
+    ZfaContext context,
+  ) async {
+    try {
+      await sessions.save(
+        SessionSnapshot(
+          metadata: SessionMeta(
+            id: sessionKey,
+            type: 'auth',
+            origin: 'zuraffa://auth',
+            profileId: session.identity.id,
+            createdAt: session.createdAt,
+            updatedAt: session.updatedAt,
+          ),
+          cookies: const [],
+          partitions: const [],
+          credentials: {_kAuthJson: jsonEncode(session.toJson())},
+        ),
+        ctx: context,
+      );
+      return const Ok<void, AppFailure>(null);
+    } on SessionFailure catch (e) {
+      return Err(
+        AppFailure.storage(
+          message: 'The auth session store failed: ${e.message}',
+          code: e.code,
+        ),
+      );
+    } catch (e) {
+      return Err(_storageFailure(e));
+    }
+  }
+
+  AppFailure _storageFailure(Object error) {
+    // A platform store may already answer a typed failure (e.g. the iOS
+    // keychain's `invalid_policy`): keep its specific code instead of
+    // flattening it into `auth_storage_failed`.
+    if (error is AppFailure) return error;
+    return AppFailure.storage(
+      message: 'The auth session store failed: $error',
+      code: 'auth_storage_failed',
     );
   }
-
-  AuthSession _sessionFromPayload(Map<String, dynamic> payload) {
-    return AuthSession.fromJson(payload);
-  }
-}
-
-/// In-memory default session store (tests / signed-out-by-default apps).
-class _InMemorySessions implements SessionPort {
-  final Map<String, PortableSession> _sessions = {};
-
-  @override
-  Future<void> save(PortableSession session) async {
-    _sessions[session.id] = session;
-  }
-
-  @override
-  Future<PortableSession?> load(String id) async => _sessions[id];
-
-  @override
-  Future<List<PortableSession>> list() async =>
-      _sessions.values.toList(growable: false);
-
-  @override
-  Future<bool> delete(String id) async => _sessions.remove(id) != null;
 }
 
 int _defaultClock() => DateTime.now().millisecondsSinceEpoch;
-
-/// Registers the auth stack onto [getIt].
-void registerAuthDependencies(
-  GetIt getIt, {
-  Iterable<AuthProvider> providers = const [],
-  SessionPort? sessions,
-}) {
-  getIt.registerLazySingleton<AuthService>(
-    () => AuthService(providers: providers, sessions: sessions),
-  );
-}

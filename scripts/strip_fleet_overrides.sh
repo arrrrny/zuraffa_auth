@@ -6,6 +6,7 @@
 # siblings to paths outside this repository:
 #
 #   zuraffa:         path: ../../../zuraffa
+#   zuraffa_core:    path: ../../../zuraffa_core
 #   zuraffa_session: path: ../../../zuraffa_session
 #
 # Those targets exist only where the fleet checkouts sit side by side on the
@@ -43,7 +44,7 @@ import sys
 
 p = pathlib.Path(sys.argv[1])
 t = p.read_text()
-for name in ("zuraffa", "zuraffa_session"):
+for name in ("zuraffa", "zuraffa_core", "zuraffa_session"):
     # Two-line stanza (header + out-of-repo path), optionally preceded by
     # the blank line that separates it from the previous entry. Only paths
     # climbing at least three levels ("../../../...") are stripped: the

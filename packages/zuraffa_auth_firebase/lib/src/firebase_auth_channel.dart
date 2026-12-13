@@ -2,21 +2,13 @@ import 'dart:async';
 
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The Firebase channel: the shared [PlatformAuthEnvelope] machinery for the
 /// request/response seam plus the typed event envelope for the
 /// credential-change stream, with the Firebase taxonomy as a pure data set
 /// (spec 007 FR-008).
 class FirebaseAuthChannel implements FirebaseAuthGateway {
-  /// Native/protocol codes that map recoverable; everything else — including
-  /// provider-specific codes — is non-recoverable, preserved verbatim.
-  /// `no_credentials` maps in the core to `invalid_credentials`.
-  static const Set<String> recoverableCodes = {
-    'user_cancelled',
-    'network_request_failed',
-    'too_many_requests',
-  };
-
   final ChannelInvoke invoke;
   final ChannelListen listen;
   final Duration timeout;
@@ -28,13 +20,13 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
   });
 
   @override
-  Future<Map<String, Object?>?> call(
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
   ) => PlatformAuthEnvelope(
     invoke: invoke,
+    provider: 'firebase',
     timeout: timeout,
-    onTyped: _typed,
     mapNativeError: _mapNativeError,
   ).call(method, args);
 
@@ -47,17 +39,16 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
               final error = event['error'];
               if (error is Map) {
                 sink.addError(
-                  _typedEvent(method, Map<String, Object?>.from(error)),
+                  _typedEvent(Map<String, Object?>.from(error)),
                 );
                 return;
               }
             } else if (event != null) {
               sink.addError(
-                _typed(
+                FirebaseAuthException(
                   'malformed_response',
                   'The "$method" event stream carried a non-map event: $event',
-                  recoverable: false,
-                ),
+                ).toFailure(),
               );
               return;
             }
@@ -65,38 +56,38 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
           },
           handleError:
               (Object error, StackTrace stackTrace, EventSink<Object?> sink) {
-                if (error is FirebaseAuthException || error is AuthException) {
+                if (error is FirebaseAuthException) {
+                  sink.addError(error.toFailure());
+                  return;
+                }
+                if (error is AppFailure) {
                   sink.addError(error);
                   return;
                 }
                 sink.addError(
-                  _typed(
-                    'channel_error',
-                    'The "$method" event stream failed: $error',
-                    recoverable: false,
+                  AppFailure.unexpected(
+                    message: 'The "$method" event stream failed: $error',
+                    code: 'channel_error',
                   ),
                 );
               },
         ),
       );
 
-  Exception _mapNativeError(String code, String message) =>
-      _typed(code, message, recoverable: recoverableCodes.contains(code));
+  AppFailure _mapNativeError(String code, String message) =>
+      FirebaseAuthException(
+        code,
+        message,
+      ).toFailure();
 
   /// The FR-003 core mapping (`no_credentials` → `invalid_credentials`,
   /// native message preserved) evaluated before the taxonomy.
-  Exception _typedEvent(String method, Map<String, Object?> error) {
+  AppFailure _typedEvent(Map<String, Object?> error) {
     final code = (error['code'] as String?) ?? 'unknown';
     final message = (error['message'] as String?) ?? '';
-    if (code == 'no_credentials') {
-      return AuthException('invalid_credentials', message);
-    }
-    return _typed(code, message, recoverable: recoverableCodes.contains(code));
+    return FirebaseAuthException(
+      code,
+      message,
+    ).toFailure();
   }
-
-  static FirebaseAuthException _typed(
-    String code,
-    String message, {
-    required bool recoverable,
-  }) => FirebaseAuthException(code, message, recoverable: recoverable);
 }

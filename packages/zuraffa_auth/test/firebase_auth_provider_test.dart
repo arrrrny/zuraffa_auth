@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:test/test.dart';
-import 'package:zuraffa_session/zuraffa_session.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 
 /// Spec `007-firebase-auth-provider` — the Firebase adapter on the
@@ -11,6 +11,7 @@ import 'package:zuraffa_auth/zuraffa_auth.dart';
 /// through AuthService/zuraffa_session (FR-009).
 void main() {
   late FakeFirebaseGateway gateway;
+  final context = ZfaContext.root();
 
   setUp(() {
     gateway = FakeFirebaseGateway();
@@ -31,8 +32,11 @@ void main() {
         );
         final provider = providerOf(FirebaseSignInMethod.anonymous);
 
-        final result = await provider.signIn(
-          const AuthCredentials(identifier: '', secret: ''),
+        final result = _value(
+          await provider.signIn(
+            const AuthCredentials(identifier: '', secret: ''),
+            context,
+          ),
         );
 
         expect(gateway.calls.single.method, 'signInAnonymously');
@@ -56,8 +60,11 @@ void main() {
         );
         final provider = providerOf(FirebaseSignInMethod.google);
 
-        final result = await provider.signIn(
-          const AuthCredentials(identifier: '', secret: ''),
+        final result = _value(
+          await provider.signIn(
+            const AuthCredentials(identifier: '', secret: ''),
+            context,
+          ),
         );
 
         expect(gateway.calls.single.method, 'signInWithGoogle');
@@ -85,6 +92,7 @@ void main() {
             secret: '',
             extras: {'nonce': 'raw-nonce'},
           ),
+          context,
         );
 
         expect(gateway.calls.single.method, 'signInWithApple');
@@ -107,14 +115,12 @@ void main() {
         final provider = providerOf(FirebaseSignInMethod.anonymous);
         gateway.responses['signInAnonymously'] = {'uid': 'anon-1'};
 
-        await expectLater(
-          provider.signIn(const AuthCredentials(identifier: '', secret: '')),
-          throwsA(
-            isA<FirebaseAuthException>()
-                .having((e) => e.code, 'code', 'malformed_response')
-                .having((e) => e.recoverable, 'recoverable', isFalse),
-          ),
+        final result = await provider.signIn(
+          const AuthCredentials(identifier: '', secret: ''),
+          context,
         );
+        expect(result.errorOrNull!.code, 'malformed_response');
+        expect(result.errorOrNull!.isRetryable, isFalse);
       },
     );
 
@@ -123,17 +129,14 @@ void main() {
       gateway.errors['signInWithGoogle'] = const FirebaseAuthException(
         'user_cancelled',
         'The Google sign-in was cancelled.',
-        recoverable: true,
       );
 
-      await expectLater(
-        provider.signIn(const AuthCredentials(identifier: '', secret: '')),
-        throwsA(
-          isA<FirebaseAuthException>()
-              .having((e) => e.code, 'code', 'user_cancelled')
-              .having((e) => e.recoverable, 'recoverable', isTrue),
-        ),
+      final result = await provider.signIn(
+        const AuthCredentials(identifier: '', secret: ''),
+        context,
       );
+      expect(result.errorOrNull!.code, 'user_cancelled');
+      expect(result.errorOrNull!, isA<CancelledFailure>());
     });
   });
 
@@ -237,9 +240,7 @@ void main() {
 
         expect(
           error,
-          isA<FirebaseAuthException>()
-              .having((e) => e.code, 'code', 'malformed_response')
-              .having((e) => e.recoverable, 'recoverable', isFalse),
+          isA<AppFailure>().having((e) => e.code, 'code', 'malformed_response'),
         );
         await sub.cancel();
       },
@@ -258,16 +259,14 @@ void main() {
         const FirebaseAuthException(
           'network_request_failed',
           'The network request failed.',
-          recoverable: true,
         ),
       );
       await _pump();
 
       expect(
         error,
-        isA<FirebaseAuthException>()
-            .having((e) => e.code, 'code', 'network_request_failed')
-            .having((e) => e.recoverable, 'recoverable', isTrue),
+        isA<AppFailure>()
+            .having((e) => e.code, 'code', 'network_request_failed'),
       );
       await sub.cancel();
     });
@@ -284,7 +283,9 @@ void main() {
           'expiresAt': 2_000_000,
         };
 
-        final fresh = await provider.refresh(_token(accessToken: 'id-stale'));
+        final fresh = _value(
+          await provider.refresh(_token(accessToken: 'id-stale'), context),
+        );
 
         expect(gateway.calls.single.method, 'refreshToken');
         expect(gateway.calls.single.args['accessToken'], 'id-stale');
@@ -298,20 +299,15 @@ void main() {
       'a signed-out refresh surfaces the typed invalid-credentials port error',
       () async {
         final provider = providerOf(FirebaseSignInMethod.anonymous);
-        gateway.errors['refreshToken'] = AuthException.invalidCredentials(
+        gateway.errors['refreshToken'] = AuthFailures.invalidCredentials(
           'firebase',
         );
 
-        await expectLater(
-          provider.refresh(_token(accessToken: 'id-stale')),
-          throwsA(
-            isA<AuthException>().having(
-              (e) => e.code,
-              'code',
-              'invalid_credentials',
-            ),
-          ),
+        final result = await provider.refresh(
+          _token(accessToken: 'id-stale'),
+          context,
         );
+        expect(result.errorOrNull!.code, 'invalid_credentials');
       },
     );
 
@@ -320,10 +316,13 @@ void main() {
       gateway.errors['signOut'] = const FirebaseAuthException(
         'channel_error',
         'The platform call failed.',
-        recoverable: false,
       );
 
-      await provider.signOut(_token(accessToken: 'id-1'));
+      final result = await provider.signOut(
+        _token(accessToken: 'id-1'),
+        context,
+      );
+      expect(result.isOk, isTrue);
 
       expect(gateway.calls.single.method, 'signOut');
     });
@@ -346,15 +345,18 @@ void main() {
       final provider = providerOf(FirebaseSignInMethod.google);
       final boot = AuthService(providers: [provider], sessions: store);
 
-      final session = await boot.signIn(
-        'firebase-google',
-        const AuthCredentials(identifier: '', secret: ''),
+      final session = _value(
+        await boot.signIn(
+          'firebase-google',
+          const AuthCredentials(identifier: '', secret: ''),
+          context,
+        ),
       );
 
       // Relaunch: a fresh service over the same store, the provider having
       // performed no further sign-ins.
       final relaunched = AuthService(providers: [provider], sessions: store);
-      final restored = await relaunched.restore();
+      final restored = _value(await relaunched.restore(context));
 
       expect(restored, isNotNull);
       expect(restored!.identity.subject, session.identity.subject);
@@ -386,12 +388,15 @@ void main() {
         now: () => clock,
       );
 
-      await auth.signIn(
-        'firebase-google',
-        const AuthCredentials(identifier: '', secret: ''),
+      _value(
+        await auth.signIn(
+          'firebase-google',
+          const AuthCredentials(identifier: '', secret: ''),
+          context,
+        ),
       );
 
-      final current = await auth.currentSession();
+      final current = _value(await auth.currentSession(context));
 
       expect(current!.token.accessToken, 'id-2');
       expect(gateway.calls.map((c) => c.method), [
@@ -442,14 +447,20 @@ class FakeFirebaseGateway implements FirebaseAuthGateway {
   void emitError(Object error) => _events.addError(error);
 
   @override
-  Future<Map<String, Object?>?> call(
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
   ) async {
     calls.add(_GatewayCall(method, Map<String, Object?>.from(args)));
     final error = errors[method];
-    if (error != null) throw error;
-    return responses[method];
+    if (error != null) {
+      return Err(
+        error is AppFailure
+            ? error
+            : (error as FirebaseAuthException).toFailure(),
+      );
+    }
+    return Ok(responses[method]);
   }
 
   @override
@@ -467,22 +478,24 @@ class FakeFirebaseGateway implements FirebaseAuthGateway {
   }
 }
 
-class _SharedSessions implements SessionPort {
-  final Map<String, PortableSession> _sessions = {};
+class _SharedSessions implements SessionStorePort {
+  final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(PortableSession session) async =>
-      _sessions[session.id] = session;
+  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async =>
+      _sessions[snapshot.metadata.id] = snapshot;
 
   @override
-  Future<PortableSession?> load(String id) async => _sessions[id];
+  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>
+      _sessions[id];
 
   @override
-  Future<List<PortableSession>> list() async =>
+  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async =>
       _sessions.values.toList(growable: false);
 
   @override
-  Future<bool> delete(String id) async => _sessions.remove(id) != null;
+  Future<bool> delete(String id, {required ZfaContext ctx}) async =>
+      _sessions.remove(id) != null;
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -502,6 +515,11 @@ Map<String, Object?> _payload({
 };
 
 AuthToken _token({required String accessToken}) =>
-    AuthToken(accessToken: accessToken, tokenType: 'Bearer');
+    AuthToken.fromTrusted(accessToken: accessToken, tokenType: 'Bearer');
+
+/// Unwraps a successful [Result], failing the test on an error.
+T _value<T>(Result<T, AppFailure> result) =>
+    result.getOrElse(() => throw StateError('unexpected failure: '
+        '${result.errorOrNull}'));
 
 Future<void> _pump() => Future<void>.delayed(Duration.zero);
