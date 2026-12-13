@@ -43,7 +43,9 @@ class IosKeychainSessionStore implements SessionStorePort {
     final result = await channel.call('secureRead', {
       'key': '$servicePrefix$id',
     });
-    if (result.isErr) return null;
+    // A transport/storage denial is not "signed out": surface it instead of
+    // letting the caller mistake it for an absent session.
+    if (result.isErr) throw result.errorOrNull!;
     final value = result.valueOrNull?['value'];
     if (value is! String) return null;
     try {
@@ -59,12 +61,16 @@ class IosKeychainSessionStore implements SessionStorePort {
   @override
   Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
     final result = await channel.call('secureKeys', {'prefix': servicePrefix});
+    if (result.isErr) throw result.errorOrNull!;
     final keys = (result.valueOrNull?['keys'] as List?) ?? const [];
     final sessions = <SessionSnapshot>[];
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
-      final session = await load(name.substring(servicePrefix.length), ctx: ctx);
+      final session = await load(
+        name.substring(servicePrefix.length),
+        ctx: ctx,
+      );
       if (session != null) sessions.add(session);
     }
     return sessions;
@@ -86,7 +92,7 @@ class IosKeychainSessionStore implements SessionStorePort {
       throw IosAuthException(
         'invalid_policy',
         '"${policy.value}" is not a known accessibility policy '
-        '(known: ${knownPolicies.join(", ")})',
+            '(known: ${knownPolicies.join(", ")})',
         recoverable: false,
       ).toFailure();
     }

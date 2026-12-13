@@ -1,4 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
+
 import 'session/session_compat.dart';
 
 import 'auth_service.dart';
@@ -47,7 +48,9 @@ class AuthModule extends ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
-    _service = AuthService(
+    // Idempotent: a second start keeps the already-started service (matching
+    // stop's idempotence) instead of replacing it.
+    _service ??= AuthService(
       providers: providers,
       sessions: sessions,
       sessionKey: sessionKey,

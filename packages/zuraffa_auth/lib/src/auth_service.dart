@@ -79,7 +79,17 @@ class AuthService {
   Future<Result<void, AppFailure>> signOut(ZfaContext context) async {
     final loaded = await _loadRaw(context);
     final session = loaded.valueOrNull;
-    if (session == null) return const Ok<void, AppFailure>(null);
+    if (session == null) {
+      // A failed load (corrupt payload or a store error) still leaves the
+      // persisted payload behind: clear it best-effort so sign-out is not a
+      // silent no-op.
+      if (loaded.isErr) {
+        try {
+          await sessions.delete(sessionKey, ctx: context);
+        } catch (_) {}
+      }
+      return const Ok<void, AppFailure>(null);
+    }
     final provider = providers[session.identity.id];
     if (provider != null) {
       // Best-effort revocation: the provider's failure (a typed Err or a
@@ -179,14 +189,14 @@ class AuthService {
     final freshToken = await provider.refresh(session.token, context);
     final token = freshToken.valueOrNull;
     if (token == null) {
-      return Err(freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId));
+      return Err(
+        freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId),
+      );
     }
     return Ok(session.copyWith(token: token, updatedAt: now()));
   }
 
-  Future<Result<AuthSession?, AppFailure>> _loadRaw(
-    ZfaContext context,
-  ) async {
+  Future<Result<AuthSession?, AppFailure>> _loadRaw(ZfaContext context) async {
     try {
       final snapshot = await sessions.load(sessionKey, ctx: context);
       if (snapshot == null) return const Ok<AuthSession?, AppFailure>(null);
@@ -260,10 +270,16 @@ class AuthService {
     }
   }
 
-  AppFailure _storageFailure(Object error) => AppFailure.storage(
-    message: 'The auth session store failed: $error',
-    code: 'auth_storage_failed',
-  );
+  AppFailure _storageFailure(Object error) {
+    // A platform store may already answer a typed failure (e.g. the iOS
+    // keychain's `invalid_policy`): keep its specific code instead of
+    // flattening it into `auth_storage_failed`.
+    if (error is AppFailure) return error;
+    return AppFailure.storage(
+      message: 'The auth session store failed: $error',
+      code: 'auth_storage_failed',
+    );
+  }
 }
 
 int _defaultClock() => DateTime.now().millisecondsSinceEpoch;

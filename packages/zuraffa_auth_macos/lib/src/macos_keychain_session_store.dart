@@ -20,7 +20,10 @@ class MacosKeychainSessionStore implements SessionStorePort {
 
   const MacosKeychainSessionStore({
     required this.channel,
-    this.context = const MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'),
+    this.context = const MacosAuthContext(
+      bundleId: 'unknown',
+      teamId: 'unknown',
+    ),
     this.dataProtection = true,
   });
 
@@ -41,7 +44,9 @@ class MacosKeychainSessionStore implements SessionStorePort {
       'key': '$servicePrefix$id',
       ..._flavorArgs,
     });
-    if (result.isErr) return null;
+    // A transport/storage denial is not "signed out": surface it instead of
+    // letting the caller mistake it for an absent session.
+    if (result.isErr) throw result.errorOrNull!;
     final value = result.valueOrNull?['value'];
     if (value is! String) return null;
     try {
@@ -60,12 +65,16 @@ class MacosKeychainSessionStore implements SessionStorePort {
       'prefix': servicePrefix,
       ..._flavorArgs,
     });
+    if (result.isErr) throw result.errorOrNull!;
     final keys = (result.valueOrNull?['keys'] as List?) ?? const [];
     final sessions = <SessionSnapshot>[];
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
-      final session = await load(name.substring(servicePrefix.length), ctx: ctx);
+      final session = await load(
+        name.substring(servicePrefix.length),
+        ctx: ctx,
+      );
       if (session != null) sessions.add(session);
     }
     return sessions;
