@@ -1,29 +1,23 @@
 import 'dart:convert';
 
 import 'package:test/test.dart';
-import 'package:zuraffa_session/zuraffa_session.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt;
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 
 /// Spec `001-auth-port` — additive gap coverage over the untested surface:
 /// forced + failed refresh, best-effort sign-out, persistence + default-store
-/// semantics, canonical identity mapping, entity contracts, and the
-/// composition root. The shipped suite (`test/auth_test.dart`) is untouched.
+/// semantics, canonical identity mapping, entity contracts, and the module
+/// composition root.
 void main() {
   late FakeAuthProvider provider;
   late MemorySessions store;
   late AuthService auth;
+  final context = ZfaContext.root();
 
   setUp(() {
     provider = FakeAuthProvider(
       signedIn: AuthResult(
-        token: AuthToken(
-          accessToken: 'access-1',
-          refreshToken: 'refresh-1',
-          tokenType: 'Bearer',
-          expiresAt: 1_050_000,
-          scope: null,
-        ),
+        token: _token('access-1', 1_050_000),
         subject: 'user-ada',
         email: 'ada@example.com',
       ),
@@ -41,18 +35,16 @@ void main() {
       'U1: refreshNow returns the provider\'s fresh token and persists it',
       () async {
         provider.refreshedToken = _token('access-2', 1_500_000);
-        await auth.signIn('kimi', _creds());
+        _value(await auth.signIn('kimi', _creds(), context));
 
-        final fresh = await auth.refreshNow();
+        final fresh = _value(await auth.refreshNow(context));
 
         expect(fresh.token.accessToken, 'access-2');
         expect(provider.refreshCalls, 1);
         // The refreshed session was persisted back over the stale one.
-        final stored = (await store.list()).single;
+        final stored = (await store.listAll(ctx: context)).single;
         final json =
-            jsonDecode(
-                  stored.storage.where((e) => e.key == 'authJson').single.value,
-                )
+            jsonDecode(stored.credentials['authJson']!)
                 as Map<String, dynamic>;
         expect(json['token']['accessToken'], 'access-2');
       },
@@ -61,7 +53,7 @@ void main() {
     test('U2: currentSession refreshes at the exact window boundary '
         '(now + window == expiresAt)', () async {
       provider.refreshedToken = _token('access-2', 1_500_000);
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
 
       // Clock 1_040_000 + window 10_000 == expiresAt 1_050_000 → refresh.
       final boundary = AuthService(
@@ -69,7 +61,9 @@ void main() {
         sessions: store,
         now: () => 1_040_000,
       );
-      final current = await boundary.currentSession(refreshWindowMs: 10_000);
+      final current = _value(
+        await boundary.currentSession(context, refreshWindowMs: 10_000),
+      );
 
       expect(current!.token.accessToken, 'access-2');
       expect(provider.refreshCalls, 1);
@@ -81,9 +75,11 @@ void main() {
         subject: 'user-ada',
         email: 'ada@example.com',
       );
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
 
-      final current = await auth.currentSession(refreshWindowMs: 1000000000);
+      final current = _value(
+        await auth.currentSession(context, refreshWindowMs: 1000000000),
+      );
 
       expect(current!.token.accessToken, 'access-1');
       expect(provider.refreshCalls, 0);
@@ -91,38 +87,30 @@ void main() {
 
     test('U4: currentSession propagates refresh_failed when the provider '
         'rejects the refresh token', () async {
-      await auth.signIn('kimi', _creds());
-      provider.refreshError = AuthException.refreshFailed('kimi');
+      _value(await auth.signIn('kimi', _creds(), context));
+      provider.refreshError = AuthFailures.refreshFailed('kimi');
       final lateAuth = AuthService(
         providers: [provider],
         sessions: store,
         now: () => 1_100_000,
       );
 
-      await expectLater(
-        lateAuth.currentSession(),
-        throwsA(
-          isA<AuthException>().having((e) => e.code, 'code', 'refresh_failed'),
-        ),
-      );
+      final result = await lateAuth.currentSession(context);
+      expect(result.errorOrNull!.code, 'refresh_failed');
     });
 
     test('U5: refreshNow propagates refresh_failed when the provider rejects '
         'the refresh token', () async {
-      await auth.signIn('kimi', _creds());
-      provider.refreshError = AuthException.refreshFailed('kimi');
+      _value(await auth.signIn('kimi', _creds(), context));
+      provider.refreshError = AuthFailures.refreshFailed('kimi');
 
-      await expectLater(
-        auth.refreshNow(),
-        throwsA(
-          isA<AuthException>().having((e) => e.code, 'code', 'refresh_failed'),
-        ),
-      );
+      final result = await auth.refreshNow(context);
+      expect(result.errorOrNull!.code, 'refresh_failed');
     });
 
     test('U6: refreshing a persisted session whose provider is no longer '
         'registered raises unknown_provider', () async {
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
 
       // Restart-shaped service: same store, but the kimi provider is gone.
       final revived = AuthService(
@@ -131,41 +119,33 @@ void main() {
         now: () => 1_100_000,
       );
 
-      await expectLater(
-        revived.currentSession(),
-        throwsA(
-          isA<AuthException>().having(
-            (e) => e.code,
-            'code',
-            'unknown_provider',
-          ),
-        ),
-      );
+      final result = await revived.currentSession(context);
+      expect(result.errorOrNull!.code, 'unknown_provider');
     });
   });
 
   group('best-effort signOut (FR-004)', () {
     test('U7: signOut still clears the persisted session when the provider\'s '
         'revoke throws', () async {
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
       provider.revokeThrows = true;
 
-      await auth.signOut();
+      _value(await auth.signOut(context));
 
-      expect(await store.list(), isEmpty);
-      expect(await auth.restore(), isNull);
+      expect(await store.listAll(ctx: context), isEmpty);
+      expect(_value(await auth.restore(context)), isNull);
     });
 
     test('U8: signOut with a persisted session whose provider is missing '
         'skips the revoke but still clears', () async {
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
 
       // Restart-shaped service: the kimi provider never re-registered.
       final revived = AuthService(sessions: store, now: () => 1_000_000);
-      await revived.signOut();
+      _value(await revived.signOut(context));
 
       expect(provider.revokeCalls, isEmpty);
-      expect(await store.list(), isEmpty);
+      expect(await store.listAll(ctx: context), isEmpty);
     });
   });
 
@@ -176,9 +156,9 @@ void main() {
         providers: [provider],
         now: () => 1_000_000,
       );
-      await defaultAuth.signIn('kimi', _creds());
+      _value(await defaultAuth.signIn('kimi', _creds(), context));
 
-      final restored = await defaultAuth.restore();
+      final restored = _value(await defaultAuth.restore(context));
 
       expect(restored, isNotNull);
       expect(restored!.identity.subject, 'user-ada');
@@ -187,48 +167,45 @@ void main() {
     test('U10: default-constructed services get isolated in-memory stores — '
         'a second service cannot see the first\'s session', () async {
       final a = AuthService(providers: [provider], now: () => 1_000_000);
-      await a.signIn('kimi', _creds());
+      _value(await a.signIn('kimi', _creds(), context));
 
       final b = AuthService(providers: [provider], now: () => 1_000_000);
 
-      expect(await b.restore(), isNull);
+      expect(_value(await b.restore(context)), isNull);
     });
 
     test('U11: re-signing in replaces the previously persisted session '
         '(still exactly one stored session)', () async {
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
       provider.signedIn = AuthResult(
         token: _token('access-9', 1_050_000),
         subject: 'user-bob',
         email: 'bob@example.com',
       );
-      await auth.signIn('kimi', _creds());
+      _value(await auth.signIn('kimi', _creds(), context));
 
-      final stored = await store.list();
+      final stored = await store.listAll(ctx: context);
       expect(stored, hasLength(1));
       final json =
-          jsonDecode(
-                stored.single.storage
-                    .where((e) => e.key == 'authJson')
-                    .single
-                    .value,
-              )
+          jsonDecode(stored.single.credentials['authJson']!)
               as Map<String, dynamic>;
       expect(json['identity']['subject'], 'user-bob');
     });
 
     test('U12: a stored session whose payload lacks the authJson entry reads '
         'as signed out', () async {
-      await store.save(_sessionWithoutAuthJson());
+      await store.save(_sessionWithoutAuthJson(), ctx: context);
 
-      expect(await auth.restore(), isNull);
+      expect(_value(await auth.restore(context)), isNull);
     });
 
-    test('U13: a corrupted authJson payload surfaces the decode error instead '
-        'of silently reading signed-out', () async {
-      await store.save(_sessionWithPayload('{"broken"'));
+    test('U13: a corrupted authJson payload surfaces a typed boundary failure '
+        'instead of silently reading signed-out', () async {
+      await store.save(_sessionWithPayload('{"broken"'), ctx: context);
 
-      await expectLater(auth.restore(), throwsA(isA<FormatException>()));
+      final result = await auth.restore(context);
+
+      expect(result.errorOrNull!.code, 'auth_session_corrupt');
     });
   });
 
@@ -241,7 +218,7 @@ void main() {
         email: 'ada@example.com',
         // displayName intentionally omitted.
       );
-      final session = await auth.signIn('kimi', _creds());
+      final session = _value(await auth.signIn('kimi', _creds(), context));
 
       expect(session.id, 'auth-kimi-user-ada');
       expect(session.identity.displayName, 'user-ada');
@@ -251,17 +228,16 @@ void main() {
     test('U15: refresh bumps updatedAt to the current clock and keeps '
         'createdAt', () async {
       provider.refreshedToken = _token('access-2', 1_500_000);
-      final session = await auth.signIn('kimi', _creds());
+      final session = _value(await auth.signIn('kimi', _creds(), context));
       expect(session.createdAt, 1_000_000);
       expect(session.updatedAt, 1_000_000);
 
-      provider.refreshedToken = _token('access-2', 1_500_000);
       final laterAuth = AuthService(
         providers: [provider],
         sessions: store,
         now: () => 1_200_000,
       );
-      final fresh = await laterAuth.refreshNow();
+      final fresh = _value(await laterAuth.refreshNow(context));
 
       expect(fresh.createdAt, 1_000_000);
       expect(fresh.updatedAt, 1_200_000);
@@ -273,7 +249,7 @@ void main() {
         'fromJson preserving every field', () {
       final session = _fullSession();
 
-      final back = AuthSession.fromJson(session.toJson());
+      final back = AuthSession.fromJson(session.toJson()).getOrThrow();
 
       expect(back.id, 'auth-kimi-user-ada');
       expect(back.identity.id, 'kimi');
@@ -307,27 +283,51 @@ void main() {
       // Field-based equality: differing in any field is unequal, identical
       // field sets are equal.
       expect(touched == session, isFalse);
-      expect(session == AuthSession.fromJson(session.toJson()), isTrue);
+      expect(
+        session == AuthSession.fromJson(session.toJson()).getOrThrow(),
+        isTrue,
+      );
     });
   });
 
-  group('composition root (FR-008)', () {
-    test('U18: registerAuthDependencies registers a lazy singleton — repeated '
-        'resolution yields the same instance', () async {
-      await GetIt.instance.reset();
-      registerAuthDependencies(GetIt.instance, providers: [provider]);
+  group('AuthModule composition root (FR-008)', () {
+    test('U18: the module declares its identity and dependency', () {
+      final module = AuthModule();
+      expect(module.id, 'zuraffa_auth');
+      expect(module.dependsOn, {'zuraffa_session'});
+    });
 
-      final first = GetIt.instance<AuthService>();
-      final second = GetIt.instance<AuthService>();
+    test('U19: start builds the service, stop clears it idempotently', () async {
+      final module = AuthModule(providers: [provider], sessions: store);
+      expect(module.service, isNull);
 
-      expect(identical(first, second), isTrue);
+      _value(await module.start(context));
+      expect(module.service, isNotNull);
+
+      await module.stop();
+      expect(module.service, isNull);
+      // Second stop is a no-op.
+      await module.stop();
+      expect(module.service, isNull);
+    });
+
+    test('U20: registerDescriptors registers the AuthSession descriptor',
+        () {
+      final registry = ZfaTypeRegistry();
+      AuthModule().registerDescriptors(registry);
+      expect(registry.contains('AuthSession'), isTrue);
     });
   });
 }
 
 // ── fixtures ────────────────────────────────────────────────────────────────
 
-AuthToken _token(String access, int? expiresAt) => AuthToken(
+/// Unwraps a successful [Result], failing the test on an error.
+T _value<T>(Result<T, AppFailure> result) =>
+    result.getOrElse(() => throw StateError('unexpected failure: '
+        '${result.errorOrNull}'));
+
+AuthToken _token(String access, int? expiresAt) => AuthToken.fromTrusted(
   accessToken: access,
   refreshToken: 'refresh-1',
   tokenType: 'Bearer',
@@ -337,9 +337,9 @@ AuthToken _token(String access, int? expiresAt) => AuthToken(
 
 AuthCredentials _creds() => AuthCredentials(identifier: 'ada', secret: 'right');
 
-AuthSession _fullSession() => AuthSession(
+AuthSession _fullSession() => AuthSession.fromTrusted(
   id: 'auth-kimi-user-ada',
-  identity: AuthIdentity(
+  identity: AuthIdentity.fromTrusted(
     id: 'kimi',
     provider: AuthProviderKind.oauth,
     displayName: 'Ada Lovelace',
@@ -351,40 +351,35 @@ AuthSession _fullSession() => AuthSession(
   updatedAt: 1_000_500,
 );
 
-/// A store hand-seeded with a session whose storage payload is shaped by the
-/// test (missing `authJson` key, or corrupted JSON) — the shape-mismatch seams.
-PortableSession _sessionWithoutAuthJson() => PortableSession(
-  id: 'auth',
-  name: 'auth:kimi',
-  origin: 'zuraffa://auth',
-  createdAt: 1_000_000,
-  updatedAt: 1_000_000,
+/// A store hand-seeded with a session whose credential payload is shaped by
+/// the test (missing `authJson` key, or corrupted JSON) — the shape-mismatch
+/// seams.
+SessionSnapshot _sessionWithoutAuthJson() => SessionSnapshot(
+  metadata: SessionMeta(
+    id: 'auth',
+    type: 'auth',
+    origin: 'zuraffa://auth',
+    profileId: 'kimi',
+    createdAt: 1_000_000,
+    updatedAt: 1_000_000,
+  ),
   cookies: const [],
-  storage: [
-    StorageEntry(
-      key: 'notAuth',
-      value: 'unrelated',
-      area: 'localStorage',
-      origin: 'zuraffa://auth',
-    ),
-  ],
+  partitions: const [],
+  credentials: const {'notAuth': 'unrelated'},
 );
 
-PortableSession _sessionWithPayload(String payload) => PortableSession(
-  id: 'auth',
-  name: 'auth:kimi',
-  origin: 'zuraffa://auth',
-  createdAt: 1_000_000,
-  updatedAt: 1_000_000,
+SessionSnapshot _sessionWithPayload(String payload) => SessionSnapshot(
+  metadata: SessionMeta(
+    id: 'auth',
+    type: 'auth',
+    origin: 'zuraffa://auth',
+    profileId: 'kimi',
+    createdAt: 1_000_000,
+    updatedAt: 1_000_000,
+  ),
   cookies: const [],
-  storage: [
-    StorageEntry(
-      key: 'authJson',
-      value: payload,
-      area: 'localStorage',
-      origin: 'zuraffa://auth',
-    ),
-  ],
+  partitions: const [],
+  credentials: {'authJson': payload},
 );
 
 /// A deterministic, scriptable provider for tests.
@@ -403,8 +398,8 @@ class FakeAuthProvider extends AuthProvider {
   /// What `refresh` returns; defaults to a token derived from the current one.
   AuthToken? refreshedToken;
 
-  /// When set, `refresh` throws this instead of returning.
-  Object? refreshError;
+  /// When set, `refresh` answers this failure instead of a token.
+  AppFailure? refreshError;
 
   /// When true, `signOut` throws (revocation backend down).
   bool revokeThrows = false;
@@ -413,46 +408,60 @@ class FakeAuthProvider extends AuthProvider {
   final List<String> revokeCalls = [];
 
   @override
-  Future<AuthResult> signIn(AuthCredentials credentials) async => signedIn;
+  Future<Result<AuthResult, AppFailure>> signIn(
+    AuthCredentials credentials,
+    ZfaContext context,
+  ) async => Ok(signedIn);
 
   @override
-  Future<AuthToken> refresh(AuthToken token) async {
+  Future<Result<AuthToken, AppFailure>> refresh(
+    AuthToken token,
+    ZfaContext context,
+  ) async {
     refreshCalls += 1;
     final error = refreshError;
-    if (error != null) throw error;
-    return refreshedToken ??
-        AuthToken(
-          accessToken: 'access-${refreshCalls + 1}',
-          refreshToken: token.refreshToken,
-          tokenType: token.tokenType,
-          expiresAt: 1_500_000,
-          scope: token.scope,
-        );
+    if (error != null) return Err(error);
+    return Ok(
+      refreshedToken ??
+          AuthToken.fromTrusted(
+            accessToken: 'access-${refreshCalls + 1}',
+            refreshToken: token.refreshToken,
+            tokenType: token.tokenType,
+            expiresAt: 1_500_000,
+            scope: token.scope,
+          ),
+    );
   }
 
   @override
-  Future<void> signOut(AuthToken token) async {
+  Future<Result<void, AppFailure>> signOut(
+    AuthToken token,
+    ZfaContext context,
+  ) async {
     revokeCalls.add(token.accessToken);
     if (revokeThrows) throw StateError('revoke backend down');
+    return const Ok<void, AppFailure>(null);
   }
 }
 
-/// A plain in-memory `SessionPort` for tests (seedable for shape-mismatch
-/// scenarios).
-class MemorySessions implements SessionPort {
-  final Map<String, PortableSession> _sessions = {};
+/// A plain in-memory `SessionStorePort` for tests (seedable for
+/// shape-mismatch scenarios).
+class MemorySessions implements SessionStorePort {
+  final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(PortableSession session) async =>
-      _sessions[session.id] = session;
+  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async =>
+      _sessions[snapshot.metadata.id] = snapshot;
 
   @override
-  Future<PortableSession?> load(String id) async => _sessions[id];
+  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>
+      _sessions[id];
 
   @override
-  Future<List<PortableSession>> list() async =>
+  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async =>
       _sessions.values.toList(growable: false);
 
   @override
-  Future<bool> delete(String id) async => _sessions.remove(id) != null;
+  Future<bool> delete(String id, {required ZfaContext ctx}) async =>
+      _sessions.remove(id) != null;
 }

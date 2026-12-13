@@ -1,36 +1,33 @@
 // The zuraffa_auth example: every plugin operation, wired end to end,
 // on android, ios and macos.
 //
-// The composition root binds [registerAuthDependencies] with a demo
-// [AuthProvider] and a PERSISTENT [FileSessionStore] — kill the app and
-// re-launch: [AuthService.restore] brings the session back. The panels
-// exercise: signIn (invalid-credentials path included), the session
-// card (identity + token + expiry), restore, refreshNow (the token
-// rotates), and signOut. Errors surface verbatim in the banner.
+// The composition root builds an [AuthService] with a demo [AuthProvider]
+// and a PERSISTENT [SessionStorePort] — kill the app and re-launch:
+// [AuthService.restore] brings the session back. The panels exercise:
+// signIn (invalid-credentials path included), the session card (identity +
+// token + expiry), restore, refreshNow (the token rotates), and signOut.
+// Failures surface verbatim in the banner.
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:get_it/get_it.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
-import 'package:zuraffa_session/zuraffa_session.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // HOME is the app sandbox on iOS/macOS — no path_provider needed (its
   // foundation layer drags in the objective_c native-assets hook).
   final home = Directory(Platform.environment['HOME'] ?? '.');
-  registerAuthDependencies(
-    GetIt.instance,
+  final auth = AuthService(
     providers: [DemoAuthProvider()],
     // REAL persistence: the session survives app restarts.
-    sessions: FileSessionStore(home),
+    sessions: _JsonFileSessionStore(home),
   );
-  runApp(ZuraffaAuthExampleApp(
-    initialService: GetIt.instance<AuthService>(),
-  ));
+  runApp(ZuraffaAuthExampleApp(initialService: auth));
 }
 
 /// A working identity provider: secret `password` signs in, anything
@@ -46,40 +43,53 @@ class DemoAuthProvider implements AuthProvider {
   int _issued = 0;
 
   @override
-  Future<AuthResult> signIn(AuthCredentials credentials) async {
+  Future<Result<AuthResult, AppFailure>> signIn(
+    AuthCredentials credentials,
+    ZfaContext context,
+  ) async {
     if (credentials.secret != 'password') {
-      throw AuthException.invalidCredentials(id);
+      return Err(AuthFailures.invalidCredentials(id));
     }
     _issued++;
-    return AuthResult(
-      token: AuthToken(
-        accessToken: 'demo-access-$_issued',
-        refreshToken: 'demo-refresh-$_issued',
-        tokenType: 'Bearer',
-        expiresAt: DateTime.now().millisecondsSinceEpoch + 3600000,
+    return Ok(
+      AuthResult(
+        token: AuthToken.fromTrusted(
+          accessToken: 'demo-access-$_issued',
+          refreshToken: 'demo-refresh-$_issued',
+          tokenType: 'Bearer',
+          expiresAt: DateTime.now().millisecondsSinceEpoch + 3600000,
+        ),
+        subject: credentials.identifier,
+        displayName: credentials.identifier,
+        email: credentials.identifier.contains('@')
+            ? credentials.identifier
+            : null,
       ),
-      subject: credentials.identifier,
-      displayName: credentials.identifier,
-      email: credentials.identifier.contains('@')
-          ? credentials.identifier
-          : null,
     );
   }
 
   @override
-  Future<void> signOut(AuthToken token) async {}
+  Future<Result<void, AppFailure>> signOut(
+    AuthToken token,
+    ZfaContext context,
+  ) async => const Ok<void, AppFailure>(null);
 
   @override
-  Future<AuthToken> refresh(AuthToken token) async {
+  Future<Result<AuthToken, AppFailure>> refresh(
+    AuthToken token,
+    ZfaContext context,
+  ) async {
     if (token.refreshToken == null) {
-      throw AuthException.refreshFailed(id);
+      return Err(AuthFailures.refreshFailed(id));
     }
     _issued++;
-    return AuthToken(
-      accessToken: 'demo-access-$_issued',
-      refreshToken: token.refreshToken,
-      tokenType: 'Bearer',
-      expiresAt: DateTime.now().millisecondsSinceEpoch + 3600000,
+    return Ok(
+      AuthToken.fromTrusted(
+        accessToken: 'demo-access-$_issued',
+        refreshToken: token.refreshToken,
+        tokenType: 'Bearer',
+        expiresAt: DateTime.now().millisecondsSinceEpoch + 3600000,
+      ),
     );
   }
 }
@@ -110,6 +120,7 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   late AuthService _auth;
+  final _ctx = ZfaContext.root();
   AuthSession? _session;
   String? _error;
   final _identifier = TextEditingController(text: 'ada@example.dev');
@@ -118,54 +129,50 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void initState() {
     super.initState();
-    _auth = widget.service ?? GetIt.instance<AuthService>();
+    _auth =
+        widget.service ??
+        AuthService(providers: [DemoAuthProvider()]);
     _restore();
   }
 
+  void _showFailure(AppFailure? failure) {
+    if (failure == null) return;
+    setState(() => _error = '${failure.code}: ${failure.message}');
+  }
+
   Future<void> _restore() async {
-    try {
-      setState(() => _error = null);
-      final session = await _auth.restore();
-      setState(() => _session = session);
-    } on AuthException catch (error) {
-      setState(() => _error = '${error.code}: ${error.message}');
-    }
+    setState(() => _error = null);
+    final result = await _auth.restore(_ctx);
+    _showFailure(result.errorOrNull);
+    if (result.isOk) setState(() => _session = result.valueOrNull);
   }
 
   Future<void> _signIn() async {
-    try {
-      setState(() => _error = null);
-      final session = await _auth.signIn(
-        'demo',
-        AuthCredentials(
-          identifier: _identifier.text.trim(),
-          secret: _secret.text,
-        ),
-      );
-      setState(() => _session = session);
-    } on AuthException catch (error) {
-      setState(() => _error = '${error.code}: ${error.message}');
-    }
+    setState(() => _error = null);
+    final result = await _auth.signIn(
+      'demo',
+      AuthCredentials(
+        identifier: _identifier.text.trim(),
+        secret: _secret.text,
+      ),
+      _ctx,
+    );
+    _showFailure(result.errorOrNull);
+    if (result.isOk) setState(() => _session = result.valueOrNull);
   }
 
   Future<void> _refreshNow() async {
-    try {
-      setState(() => _error = null);
-      final session = await _auth.refreshNow();
-      setState(() => _session = session);
-    } on AuthException catch (error) {
-      setState(() => _error = '${error.code}: ${error.message}');
-    }
+    setState(() => _error = null);
+    final result = await _auth.refreshNow(_ctx);
+    _showFailure(result.errorOrNull);
+    if (result.isOk) setState(() => _session = result.valueOrNull);
   }
 
   Future<void> _signOut() async {
-    try {
-      setState(() => _error = null);
-      await _auth.signOut();
-      setState(() => _session = null);
-    } on AuthException catch (error) {
-      setState(() => _error = '${error.code}: ${error.message}');
-    }
+    setState(() => _error = null);
+    final result = await _auth.signOut(_ctx);
+    _showFailure(result.errorOrNull);
+    if (result.isOk) setState(() => _session = null);
   }
 
   @override
@@ -282,5 +289,63 @@ class _AuthPageState extends State<AuthPage> {
         ],
       ),
     );
+  }
+}
+
+/// Demo persistence: the secure-store seam of the example, backed by a
+/// plaintext JSON file under the app sandbox. A real app implements
+/// [SessionStorePort] over the platform keystore.
+class _JsonFileSessionStore implements SessionStorePort {
+  _JsonFileSessionStore(this.root);
+
+  final Directory root;
+
+  Directory get _dir => Directory('${root.path}/demo-sessions');
+  File _fileFor(String id) => File('${_dir.path}/$id.json');
+
+  @override
+  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
+    ctx.cancellation.throwIfCancelled();
+    await _dir.create(recursive: true);
+    await _fileFor(
+      snapshot.metadata.id,
+    ).writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+  }
+
+  @override
+  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async {
+    ctx.cancellation.throwIfCancelled();
+    final file = _fileFor(id);
+    if (!await file.exists()) return null;
+    try {
+      return SessionSnapshot.fromSecureJson(
+        jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+      );
+    } on FormatException {
+      throw SessionFailure.corrupt(id);
+    }
+  }
+
+  @override
+  Future<bool> delete(String id, {required ZfaContext ctx}) async {
+    ctx.cancellation.throwIfCancelled();
+    final file = _fileFor(id);
+    if (!await file.exists()) return false;
+    await file.delete();
+    return true;
+  }
+
+  @override
+  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
+    ctx.cancellation.throwIfCancelled();
+    if (!await _dir.exists()) return const [];
+    final snapshots = <SessionSnapshot>[];
+    await for (final entry in _dir.list()) {
+      if (entry is! File || !entry.path.endsWith('.json')) continue;
+      final id = entry.uri.pathSegments.last.replaceAll('.json', '');
+      final loaded = await load(id, ctx: ctx);
+      if (loaded != null) snapshots.add(loaded);
+    }
+    return snapshots;
   }
 }

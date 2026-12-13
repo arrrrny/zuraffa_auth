@@ -33,7 +33,7 @@ platform means adding that platform's adapter next to the app-facing
 package. `zuraffa_auth_firebase` is a Flutter package — its sign-in core is
 pure Dart, but it carries the plugin plumbing and runs where Firebase does.
 
-## Install (fleet 7.6.1)
+## Install (fleet 8.0.0-dev.33)
 
 The zuraffa family ships mono-version: every member carries the same
 version number and in-family constraints move together on each fleet bump
@@ -42,14 +42,14 @@ never publish a member on its own.
 
 ```yaml
 dependencies:
-  zuraffa_auth: ^7.6.1
+  zuraffa_auth: ^8.0.0-dev.33
   # add the adapter(s) for the platforms you ship:
-  zuraffa_auth_android: ^7.6.1
-  zuraffa_auth_ios: ^7.6.1
-  zuraffa_auth_macos: ^7.6.1
+  zuraffa_auth_android: ^8.0.0-dev.33
+  zuraffa_auth_ios: ^8.0.0-dev.33
+  zuraffa_auth_macos: ^8.0.0-dev.33
   # or the Firebase adapter — it pulls firebase_auth/google_sign_in/
   # sign_in_with_apple so the app never imports them directly:
-  zuraffa_auth_firebase: ^7.6.1
+  zuraffa_auth_firebase: ^8.0.0-dev.33
 ```
 
 The Firebase adapter's real-project setup (Firebase project, Google/Apple
@@ -59,7 +59,7 @@ plumbing, credential-stream wiring) is documented in its
 ## Developing from a fresh clone
 
 The member pubspecs carry dev-only `dependency_overrides` that point the
-family siblings (`zuraffa`, `zuraffa_session`) at checkouts sitting side by
+family siblings (`zuraffa_core`, `zuraffa_session`) at checkouts sitting side by
 side on the maintainer machine. On any machine without them — a fresh clone
 or a CI runner — strip those two stanzas once before `pub get`, `analyze`,
 `test`, or a `publish --dry-run`:

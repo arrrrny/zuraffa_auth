@@ -6,13 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
 import 'package:zuraffa_auth_example/main.dart';
-import 'package:zuraffa_session/zuraffa_session.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 void main() {
   testWidgets('sign in -> session card -> refreshNow -> sign out',
       (tester) async {
-    final store = _InMemorySessionsForTest();
+    final store = InMemorySessionStore();
     final auth = AuthService(providers: [DemoAuthProvider()], sessions: store);
+    final ctx = ZfaContext.root();
     await tester.pumpWidget(ZuraffaAuthExampleApp(initialService: auth));
 
     // Wrong credentials surface verbatim.
@@ -28,14 +29,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('session-card')), findsOneWidget);
     expect(find.textContaining('ada@example.dev'), findsWidgets);
-    final accessTokenBefore =
-        auth.currentSession().then((s) => s!.token.accessToken);
-    final before = await accessTokenBefore;
+    final before =
+        (await auth.currentSession(ctx)).valueOrNull!.token.accessToken;
 
     // refreshNow rotates the access token.
     await tester.tap(find.byKey(const Key('refresh-now')));
     await tester.pumpAndSettle();
-    final after = await auth.currentSession().then((s) => s!.token.accessToken);
+    final after =
+        (await auth.currentSession(ctx)).valueOrNull!.token.accessToken;
     expect(after, isNot(before));
 
     // signOut clears the session back to the signed-in form.
@@ -43,16 +44,4 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sign-in')), findsOneWidget);
   });
-}
-
-class _InMemorySessionsForTest implements SessionPort {
-  final _sessions = <String, PortableSession>{};
-  @override
-  Future<bool> delete(String id) async => _sessions.remove(id) != null;
-  @override
-  Future<PortableSession?> load(String id) async => _sessions[id];
-  @override
-  Future<List<PortableSession>> list() async => _sessions.values.toList();
-  @override
-  Future<void> save(PortableSession session) async => _sessions[session.id] = session;
 }

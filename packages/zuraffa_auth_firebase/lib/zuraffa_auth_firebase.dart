@@ -5,14 +5,16 @@
 ///
 /// ```dart
 /// // after Firebase.initializeApp():
-/// registerFirebaseAuthDependencies(
-///   getIt,
-///   gateway: FirebasePluginsGateway().channel,
+/// final gateway = FirebasePluginsGateway().channel;
+/// final auth = AuthService(
+///   providers: [
+///     FirebaseAuthProvider(gateway: gateway),
+///     FirebaseAuthProvider(
+///       gateway: gateway, method: FirebaseSignInMethod.google),
+///   ],
 /// );
-/// registerAuthDependencies(getIt, providers: getIt<List<AuthProvider>>());
-/// final auth = getIt<AuthService>();
-/// await auth.signIn('firebase-google',
-///     const AuthCredentials(identifier: '', secret: ''));
+/// final result = await auth.signIn('firebase-google',
+///     const AuthCredentials(identifier: '', secret: ''), context);
 /// ```
 library;
 
@@ -26,4 +28,3 @@ export 'package:zuraffa_auth/zuraffa_auth.dart'
 
 export 'src/firebase_auth_channel.dart';
 export 'src/firebase_plugins_gateway.dart';
-export 'src/register.dart';

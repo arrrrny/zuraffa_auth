@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'ios_auth_exception.dart';
 
@@ -24,18 +25,20 @@ class IosAuthChannel {
     this.timeout = const Duration(seconds: 30),
   });
 
-  Future<Map<String, Object?>?> call(String method, Map<String, Object?> args) =>
-      PlatformAuthEnvelope(
-        invoke: invoke,
-        timeout: timeout,
-        onTyped: IosAuthException.new,
-        mapNativeError: _mapNativeError,
-      ).call(method, args);
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
+    String method,
+    Map<String, Object?> args,
+  ) => PlatformAuthEnvelope(
+    invoke: invoke,
+    provider: 'ios',
+    timeout: timeout,
+    mapNativeError: _mapNativeError,
+  ).call(method, args);
 
-  static Exception _mapNativeError(String code, String message) =>
+  static AppFailure _mapNativeError(String code, String message) =>
       IosAuthException(
         code,
         message,
         recoverable: recoverableCodes.contains(code),
-      );
+      ).toFailure();
 }

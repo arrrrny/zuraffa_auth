@@ -4,8 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:test/test.dart';
-import 'package:zuraffa/zuraffa.dart' show GetIt;
 import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth_firebase/zuraffa_auth_firebase.dart';
 
 /// Spec `007-firebase-auth-provider` — the federated adapter's envelope and
@@ -32,7 +32,7 @@ void main() {
 
       final payload = await channel.call('signInAnonymously', const {});
 
-      expect(payload, {'uid': 'anon-1', 'idToken': 'id-1'});
+      expect(payload.valueOrNull, {'uid': 'anon-1', 'idToken': 'id-1'});
     });
 
     test('an error payload surfaces as the adapter\'s typed failure', () async {
@@ -42,11 +42,10 @@ void main() {
 
       await expectLater(
         channel.call('signInWithGoogle', const {}),
-        throwsA(
-          isA<FirebaseAuthException>()
+        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+          isA<AppFailure>()
               .having((e) => e.code, 'code', 'user_cancelled')
-              .having((e) => e.recoverable, 'recoverable', isTrue),
-        ),
+              .having((e) => e.isRetryable, 'retryable', isFalse))),
       );
     });
 
@@ -57,11 +56,10 @@ void main() {
 
         await expectLater(
           channel.call('signOut', const {}),
-          throwsA(
-            isA<FirebaseAuthException>()
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>()
                 .having((e) => e.code, 'code', 'channel_error')
-                .having((e) => e.recoverable, 'recoverable', isFalse),
-          ),
+                .having((e) => e.isRetryable, 'retryable', isTrue))),
         );
       },
     );
@@ -78,11 +76,10 @@ void main() {
 
         await expectLater(
           impatient.call('refreshToken', const {}),
-          throwsA(
-            isA<FirebaseAuthException>()
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>()
                 .having((e) => e.code, 'code', 'timeout')
-                .having((e) => e.recoverable, 'recoverable', isTrue),
-          ),
+                .having((e) => e.isRetryable, 'recoverable', isTrue))),
         );
       },
     );
@@ -90,22 +87,21 @@ void main() {
 
   group('error taxonomy (FR-008)', () {
     for (final entry in {
-      'user_cancelled': isTrue,
+      'user_cancelled': isFalse,
       'network_request_failed': isTrue,
       'too_many_requests': isTrue,
     }.entries) {
-      test('${entry.key} is recoverable', () async {
+      test('${entry.key} retryability matches the taxonomy', () async {
         invoke.responses['signInWithApple'] = {
           'error': {'code': entry.key, 'message': 'taxonomy'},
         };
 
         await expectLater(
           channel.call('signInWithApple', const {}),
-          throwsA(
-            isA<FirebaseAuthException>()
+          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+            isA<AppFailure>()
                 .having((e) => e.code, 'code', entry.key)
-                .having((e) => e.recoverable, 'recoverable', entry.value),
-          ),
+                .having((e) => e.isRetryable, 'recoverable', entry.value))),
         );
       });
     }
@@ -117,13 +113,12 @@ void main() {
 
       await expectLater(
         channel.call('refreshToken', const {}),
-        throwsA(
-          isA<AuthException>().having(
+        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+          isA<AppFailure>().having(
             (e) => e.code,
             'code',
             'invalid_credentials',
-          ),
-        ),
+          ))),
       );
     });
 
@@ -134,11 +129,10 @@ void main() {
 
       await expectLater(
         channel.call('signInWithApple', const {}),
-        throwsA(
-          isA<FirebaseAuthException>()
+        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
+          isA<AppFailure>()
               .having((e) => e.code, 'code', 'web-context-cancelled')
-              .having((e) => e.recoverable, 'recoverable', isFalse),
-        ),
+              .having((e) => e.isRetryable, 'recoverable', isFalse))),
       );
     });
   });
@@ -167,9 +161,9 @@ void main() {
         ]);
         expect(
           error,
-          isA<FirebaseAuthException>()
+          isA<AppFailure>()
               .having((e) => e.code, 'code', 'network_request_failed')
-              .having((e) => e.recoverable, 'recoverable', isTrue),
+              .having((e) => e.isRetryable, 'recoverable', isTrue),
         );
         await sub.cancel();
       },
@@ -186,9 +180,9 @@ void main() {
 
       expect(
         error,
-        isA<FirebaseAuthException>()
+        isA<AppFailure>()
             .having((e) => e.code, 'code', 'channel_error')
-            .having((e) => e.recoverable, 'recoverable', isFalse),
+            .having((e) => e.isRetryable, 'recoverable', isFalse),
       );
       await sub.cancel();
     });
@@ -245,11 +239,12 @@ void main() {
   });
 
   group('composition root (FR-008)', () {
-    test('registers the three method instances sharing one gateway', () {
-      final getIt = GetIt.instance..reset();
-      registerFirebaseAuthDependencies(getIt, gateway: channel);
-
-      final providers = getIt<List<AuthProvider>>();
+    test('the three method instances share one gateway', () {
+      final providers = [
+        FirebaseAuthProvider(gateway: channel),
+        FirebaseAuthProvider(gateway: channel, method: FirebaseSignInMethod.google),
+        FirebaseAuthProvider(gateway: channel, method: FirebaseSignInMethod.apple),
+      ];
       expect(providers.map((p) => p.id), [
         'firebase-anonymous',
         'firebase-google',
@@ -260,35 +255,22 @@ void main() {
         AuthProviderKind.oauth,
         AuthProviderKind.oauth,
       ]);
+      final ports = providers.cast<AuthProvider>();
       expect(
-        getIt<FirebaseAuthProvider>(instanceName: 'firebase-google'),
-        same(providers[1]),
-      );
-      expect(
-        providers.every((p) => p is CredentialStreamProvider),
+        ports.every((p) => p is CredentialStreamProvider),
         isTrue,
         reason: 'the exchange flow consumes the stream from any instance',
       );
     });
-
-    test('an unwired register fails typed on first use', () async {
-      final getIt = GetIt.instance..reset();
-      registerFirebaseAuthDependencies(getIt);
-
-      final provider = getIt<List<AuthProvider>>().first;
-      await expectLater(
-        provider.signIn(const AuthCredentials(identifier: '', secret: '')),
-        throwsA(
-          isA<FirebaseAuthException>().having(
-            (e) => e.code,
-            'code',
-            'channel_not_wired',
-          ),
-        ),
-      );
-    });
   });
 }
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+fb.FirebaseAuthException _fbException(String code) =>
+    fb.FirebaseAuthException(code: code, message: 'taxonomy probe');
+
+Future<void> _pump() => Future<void>.delayed(Duration.zero);
 
 // ── scripted seams ───────────────────────────────────────────────────────────
 
@@ -322,10 +304,3 @@ class _ScriptedListen {
   Stream<Object?> events(String method, Map<String, Object?> args) =>
       _events.stream;
 }
-
-// ── helpers ──────────────────────────────────────────────────────────────────
-
-fb.FirebaseAuthException _fbException(String code) =>
-    fb.FirebaseAuthException(code: code, message: 'taxonomy probe');
-
-Future<void> _pump() => Future<void>.delayed(Duration.zero);

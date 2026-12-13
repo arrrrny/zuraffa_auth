@@ -1,3 +1,7 @@
+## 8.0.0-dev.33 - 2026-12-13
+
+Zuraffa v8 migration (issue #28): every member builds on `zuraffa_core ^8.0.0-dev.33` and `zuraffa_session` v8, entities are regenerated from `zorphy 3.7.0` v3 archetypes, and `get_it` plus the v7 `package:zuraffa` dependency are gone. `AuthModule implements ZfaModule` (id `zuraffa_auth`, `dependsOn {'zuraffa_session'}`) replaces the per-adapter `register.dart` DI roots; every port returns `Result<T, AppFailure>` with a trailing `ZfaContext`, and adapters normalize their native errors into typed `AppFailure`s. The session surface is re-exported through a narrow v8 compatibility layer because the `zuraffa_session 8.0.0-dev.2` barrel still carries a v7 datasource and generated entities that do not compile against the current stack.
+
 ## 7.6.1 - 2026-11-20
 
 7.6.1: pub.dev score improvements across the fleet — added a pana-recognized example/README.md to 12 packages (zuraffa_observability, session, storage, graphql, minio, tui, ffi, vendure, flutter, inappwebview, ocr, purchase); cleared all analyzer infos in zuraffa and zuraffa_flutter (deprecated flutter/material.dart -> material_ui, withOpacity -> withValues) for 50/50 static analysis.

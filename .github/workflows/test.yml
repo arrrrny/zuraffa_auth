@@ -59,9 +59,9 @@ jobs:
           cache: true
 
       # Dev-only path overrides point at sibling checkouts that exist only
-      # on the maintainer machine (#22): `zuraffa` and `zuraffa_session`
-      # resolve to ../../../<name>, which no fresh clone or runner has.
-      # Only those two stanzas are dropped; the in-repo dev overrides and
+      # on the maintainer machine (#22): `zuraffa`, `zuraffa_core` and
+      # `zuraffa_session` resolve to ../../../<name>, which no fresh clone or
+      # runner has. Only those stanzas are dropped; the in-repo dev overrides and
       # the fleet xml pin stay — the package-hygiene tests pin them.
       # The strip lives in scripts/strip_fleet_overrides.sh: the same blessed
       # step PUBLISH.md documents for dev clones, pinned by the fresh-clone

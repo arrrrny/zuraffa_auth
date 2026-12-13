@@ -6,10 +6,9 @@ import '../auth_identity/auth_identity.dart';
 import '../auth_token/auth_token.dart';
 
 part 'auth_session.zorphy.dart';
-part 'auth_session.g.dart';
 
 /// AuthSession entity
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyEntity(principalKey: #id)
 abstract class $AuthSession {
   String get id;
   $AuthIdentity get identity;

@@ -1,25 +1,25 @@
 // dart format width=80
-// ignore_for_file: UNNECESSARY_CAST
-// ignore_for_file: type=lint
-
 part of 'auth_token.dart';
 
-// **************************************************************************
-// ZorphyGenerator
-// **************************************************************************
+// ignore_for_file: UNNECESSARY_CAST
+// ignore_for_file: type=lint
+final class _ZorphyCopyWithSentinel {
+  const _ZorphyCopyWithSentinel();
+}
 
-@JsonSerializable(explicitToJson: true, checked: true)
-class AuthToken {
-  AuthToken({
-    required String this.accessToken,
-    String? this.refreshToken,
-    required String this.tokenType,
-    int? this.expiresAt,
-    String? this.scope,
+const Object _sentinel = _ZorphyCopyWithSentinel();
+bool _zorphyCopyWithIdentical(Object? a, Object? b) {
+  return identical(a, b);
+}
+
+final class AuthToken implements ZorphyValueBase {
+  const AuthToken.fromTrusted({
+    required this.accessToken,
+    this.refreshToken,
+    required this.tokenType,
+    this.expiresAt,
+    this.scope,
   });
-
-  factory AuthToken.fromJson(Map<String, dynamic> json) =>
-      _$AuthTokenFromJson(json);
 
   final String accessToken;
 
@@ -31,326 +31,463 @@ class AuthToken {
 
   final String? scope;
 
-  AuthToken copyWith({
-    String? accessToken,
-    String? refreshToken,
-    String? tokenType,
-    int? expiresAt,
-    String? scope,
-  }) {
-    return AuthToken(
-      accessToken: accessToken ?? this.accessToken,
-      refreshToken: refreshToken ?? this.refreshToken,
-      tokenType: tokenType ?? this.tokenType,
-      expiresAt: expiresAt ?? this.expiresAt,
-      scope: scope ?? this.scope,
-    );
-  }
+  static const AuthTokenLenses lenses = AuthTokenLenses();
 
-  /// Returns a copy of this entity with [field] set to [value].
-  ///
-  /// Delegates to [copyWith]: the receiver is never mutated and a
-  /// null [value] keeps the current field value.
-  AuthToken copyWithField<T>(Field<AuthToken, T> field, T value) {
-    switch (field.name) {
-      case 'accessToken':
-        return copyWith(accessToken: value as String);
-      case 'refreshToken':
-        return copyWith(refreshToken: value as String?);
-      case 'tokenType':
-        return copyWith(tokenType: value as String);
-      case 'expiresAt':
-        return copyWith(expiresAt: value as int?);
-      case 'scope':
-        return copyWith(scope: value as String?);
-      default:
-        throw ArgumentError.value(
-          field.name,
-          'field',
-          'AuthToken has no settable field with this name',
-        );
-    }
-  }
+  static const String accessTokenPointer = '/accessToken';
 
-  AuthToken copyWithAuthToken({
-    String? accessToken,
-    String? refreshToken,
-    String? tokenType,
-    int? expiresAt,
-    String? scope,
-  }) {
-    return copyWith(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-      tokenType: tokenType,
-      expiresAt: expiresAt,
-      scope: scope,
-    );
-  }
+  static const String refreshTokenPointer = '/refreshToken';
 
-  AuthToken patchWithAuthToken([AuthTokenPatch? patchInput]) {
-    final _patcher = patchInput ?? AuthTokenPatch();
-    final _patchMap = _patcher.patchMap;
-    return AuthToken(
-      accessToken: _patchMap.containsKey(AuthToken$.accessToken)
-          ? ((_patchMap[AuthToken$.accessToken] is Function)
-                    ? _patchMap[AuthToken$.accessToken](this.accessToken)
-                    : (_patchMap[AuthToken$.accessToken] is Patch)
-                    ? _patchMap[AuthToken$.accessToken].applyTo(
-                        this.accessToken,
-                      )
-                    : _patchMap[AuthToken$.accessToken])
-                as String
-          : this.accessToken,
-      refreshToken: _patchMap.containsKey(AuthToken$.refreshToken)
-          ? ((_patchMap[AuthToken$.refreshToken] is Function)
-                    ? _patchMap[AuthToken$.refreshToken](this.refreshToken)
-                    : (_patchMap[AuthToken$.refreshToken] is Patch)
-                    ? _patchMap[AuthToken$.refreshToken].applyTo(
-                        this.refreshToken,
-                      )
-                    : _patchMap[AuthToken$.refreshToken])
-                as String?
-          : this.refreshToken,
-      tokenType: _patchMap.containsKey(AuthToken$.tokenType)
-          ? ((_patchMap[AuthToken$.tokenType] is Function)
-                    ? _patchMap[AuthToken$.tokenType](this.tokenType)
-                    : (_patchMap[AuthToken$.tokenType] is Patch)
-                    ? _patchMap[AuthToken$.tokenType].applyTo(this.tokenType)
-                    : _patchMap[AuthToken$.tokenType])
-                as String
-          : this.tokenType,
-      expiresAt: _patchMap.containsKey(AuthToken$.expiresAt)
-          ? ((_patchMap[AuthToken$.expiresAt] is Function)
-                    ? _patchMap[AuthToken$.expiresAt](this.expiresAt)
-                    : (_patchMap[AuthToken$.expiresAt] is Patch)
-                    ? _patchMap[AuthToken$.expiresAt].applyTo(this.expiresAt)
-                    : _patchMap[AuthToken$.expiresAt])
-                as int?
-          : this.expiresAt,
-      scope: _patchMap.containsKey(AuthToken$.scope)
-          ? ((_patchMap[AuthToken$.scope] is Function)
-                    ? _patchMap[AuthToken$.scope](this.scope)
-                    : (_patchMap[AuthToken$.scope] is Patch)
-                    ? _patchMap[AuthToken$.scope].applyTo(this.scope)
-                    : _patchMap[AuthToken$.scope])
-                as String?
-          : this.scope,
-    );
-  }
+  static const String tokenTypePointer = '/tokenType';
+
+  static const String expiresAtPointer = '/expiresAt';
+
+  static const String scopePointer = '/scope';
+
+  AuthTokenCopyWith get copyWith => _AuthTokenCopyWith(this);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is AuthToken &&
-        accessToken == other.accessToken &&
-        refreshToken == other.refreshToken &&
-        tokenType == other.tokenType &&
-        expiresAt == other.expiresAt &&
-        scope == other.scope;
+        this.accessToken == other.accessToken &&
+        this.refreshToken == other.refreshToken &&
+        this.tokenType == other.tokenType &&
+        this.expiresAt == other.expiresAt &&
+        this.scope == other.scope;
   }
 
   @override
-  int get hashCode {
-    return Object.hash(
-      this.accessToken,
-      this.refreshToken,
-      this.tokenType,
-      this.expiresAt,
-      this.scope,
+  int get hashCode =>
+      Object.hashAll([accessToken, refreshToken, tokenType, expiresAt, scope]);
+
+  @override
+  String toString() =>
+      'AuthToken(accessToken: ${accessToken}, refreshToken: ${refreshToken}, tokenType: ${tokenType}, expiresAt: ${expiresAt}, scope: ${scope})';
+
+  static ZorphyBoundaryResult<AuthToken> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+    int depth = 0,
+    int maxDepth = 64,
+  }) {
+    final violations = <FieldViolation>[];
+    var rawMap = raw;
+    final persistedVersion = rawMap['schemaVersion'] ?? 1;
+    if (persistedVersion is! int) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion > 1) {
+      violations.add(
+        FieldViolation(
+          path: '/schemaVersion',
+          expected: 'int <= 1',
+          actual: _boundaryDescribe(persistedVersion),
+        ),
+      );
+    } else if (persistedVersion < 1) {
+      rawMap = rawMap;
+    }
+    if (rawMap.containsKey('schemaVersion')) {
+      rawMap = Map<String, Object?>.of(rawMap)..remove('schemaVersion');
+    }
+    if (depth > maxDepth) {
+      return BoundaryErr<AuthToken>(
+        targetType: 'AuthToken',
+        violations: <FieldViolation>[
+          FieldViolation(
+            path: '',
+            expected: 'depth <= $maxDepth',
+            actual: 'depth $depth',
+            code: 'max_depth_exceeded',
+          ),
+        ],
+      );
+    }
+    if (mode == ZorphyWireMode.strict) {
+      for (final key in rawMap.keys) {
+        if (!<String>{
+          'accessToken',
+          'refreshToken',
+          'tokenType',
+          'expiresAt',
+          'scope',
+        }.contains(key)) {
+          violations.add(
+            FieldViolation(
+              path: '/${ZorphyPatchWire.pointerToken(key)}',
+              expected: 'a declared field',
+              actual: 'unknown key',
+              code: 'unknown_field',
+            ),
+          );
+        }
+      }
+    }
+    final Object? raw_accessToken = rawMap['accessToken'];
+    final String? _accessToken = _boundaryAs<String>(
+      raw_accessToken,
+      accessTokenPointer,
+      violations,
+    );
+    final Object? raw_refreshToken = rawMap['refreshToken'];
+    String? _refreshToken;
+    if (raw_refreshToken != null) {
+      _refreshToken = _boundaryAs<String>(
+        raw_refreshToken,
+        refreshTokenPointer,
+        violations,
+      );
+    }
+    final Object? raw_tokenType = rawMap['tokenType'];
+    final String? _tokenType = _boundaryAs<String>(
+      raw_tokenType,
+      tokenTypePointer,
+      violations,
+    );
+    final Object? raw_expiresAt = rawMap['expiresAt'];
+    int? _expiresAt;
+    if (raw_expiresAt != null) {
+      _expiresAt = _boundaryAs<int>(
+        raw_expiresAt,
+        expiresAtPointer,
+        violations,
+      );
+    }
+    final Object? raw_scope = rawMap['scope'];
+    String? _scope;
+    if (raw_scope != null) {
+      _scope = _boundaryAs<String>(raw_scope, scopePointer, violations);
+    }
+    if (violations.isNotEmpty) {
+      return BoundaryErr<AuthToken>(
+        targetType: 'AuthToken',
+        violations: violations,
+      );
+    }
+    return BoundaryOk<AuthToken>(
+      AuthToken.fromTrusted(
+        accessToken: _accessToken!,
+        refreshToken: _refreshToken,
+        tokenType: _tokenType!,
+        expiresAt: _expiresAt,
+        scope: _scope,
+      ),
     );
   }
 
-  @override
-  String toString() {
-    return 'AuthToken(' +
-        'accessToken: ${accessToken}' +
-        ', ' +
-        'refreshToken: ${refreshToken}' +
-        ', ' +
-        'tokenType: ${tokenType}' +
-        ', ' +
-        'expiresAt: ${expiresAt}' +
-        ', ' +
-        'scope: ${scope})';
-  }
-
-  Map<String, dynamic> toJsonLean() {
-    final Map<String, dynamic> data = _$AuthTokenToJson(this);
-    _sanitizeJson(data);
-    return data;
-  }
-
-  dynamic _sanitizeJson(dynamic json) {
-    if (json is Map<String, dynamic>) {
-      json.remove('__typename');
-      return json..forEach((key, value) {
-        json[key] = _sanitizeJson(value);
-      });
-    } else if (json is List) {
-      return json.map((e) => _sanitizeJson(e)).toList();
+  Map<String, Object?> toWire({int depth = 0, int maxDepth = 64}) {
+    if (depth > maxDepth) {
+      throw StateError(
+        'max_depth_exceeded: depth $depth > maxDepth $maxDepth while encoding AuthToken',
+      );
     }
-    return json;
-  }
-}
-
-extension AuthTokenPropertyHelpers on AuthToken {
-  bool get hasAccessToken {
-    return this.accessToken.isNotEmpty;
-  }
-
-  bool get noAccessToken {
-    return this.accessToken.isEmpty;
-  }
-
-  bool get hasRefreshToken {
-    return this.refreshToken?.isNotEmpty == true;
-  }
-
-  bool get noRefreshToken {
-    return this.refreshToken?.isEmpty ?? true;
+    final map = <String, Object?>{};
+    map['accessToken'] = this.accessToken;
+    final _refreshToken = this.refreshToken;
+    if (_refreshToken != null) {
+      map['refreshToken'] = _refreshToken;
+    }
+    map['tokenType'] = this.tokenType;
+    final _expiresAt = this.expiresAt;
+    if (_expiresAt != null) {
+      map['expiresAt'] = _expiresAt;
+    }
+    final _scope = this.scope;
+    if (_scope != null) {
+      map['scope'] = _scope;
+    }
+    return map;
   }
 
-  String get refreshTokenRequired {
-    return this.refreshToken ??
-        (throw StateError('refreshToken is required but was null'));
+  static ZorphyBoundaryResult<AuthToken> fromJson(Map<String, dynamic> json) {
+    return AuthToken.fromWire(json);
   }
 
-  bool get hasTokenType {
-    return this.tokenType.isNotEmpty;
-  }
-
-  bool get noTokenType {
-    return this.tokenType.isEmpty;
-  }
-
-  bool get hasExpiresAt {
-    return this.expiresAt != null;
-  }
-
-  bool get noExpiresAt {
-    return this.expiresAt == null;
-  }
-
-  int get expiresAtRequired {
-    return this.expiresAt ??
-        (throw StateError('expiresAt is required but was null'));
-  }
-
-  bool get hasScope {
-    return this.scope?.isNotEmpty == true;
-  }
-
-  bool get noScope {
-    return this.scope?.isEmpty ?? true;
-  }
-
-  String get scopeRequired {
-    return this.scope ?? (throw StateError('scope is required but was null'));
-  }
-}
-
-extension AuthTokenSerialization on AuthToken {
   Map<String, dynamic> toJson() {
-    return _$AuthTokenToJson(this);
+    return toWire();
+  }
+
+  /// Resolves a JSON Pointer into a [ZorphyLens] over [AuthToken].
+  ///
+  /// One switch step per segment, so a pointer costs O(depth)
+  /// — no regex, no mirrors, no reflective lookup.
+  ///
+  /// A pointer this node does not carry answers `null`.
+  static ZorphyLens<AuthToken, Object?>? resolvePath(String pointer) {
+    return switch (pointer) {
+      accessTokenPointer => ZorphyLens<AuthToken, Object?>(
+        path: accessTokenPointer,
+        get: (root) => root.accessToken,
+        set: (root, value) => root.copyWith(accessToken: value as String),
+      ),
+      refreshTokenPointer => ZorphyLens<AuthToken, Object?>(
+        path: refreshTokenPointer,
+        get: (root) => root.refreshToken,
+        set: (root, value) => root.copyWith(refreshToken: value as String?),
+      ),
+      tokenTypePointer => ZorphyLens<AuthToken, Object?>(
+        path: tokenTypePointer,
+        get: (root) => root.tokenType,
+        set: (root, value) => root.copyWith(tokenType: value as String),
+      ),
+      expiresAtPointer => ZorphyLens<AuthToken, Object?>(
+        path: expiresAtPointer,
+        get: (root) => root.expiresAt,
+        set: (root, value) => root.copyWith(expiresAt: value as int?),
+      ),
+      scopePointer => ZorphyLens<AuthToken, Object?>(
+        path: scopePointer,
+        get: (root) => root.scope,
+        set: (root, value) => root.copyWith(scope: value as String?),
+      ),
+      _ => null,
+    };
   }
 }
 
-enum AuthToken$ { accessToken, refreshToken, tokenType, expiresAt, scope }
+abstract interface class AuthTokenCopyWith {
+  AuthToken call({
+    String? accessToken,
+    String? refreshToken,
+    String? tokenType,
+    int? expiresAt,
+    String? scope,
+  });
+}
 
-class AuthTokenPatch extends PatchBase<AuthToken, AuthToken$> {
-  AuthToken applyTo(AuthToken entity) {
-    return entity.patchWithAuthToken(this);
-  }
+final class _AuthTokenCopyWith implements AuthTokenCopyWith {
+  const _AuthTokenCopyWith(this._value);
 
-  AuthTokenPatch withAccessToken(String? value) {
-    patchMap[AuthToken$.accessToken] = value;
-    return this;
-  }
+  final AuthToken _value;
 
-  AuthTokenPatch withRefreshToken(String? value) {
-    patchMap[AuthToken$.refreshToken] = value;
-    return this;
-  }
-
-  AuthTokenPatch withTokenType(String? value) {
-    patchMap[AuthToken$.tokenType] = value;
-    return this;
-  }
-
-  AuthTokenPatch withExpiresAt(int? value) {
-    patchMap[AuthToken$.expiresAt] = value;
-    return this;
-  }
-
-  AuthTokenPatch withScope(String? value) {
-    patchMap[AuthToken$.scope] = value;
-    return this;
+  @override
+  AuthToken call({
+    Object? accessToken,
+    Object? refreshToken = _sentinel,
+    Object? tokenType,
+    Object? expiresAt = _sentinel,
+    Object? scope = _sentinel,
+  }) {
+    _value;
+    return AuthToken.fromTrusted(
+      accessToken: accessToken == null
+          ? _value.accessToken
+          : accessToken as String,
+      refreshToken: _zorphyCopyWithIdentical(refreshToken, _sentinel)
+          ? _value.refreshToken
+          : refreshToken as String?,
+      tokenType: tokenType == null ? _value.tokenType : tokenType as String,
+      expiresAt: _zorphyCopyWithIdentical(expiresAt, _sentinel)
+          ? _value.expiresAt
+          : expiresAt as int?,
+      scope: _zorphyCopyWithIdentical(scope, _sentinel)
+          ? _value.scope
+          : scope as String?,
+    );
   }
 }
 
-/// Field descriptors for [AuthToken] query construction
+class AuthTokenMockData {
+  AuthTokenMockData._();
+
+  static AuthToken single({int seed = 0, int depth = 0}) {
+    return AuthToken.fromTrusted(
+      accessToken: 'accesstoken-${seed}',
+      refreshToken: 'refreshtoken-${seed}',
+      tokenType: 'tokentype-${seed}',
+      expiresAt: seed % 97 + 919,
+      scope: 'scope-${seed}',
+    );
+  }
+
+  static AuthToken? maybeSingle({int seed = 0, int depth = 0}) {
+    try {
+      return single(seed: seed, depth: depth);
+    } on UnsupportedError {
+      return null;
+    }
+  }
+
+  static List<AuthToken> list({int count = 10}) {
+    return List<AuthToken>.generate(count, (index) => single(seed: index));
+  }
+}
+
+String _boundaryDescribe(Object? value) {
+  if (value == null) return 'null';
+  final text = value.toString();
+  final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
+  return '${value.runtimeType} ("$clipped")';
+}
+
+T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
+  if (value is T) return value;
+  violations.add(
+    FieldViolation(
+      path: path,
+      expected: '$T',
+      actual: _boundaryDescribe(value),
+    ),
+  );
+  return null;
+}
+
+/// Typed lenses over [AuthToken] — one per writable field.
+///
+/// Compose with `then` to reach a nested value:
+/// `AuthToken.lenses.<field>.then(<Nested>.lenses.<leaf>)`.
+final class AuthTokenLenses {
+  const AuthTokenLenses();
+
+  ZorphyLens<AuthToken, String> get accessToken =>
+      const ZorphyLens<AuthToken, String>(
+        path: AuthToken.accessTokenPointer,
+        get: _getAccessToken,
+        set: _setAccessToken,
+      );
+
+  static String _getAccessToken(AuthToken root) => root.accessToken;
+
+  static AuthToken _setAccessToken(AuthToken root, String value) =>
+      root.copyWith(accessToken: value);
+
+  ZorphyLens<AuthToken, String?> get refreshToken =>
+      const ZorphyLens<AuthToken, String?>(
+        path: AuthToken.refreshTokenPointer,
+        get: _getRefreshToken,
+        set: _setRefreshToken,
+      );
+
+  static String? _getRefreshToken(AuthToken root) => root.refreshToken;
+
+  static AuthToken _setRefreshToken(AuthToken root, String? value) =>
+      root.copyWith(refreshToken: value);
+
+  ZorphyLens<AuthToken, String> get tokenType =>
+      const ZorphyLens<AuthToken, String>(
+        path: AuthToken.tokenTypePointer,
+        get: _getTokenType,
+        set: _setTokenType,
+      );
+
+  static String _getTokenType(AuthToken root) => root.tokenType;
+
+  static AuthToken _setTokenType(AuthToken root, String value) =>
+      root.copyWith(tokenType: value);
+
+  ZorphyLens<AuthToken, int?> get expiresAt =>
+      const ZorphyLens<AuthToken, int?>(
+        path: AuthToken.expiresAtPointer,
+        get: _getExpiresAt,
+        set: _setExpiresAt,
+      );
+
+  static int? _getExpiresAt(AuthToken root) => root.expiresAt;
+
+  static AuthToken _setExpiresAt(AuthToken root, int? value) =>
+      root.copyWith(expiresAt: value);
+
+  ZorphyLens<AuthToken, String?> get scope =>
+      const ZorphyLens<AuthToken, String?>(
+        path: AuthToken.scopePointer,
+        get: _getScope,
+        set: _setScope,
+      );
+
+  static String? _getScope(AuthToken root) => root.scope;
+
+  static AuthToken _setScope(AuthToken root, String? value) =>
+      root.copyWith(scope: value);
+}
+
+/// Typed field descriptors over [AuthToken] — one
+/// `ZorphyField` per payload field, inherited fields
+/// included (issue #247).
+///
+/// Query with the predicate methods, sort with `asc` /
+/// `desc`, resolve wire pointers through
+/// `AuthTokenFields.all`.
 abstract final class AuthTokenFields {
-  static const accessToken = Field<AuthToken, String>(
-    'accessToken',
-    _$accessToken,
-  );
+  static const ZorphyField<AuthToken, String> accessToken =
+      ZorphyField<AuthToken, String>(
+        name: 'accessToken',
+        jsonKey: 'accessToken',
+        pointer: AuthToken.accessTokenPointer,
+        get: _getAccessToken,
+        set: _setAccessToken,
+      );
 
-  static const refreshToken = Field<AuthToken, String?>(
-    'refreshToken',
-    _$refreshToken,
-  );
+  static const ZorphyField<AuthToken, String?> refreshToken =
+      ZorphyField<AuthToken, String?>(
+        name: 'refreshToken',
+        jsonKey: 'refreshToken',
+        pointer: AuthToken.refreshTokenPointer,
+        get: _getRefreshToken,
+        set: _setRefreshToken,
+      );
 
-  static const tokenType = Field<AuthToken, String>('tokenType', _$tokenType);
+  static const ZorphyField<AuthToken, String> tokenType =
+      ZorphyField<AuthToken, String>(
+        name: 'tokenType',
+        jsonKey: 'tokenType',
+        pointer: AuthToken.tokenTypePointer,
+        get: _getTokenType,
+        set: _setTokenType,
+      );
 
-  static const expiresAt = Field<AuthToken, int?>('expiresAt', _$expiresAt);
+  static const ZorphyField<AuthToken, int?> expiresAt =
+      ZorphyField<AuthToken, int?>(
+        name: 'expiresAt',
+        jsonKey: 'expiresAt',
+        pointer: AuthToken.expiresAtPointer,
+        get: _getExpiresAt,
+        set: _setExpiresAt,
+      );
 
-  static const scope = Field<AuthToken, String?>('scope', _$scope);
+  static const ZorphyField<AuthToken, String?> scope =
+      ZorphyField<AuthToken, String?>(
+        name: 'scope',
+        jsonKey: 'scope',
+        pointer: AuthToken.scopePointer,
+        get: _getScope,
+        set: _setScope,
+      );
 
-  static String _$accessToken(AuthToken e) {
-    return e.accessToken;
-  }
+  static final List<ZorphyField<AuthToken, Object?>> all = List.unmodifiable([
+    accessToken.asObject,
+    refreshToken.asObject,
+    tokenType.asObject,
+    expiresAt.asObject,
+    scope.asObject,
+  ]);
 
-  static String? _$refreshToken(AuthToken e) {
-    return e.refreshToken;
-  }
+  static String _getAccessToken(AuthToken root) => root.accessToken;
 
-  static String _$tokenType(AuthToken e) {
-    return e.tokenType;
-  }
+  static AuthToken _setAccessToken(AuthToken root, String value) =>
+      root.copyWith(accessToken: value);
 
-  static int? _$expiresAt(AuthToken e) {
-    return e.expiresAt;
-  }
+  static String? _getRefreshToken(AuthToken root) => root.refreshToken;
 
-  static String? _$scope(AuthToken e) {
-    return e.scope;
-  }
-}
+  static AuthToken _setRefreshToken(AuthToken root, String? value) =>
+      root.copyWith(refreshToken: value);
 
-extension AuthTokenCompareE on AuthToken {
-  Map<String, dynamic> compareToAuthToken(AuthToken other) {
-    final Map<String, dynamic> diff = {};
+  static String _getTokenType(AuthToken root) => root.tokenType;
 
-    if (accessToken != other.accessToken) {
-      diff['accessToken'] = () => other.accessToken;
-    }
+  static AuthToken _setTokenType(AuthToken root, String value) =>
+      root.copyWith(tokenType: value);
 
-    if (refreshToken != other.refreshToken) {
-      diff['refreshToken'] = () => other.refreshToken;
-    }
+  static int? _getExpiresAt(AuthToken root) => root.expiresAt;
 
-    if (tokenType != other.tokenType) {
-      diff['tokenType'] = () => other.tokenType;
-    }
+  static AuthToken _setExpiresAt(AuthToken root, int? value) =>
+      root.copyWith(expiresAt: value);
 
-    if (expiresAt != other.expiresAt) {
-      diff['expiresAt'] = () => other.expiresAt;
-    }
+  static String? _getScope(AuthToken root) => root.scope;
 
-    if (scope != other.scope) {
-      diff['scope'] = () => other.scope;
-    }
-    return diff;
-  }
+  static AuthToken _setScope(AuthToken root, String? value) =>
+      root.copyWith(scope: value);
 }

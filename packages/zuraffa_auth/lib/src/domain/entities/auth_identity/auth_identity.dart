@@ -5,10 +5,9 @@ import 'package:zorphy_annotation/zorphy_annotation.dart';
 import '../enums/index.dart';
 
 part 'auth_identity.zorphy.dart';
-part 'auth_identity.g.dart';
 
 /// AuthIdentity entity
-@Zorphy(generateJson: true, generateCompareTo: true)
+@ZorphyValue()
 abstract class $AuthIdentity {
   String get id;
   AuthProviderKind get provider;

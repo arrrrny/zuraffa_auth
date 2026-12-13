@@ -1,4 +1,5 @@
 import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'android_auth_channel.dart';
 import 'android_auth_context.dart';
@@ -28,86 +29,112 @@ class AndroidCredentialAuthProvider implements AuthProvider {
   AuthProviderKind get kind => AuthProviderKind.biometric;
 
   @override
-  Future<AuthResult> signIn(AuthCredentials credentials) async {
-    final payload = await _invoke('getCredential', {
+  Future<Result<AuthResult, AppFailure>> signIn(
+    AuthCredentials credentials,
+    ZfaContext zfaContext,
+  ) async {
+    final invoked = await _invoke('getCredential', {
       'identifier': credentials.identifier,
       'secret': credentials.secret,
       ...credentials.extras,
     });
+    if (invoked.isErr) return Err(invoked.errorOrNull!);
+    final payload = invoked.valueOrNull!;
     final token = _tokenFrom(payload);
+    if (token.isErr) return Err(token.errorOrNull!);
     final subject = payload['subject'];
     if (subject is! String) {
-      throw const AndroidAuthException(
-        'malformed_response',
-        'The credential payload carries no subject.',
-        recoverable: false,
+      return Err(
+        const AndroidAuthException(
+          'malformed_response',
+          'The credential payload carries no subject.',
+          recoverable: false,
+        ).toFailure(),
       );
     }
-    return AuthResult(
-      token: token,
-      subject: subject,
-      displayName: payload['displayName'] as String?,
-      email: payload['email'] as String?,
+    return Ok(
+      AuthResult(
+        token: token.valueOrNull!,
+        subject: subject,
+        displayName: payload['displayName'] as String?,
+        email: payload['email'] as String?,
+      ),
     );
   }
 
   @override
-  Future<AuthToken> refresh(AuthToken token) async =>
-      _tokenFrom(await _invoke('refreshCredential', {
-        'accessToken': token.accessToken,
-        'refreshToken': token.refreshToken,
-        'tokenType': token.tokenType,
-        'expiresAt': token.expiresAt,
-        'scope': token.scope,
-      }));
-
-  @override
-  Future<void> signOut(AuthToken token) async {
-    // Best-effort revocation: every failure (typed or transport) is
-    // swallowed — sign-out must never throw.
-    try {
-      await channel.call('revokeCredential', {
-        'accessToken': token.accessToken,
-        ..._contextArgs,
-      });
-    } catch (_) {}
+  Future<Result<AuthToken, AppFailure>> refresh(
+    AuthToken token,
+    ZfaContext zfaContext,
+  ) async {
+    final invoked = await _invoke('refreshCredential', {
+      'accessToken': token.accessToken,
+      'refreshToken': token.refreshToken,
+      'tokenType': token.tokenType,
+      'expiresAt': token.expiresAt,
+      'scope': token.scope,
+    });
+    if (invoked.isErr) return Err(invoked.errorOrNull!);
+    return _tokenFrom(invoked.valueOrNull!);
   }
 
-  Future<Map<String, Object?>> _invoke(
+  @override
+  Future<Result<void, AppFailure>> signOut(
+    AuthToken token,
+    ZfaContext zfaContext,
+  ) async {
+    // Best-effort revocation: every failure (typed or transport) is
+    // swallowed — sign-out must never surface an error.
+    await channel.call('revokeCredential', {
+      'accessToken': token.accessToken,
+      ..._contextArgs,
+    });
+    return const Ok<void, AppFailure>(null);
+  }
+
+  Future<Result<Map<String, Object?>, AppFailure>> _invoke(
     String method,
     Map<String, Object?> args,
   ) async {
-    final payload = await channel.call(method, {...args, ..._contextArgs});
+    final result = await channel.call(method, {...args, ..._contextArgs});
+    if (result.isErr) return Err(result.errorOrNull!);
+    final payload = result.valueOrNull;
     if (payload == null) {
-      throw AndroidAuthException(
-        'empty_response',
-        'The platform call "$method" returned no payload.',
-        recoverable: false,
+      return Err(
+        AndroidAuthException(
+          'empty_response',
+          'The platform call "$method" returned no payload.',
+          recoverable: false,
+        ).toFailure(),
       );
     }
-    return payload;
+    return Ok(payload);
   }
 
   Map<String, Object?> get _contextArgs => {
-        'packageName': context.packageName,
-        'signatureHash': context.signatureHash,
-      };
+    'packageName': context.packageName,
+    'signatureHash': context.signatureHash,
+  };
 
-  AuthToken _tokenFrom(Map<String, Object?> payload) {
+  Result<AuthToken, AppFailure> _tokenFrom(Map<String, Object?> payload) {
     final accessToken = payload['accessToken'];
     if (accessToken is! String) {
-      throw const AndroidAuthException(
-        'malformed_response',
-        'The credential payload carries no accessToken.',
-        recoverable: false,
+      return Err(
+        const AndroidAuthException(
+          'malformed_response',
+          'The credential payload carries no accessToken.',
+          recoverable: false,
+        ).toFailure(),
       );
     }
-    return AuthToken(
-      accessToken: accessToken,
-      refreshToken: payload['refreshToken'] as String?,
-      tokenType: (payload['tokenType'] as String?) ?? 'Bearer',
-      expiresAt: payload['expiresAt'] as int?,
-      scope: payload['scope'] as String?,
+    return Ok(
+      AuthToken.fromTrusted(
+        accessToken: accessToken,
+        refreshToken: payload['refreshToken'] as String?,
+        tokenType: (payload['tokenType'] as String?) ?? 'Bearer',
+        expiresAt: payload['expiresAt'] as int?,
+        scope: payload['scope'] as String?,
+      ),
     );
   }
 }
