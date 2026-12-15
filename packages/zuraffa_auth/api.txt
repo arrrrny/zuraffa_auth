@@ -75,9 +75,10 @@ package:zuraffa_auth/zuraffa_auth.dart:
     maybeSingle (static method: AuthIdentity? Function({int depth = 0, int seed = 0}))
     single (static method: AuthIdentity Function({int depth = 0, int seed = 0}))
   AuthModule (class extends ZfaModule):
-    new (constructor: AuthModule Function({List<AuthProvider> providers = [], String sessionKey = 'auth', SessionStorePort? sessions}))
+    new (constructor: AuthModule Function({void Function(Object, StackTrace)? onBestEffortFailure, List<AuthProvider> providers = [], String sessionKey = 'auth', SessionStorePort? sessions}))
     dependsOn (getter: Set<String>)
     id (getter: String)
+    onBestEffortFailure (getter: void Function(Object, StackTrace)?)
     providers (getter: List<AuthProvider>)
     service (getter: AuthService?)
     sessionKey (getter: String)

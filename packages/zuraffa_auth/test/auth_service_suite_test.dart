@@ -354,6 +354,23 @@ void main() {
       AuthModule().registerDescriptors(registry);
       expect(registry.contains('AuthSession'), isTrue);
     });
+
+    test('U21: the module forwards onBestEffortFailure to the service it '
+        'starts, so a throwing revoke is reported', () async {
+      final failures = <Object>[];
+      final module = AuthModule(
+        providers: [provider],
+        sessions: store,
+        onBestEffortFailure: (error, _) => failures.add(error),
+      );
+      _value(await module.start(context));
+      _value(await module.service!.signIn('kimi', _creds(), context));
+      provider.revokeThrows = true;
+
+      _value(await module.service!.signOut(context));
+
+      expect(failures.single, isA<StateError>());
+    });
   });
 }
 

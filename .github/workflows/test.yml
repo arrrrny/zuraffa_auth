@@ -149,6 +149,9 @@ jobs:
           channel: stable
           cache: true
 
+      - name: strip out-of-repo dev overrides (#22)
+        run: bash "$GITHUB_WORKSPACE/scripts/strip_fleet_overrides.sh" "$GITHUB_WORKSPACE"
+
       - name: pub get
         run: dart pub get --no-example
 
@@ -161,17 +164,16 @@ jobs:
           --report mutation-out/mutation-test.xunit.xml --require-cover
 
   platform-native:
-    # The federated adapters run where their native platform lives: Android's
-    # adapter on Linux, the Apple adapters on macOS. The Dart suites are the
-    # same; the runner is what proves the platform-specific stores and
-    # channels resolve on their own OS.
+    # The federated adapters run where their native platform lives: the Apple
+    # adapters on macOS. The Dart suites are the same; the runner is what
+    # proves the platform-specific stores and channels resolve on their own
+    # OS. (zuraffa_auth_android is not repeated here — the member matrix
+    # already runs it on ubuntu-latest.)
     name: ${{ matrix.package }} on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - package: zuraffa_auth_android
-            os: ubuntu-latest
           - package: zuraffa_auth_ios
             os: macos-latest
           - package: zuraffa_auth_macos
