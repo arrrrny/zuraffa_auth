@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:test/test.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// Spec `001-auth-port` — provider plugin contract, token auto-refresh,
 /// and session persistence through zuraffa_session (restart survival).
@@ -184,8 +184,14 @@ void main() {
         final stored = (await sessionStore.listAll(ctx: context)).single;
         final decoded =
             jsonDecode(stored.credentials['authJson']!) as Map<String, dynamic>;
-        expect(decoded['identity']['subject'], 'user-ada');
-        expect(decoded['token']['accessToken'], 'access-1');
+        expect(
+          (decoded['identity'] as Map<String, dynamic>)['subject'],
+          'user-ada',
+        );
+        expect(
+          (decoded['token'] as Map<String, dynamic>)['accessToken'],
+          'access-1',
+        );
       },
     );
   });

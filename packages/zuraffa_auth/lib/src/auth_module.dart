@@ -1,8 +1,8 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'session/session_compat.dart';
 
 import 'auth_service.dart';
 import 'domain/entities/auth_session/auth_session.dart';
+import 'session/session_compat.dart';
 
 /// The zuraffa_auth composition unit (ZfaModule): registers the package's
 /// entity descriptors, wires the constructor-injected capability ports and

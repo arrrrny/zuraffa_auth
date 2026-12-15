@@ -1,0 +1,26 @@
+environment:
+  sdk: ^3.11.0
+package:zuraffa_auth_platform/zuraffa_auth_platform.dart:
+  PlatformAuthEnvelope (class extends Object):
+    new (const constructor: PlatformAuthEnvelope Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, AppFailure? Function(String, String)? mapNativeError, required String provider, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    mapNativeError (getter: AppFailure? Function(String, String)?)
+    provider (getter: String)
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+  ChannelInvoke (type alias for FutureOr<Object?> Function(String, Map<String, Object?>))
+  ChannelListen (type alias for Stream<Object?> Function(String, Map<String, Object?>))
+  PlatformErrorMapper (type alias for AppFailure? Function(String, String))
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+  Stream (referenced)
+dart:core:
+  Duration (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+  Result (referenced)

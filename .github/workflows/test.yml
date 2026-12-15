@@ -5,15 +5,18 @@ name: test
 # .github/workflows/test.yml but as a package matrix so a failing member
 # is named by its job (spec 1205 US4).
 #
-# Single ubuntu lane: nothing in these packages is platform-conditional —
-# lib/ and test/ are pure Dart (dart:io is used only for files/paths, no
-# Platform.is* branches) — so one OS exercises the same logic both would.
-# If platform-conditional logic lands, switch to the ubuntu+macos matrix
-# the way zuraffa_intents' workflow does (its header comment documents why).
+# The member matrix stays on one ubuntu lane: nothing in these packages is
+# platform-conditional in Dart (dart:io is used only for files/paths, no
+# Platform.is* branches). The federated adapters additionally run on the OS
+# their native platform lives on (platform-native below).
 on:
   push:
     branches: [master, main]
   pull_request:
+
+# Least privilege: every job only reads the checkout.
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -90,6 +93,11 @@ jobs:
             dart analyze --fatal-infos lib test
           fi
 
+      # The public API is a contract: every member commits its api.txt and a
+      # change to the surface must be a reviewed golden-file update.
+      - name: api surface (api.txt)
+        run: dart run api_summary --check
+
       # Fleet guard: test concurrency capped at 2 (AGENTS.md).
       - name: test
         run: |
@@ -123,3 +131,71 @@ jobs:
             echo "::error::${{ matrix.package }}: publish dry-run found validation errors"
             exit 1
           fi
+
+  mutation-gate:
+    # The 100% mutation gate over mutation-scope.xml: a mutant of the scoped
+    # sources that the suite cannot kill is an untested behavior. Scope grows
+    # as files earn their way in (mutation-sweep-backlog.txt lists the rest).
+    name: mutation gate (zuraffa_auth)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/zuraffa_auth
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      - name: pub get
+        run: dart pub get --no-example
+
+      - name: sweep
+        run: dart run mutation_test -f xunit -o mutation-out mutation-scope.xml
+
+      - name: grade
+        run: >-
+          dart run zuraffa_mutation_gate:zmutation_gate
+          --report mutation-out/mutation-test.xunit.xml --require-cover
+
+  platform-native:
+    # The federated adapters run where their native platform lives: Android's
+    # adapter on Linux, the Apple adapters on macOS. The Dart suites are the
+    # same; the runner is what proves the platform-specific stores and
+    # channels resolve on their own OS.
+    name: ${{ matrix.package }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: zuraffa_auth_android
+            os: ubuntu-latest
+          - package: zuraffa_auth_ios
+            os: macos-latest
+          - package: zuraffa_auth_macos
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      - name: strip out-of-repo dev overrides (#22)
+        run: bash "$GITHUB_WORKSPACE/scripts/strip_fleet_overrides.sh" "$GITHUB_WORKSPACE"
+
+      - name: pub get
+        run: dart pub get --no-example
+
+      - name: analyze
+        run: dart analyze --fatal-infos lib test
+
+      - name: test
+        run: dart test -j 2

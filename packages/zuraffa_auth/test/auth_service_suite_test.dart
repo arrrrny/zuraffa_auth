@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:test/test.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// Spec `001-auth-port` — additive gap coverage over the untested surface:
 /// forced + failed refresh, best-effort sign-out, persistence + default-store
@@ -46,7 +46,7 @@ void main() {
         final json =
             jsonDecode(stored.credentials['authJson']!)
                 as Map<String, dynamic>;
-        expect(json['token']['accessToken'], 'access-2');
+        expect((json['token'] as Map<String, dynamic>)['accessToken'], 'access-2');
       },
     );
 
@@ -147,6 +147,40 @@ void main() {
       expect(provider.revokeCalls, isEmpty);
       expect(await store.listAll(ctx: context), isEmpty);
     });
+
+    test('U8b: a throwing revoke is reported through onBestEffortFailure '
+        'instead of being swallowed silently', () async {
+      final failures = <Object>[];
+      final observed = AuthService(
+        providers: [provider],
+        sessions: store,
+        now: () => 1_000_000,
+        onBestEffortFailure: (error, _) => failures.add(error),
+      );
+      _value(await observed.signIn('kimi', _creds(), context));
+      provider.revokeThrows = true;
+
+      _value(await observed.signOut(context));
+
+      expect(failures.single, isA<StateError>());
+      expect(await store.listAll(ctx: context), isEmpty);
+    });
+
+    test('U8c: a store delete failure while clearing a corrupt payload is '
+        'reported through onBestEffortFailure', () async {
+      final corrupt = ThrowingDeleteSessions();
+      await corrupt.save(_sessionWithPayload('not-json'), ctx: context);
+      final failures = <Object>[];
+      final observed = AuthService(
+        sessions: corrupt,
+        now: () => 1_000_000,
+        onBestEffortFailure: (error, _) => failures.add(error),
+      );
+
+      _value(await observed.signOut(context));
+
+      expect(failures.single, isA<StateError>());
+    });
   });
 
   group('persistence + default store (FR-005)', () {
@@ -189,7 +223,10 @@ void main() {
       final json =
           jsonDecode(stored.single.credentials['authJson']!)
               as Map<String, dynamic>;
-      expect(json['identity']['subject'], 'user-bob');
+      expect(
+        (json['identity'] as Map<String, dynamic>)['subject'],
+        'user-bob',
+      );
     });
 
     test('U12: a stored session whose payload lacks the authJson entry reads '
@@ -464,4 +501,11 @@ class MemorySessions implements SessionStorePort {
   @override
   Future<bool> delete(String id, {required ZfaContext ctx}) async =>
       _sessions.remove(id) != null;
+}
+
+/// A store whose deletes fail, so the best-effort cleanup path is exercised.
+class ThrowingDeleteSessions extends MemorySessions {
+  @override
+  Future<bool> delete(String id, {required ZfaContext ctx}) async =>
+      throw StateError('store delete down');
 }

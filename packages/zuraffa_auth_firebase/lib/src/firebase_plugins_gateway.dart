@@ -62,7 +62,7 @@ class FirebasePluginsGateway implements FirebaseAuthGateway {
           return const Ok({'signedOut': true});
       }
       return Ok(_error('unknown_method', 'Unknown Firebase method: $method'));
-    } catch (e) {
+    } on Object catch (e) {
       return Err(
         FirebaseAuthException(
           protocolCode(e),
@@ -78,7 +78,7 @@ class FirebasePluginsGateway implements FirebaseAuthGateway {
         if (user == null) return null;
         try {
           return await _payloadFrom(user);
-        } catch (e) {
+        } on Object catch (e) {
           return _error(protocolCode(e), e.toString());
         }
       });

@@ -15,12 +15,12 @@
 /// ```
 library;
 
-export 'src/domain/permission/auth_provider.dart';
-export 'src/domain/entities/enums/auth_provider_kind.dart';
-export 'src/domain/entities/auth_token/auth_token.dart';
+export 'src/auth_module.dart';
+export 'src/auth_service.dart';
 export 'src/domain/entities/auth_identity/auth_identity.dart';
 export 'src/domain/entities/auth_session/auth_session.dart';
-export 'src/auth_module.dart';
-export 'src/session/session_compat.dart';
-export 'src/auth_service.dart';
+export 'src/domain/entities/auth_token/auth_token.dart';
+export 'src/domain/entities/enums/auth_provider_kind.dart';
+export 'src/domain/permission/auth_provider.dart';
 export 'src/firebase/firebase_auth_provider.dart';
+export 'src/session/session_compat.dart';

@@ -66,7 +66,7 @@ class PlatformAuthEnvelope {
           code: 'timeout',
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       if (e is AppFailure) return Err(e);
       return Err(
         _classify(

@@ -1,0 +1,7 @@
+# Hand-written sources not yet scoped by mutation-scope.xml.
+# Each entry is a known gap: add it to the scope once its tests kill every
+# mutant. One path per line; comments and blank lines are ignored.
+lib/src/auth_module.dart
+lib/src/firebase/firebase_auth_provider.dart
+lib/src/domain/permission/auth_provider.dart
+lib/src/session/session_compat.dart

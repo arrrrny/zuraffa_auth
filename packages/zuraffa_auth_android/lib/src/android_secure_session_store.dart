@@ -38,7 +38,7 @@ class AndroidSecureSessionStore implements SessionStorePort {
       return SessionSnapshot.fromSecureJson(
         jsonDecode(value) as Map<String, dynamic>,
       );
-    } catch (_) {
+    } on Object {
       // An unreadable persisted session reports as not-found, never crashes.
       return null;
     }

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml — the 100% mutation gate for zuraffa_auth (issue #30).
+
+  The scope starts with the file every caller of this package goes through:
+  `auth_service.dart`, graded by the suite that mirrors it. Further hand-written
+  sources are added as their tests are proven to kill every mutant
+  (`dart run zuraffa_mutation_gate:zmutation_gate --survey --file <file>`); an
+  unscoped file in `mutation-sweep-backlog.txt` is a known gap, not a pass.
+-->
+<mutations version="1.2">
+  <files>
+    <file>lib/src/auth_service.dart</file>
+  </files>
+  <commands>
+    <command group="test" expected-return="0" working-directory="." timeout="900">dart test -j 2 test/auth_service_suite_test.dart test/auth_test.dart</command>
+  </commands>
+</mutations>
