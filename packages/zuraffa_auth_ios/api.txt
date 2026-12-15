@@ -1,0 +1,78 @@
+environment:
+  sdk: ^3.11.0
+dependencies:
+  zuraffa_auth_platform: ^8.0.0-dev.33
+package:zuraffa_auth_ios/zuraffa_auth_ios.dart:
+  IosAuthChannel (class extends Object):
+    recoverableCodes (static const getter: Set<String> = {'user_cancelled', 'biometry_lockout', 'timeout'})
+    new (const constructor: IosAuthChannel Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+  IosAuthContext (class extends Object):
+    new (const constructor: IosAuthContext Function({required String bundleId, required String teamId}))
+    bundleId (getter: String)
+    teamId (getter: String)
+  IosAuthException (class extends Object implements Exception):
+    new (const constructor: IosAuthException Function(String, String, {required bool recoverable}))
+    code (getter: String)
+    message (getter: String)
+    recoverable (getter: bool)
+    toFailure (method: AppFailure Function())
+    toString (method: String Function())
+  IosCredentialAuthProvider (class extends Object implements AuthProvider):
+    defaultId (static const getter: String = 'ios-authorization')
+    new (const constructor: IosCredentialAuthProvider Function({required IosAuthChannel channel, IosAuthContext context = IosAuthContext(bundleId: 'unknown', teamId: 'unknown'), String id = 'ios-authorization'}))
+    channel (getter: IosAuthChannel)
+    context (getter: IosAuthContext)
+    id (getter: String)
+    kind (getter: AuthProviderKind)
+    refresh (method: Future<Result<AuthToken, AppFailure>> Function(AuthToken, ZfaContext))
+    signIn (method: Future<Result<AuthResult, AppFailure>> Function(AuthCredentials, ZfaContext))
+    signOut (method: Future<Result<void, AppFailure>> Function(AuthToken, ZfaContext))
+  IosKeychainPolicy (class extends Object):
+    afterFirstUnlock (const constructor: IosKeychainPolicy Function())
+    always (const constructor: IosKeychainPolicy Function())
+    custom (const constructor: IosKeychainPolicy Function(String))
+    whenUnlocked (const constructor: IosKeychainPolicy Function())
+    value (getter: String)
+  IosKeychainSessionStore (class extends Object implements SessionStorePort):
+    knownPolicies (static const getter: Set<String> = {'whenUnlocked', 'afterFirstUnlock', 'always'})
+    servicePrefix (static const getter: String = 'zuraffa-auth.session.')
+    new (const constructor: IosKeychainSessionStore Function({required IosAuthChannel channel, IosKeychainPolicy policy = IosKeychainPolicy.afterFirstUnlock()}))
+    channel (getter: IosAuthChannel)
+    policy (getter: IosKeychainPolicy)
+    delete (method: Future<bool> Function(String, {required ZfaContext ctx}))
+    listAll (method: Future<List<SessionSnapshot>> Function({required ZfaContext ctx}))
+    load (method: Future<SessionSnapshot?> Function(String, {required ZfaContext ctx}))
+    save (method: Future<void> Function(SessionSnapshot, {required ZfaContext ctx}))
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+dart:core:
+  Duration (referenced)
+  Exception (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  Set (referenced)
+  String (referenced)
+  bool (referenced)
+package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.33):
+  AuthToken (referenced)
+package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.33):
+  AuthProviderKind (referenced)
+package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.33):
+  AuthCredentials (referenced)
+  AuthProvider (referenced)
+  AuthResult (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.33):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+  Result (referenced)
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.2):
+  SessionSnapshot (referenced)
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.2):
+  SessionStorePort (referenced)

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:test/test.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// Spec `007-firebase-auth-provider` — the Firebase adapter on the
 /// `AuthProvider` port: three sign-in methods dispatched over an in-memory
@@ -381,7 +381,7 @@ void main() {
         'expiresAt': 2_000_000,
       };
       final provider = providerOf(FirebaseSignInMethod.google);
-      var clock = 1_000_000;
+      final clock = 1_000_000;
       final auth = AuthService(
         providers: [provider],
         sessions: store,

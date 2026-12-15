@@ -42,11 +42,16 @@ class AuthService {
   /// Clock for expiry math (epoch ms); injectable for tests.
   final int Function() now;
 
+  /// Observes a best-effort cleanup failure (provider revocation, or clearing
+  /// a corrupt payload) that must not block sign-out. Null by default.
+  final void Function(Object error, StackTrace stackTrace)? onBestEffortFailure;
+
   AuthService({
     Iterable<AuthProvider> providers = const [],
     SessionStorePort? sessions,
     this.sessionKey = 'auth',
     int Function()? now,
+    this.onBestEffortFailure,
   }) : providers = {for (final provider in providers) provider.id: provider},
        sessions = sessions ?? InMemorySessionStore(),
        now = now ?? _defaultClock;
@@ -86,7 +91,9 @@ class AuthService {
       if (loaded.isErr) {
         try {
           await sessions.delete(sessionKey, ctx: context);
-        } catch (_) {}
+        } on Object catch (error, stackTrace) {
+          onBestEffortFailure?.call(error, stackTrace);
+        }
       }
       return const Ok<void, AppFailure>(null);
     }
@@ -96,11 +103,13 @@ class AuthService {
       // thrown error) never blocks the local sign-out.
       try {
         await provider.signOut(session.token, context);
-      } catch (_) {}
+      } on Object catch (error, stackTrace) {
+        onBestEffortFailure?.call(error, stackTrace);
+      }
     }
     try {
       await sessions.delete(sessionKey, ctx: context);
-    } catch (e) {
+    } on Object catch (e) {
       return Err(_storageFailure(e));
     }
     return const Ok<void, AppFailure>(null);
@@ -231,7 +240,7 @@ class AuthService {
           code: e.code,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       return Err(_storageFailure(e));
     }
   }
@@ -265,7 +274,7 @@ class AuthService {
           code: e.code,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       return Err(_storageFailure(e));
     }
   }

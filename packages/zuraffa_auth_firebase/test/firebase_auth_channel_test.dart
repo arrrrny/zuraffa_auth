@@ -5,8 +5,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:test/test.dart';
 import 'package:zuraffa_auth/zuraffa_auth.dart';
-import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_auth_firebase/zuraffa_auth_firebase.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// Spec `007-firebase-auth-provider` — the federated adapter's envelope and
 /// taxonomy over the injected seams (FR-008): decode, typed failures,

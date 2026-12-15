@@ -1,8 +1,8 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'session/session_compat.dart';
 
 import 'auth_service.dart';
 import 'domain/entities/auth_session/auth_session.dart';
+import 'session/session_compat.dart';
 
 /// The zuraffa_auth composition unit (ZfaModule): registers the package's
 /// entity descriptors, wires the constructor-injected capability ports and
@@ -20,12 +20,17 @@ class AuthModule extends ZfaModule {
   /// Storage key holding the persisted auth session.
   final String sessionKey;
 
+  /// Observes a best-effort failure inside the started service (provider
+  /// revocation, or clearing a corrupt payload) that must not block sign-out.
+  final void Function(Object error, StackTrace stackTrace)? onBestEffortFailure;
+
   AuthService? _service;
 
   AuthModule({
     this.providers = const [],
     this.sessions,
     this.sessionKey = 'auth',
+    this.onBestEffortFailure,
   });
 
   /// The service this module started, or `null` before [start].
@@ -53,6 +58,7 @@ class AuthModule extends ZfaModule {
       providers: providers,
       sessions: sessions,
       sessionKey: sessionKey,
+      onBestEffortFailure: onBestEffortFailure,
     );
     return const Ok<void, AppFailure>(null);
   }

@@ -75,7 +75,7 @@ class FirebaseAuthProvider implements AuthProvider, CredentialStreamProvider {
           email: payload['email'] as String?,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       return Err(_failure(e));
     }
   }
@@ -103,7 +103,7 @@ class FirebaseAuthProvider implements AuthProvider, CredentialStreamProvider {
           scope: payload['scope'] as String?,
         ),
       );
-    } catch (e) {
+    } on Object catch (e) {
       return Err(_failure(e));
     }
   }
@@ -117,7 +117,9 @@ class FirebaseAuthProvider implements AuthProvider, CredentialStreamProvider {
     // swallowed — sign-out must never surface an error.
     try {
       await gateway.call('signOut', {'accessToken': token.accessToken});
-    } catch (_) {}
+    } on Object {
+      // Deliberately ignored (see above): sign-out never surfaces an error.
+    }
     return const Ok<void, AppFailure>(null);
   }
 
@@ -135,7 +137,7 @@ class FirebaseAuthProvider implements AuthProvider, CredentialStreamProvider {
       final AuthResult? snapshot;
       try {
         snapshot = _snapshotFrom(event);
-      } catch (e) {
+      } on Object catch (e) {
         controller.addError(_failure(e));
         return;
       }

@@ -8,6 +8,8 @@
 /// generated with). Importing the barrel would pull those broken libraries
 /// into every consumer, so this package imports the specific v8 libraries it
 /// needs instead and re-exports them as its public session surface.
+library;
+
 export 'package:zuraffa_session/src/v8/in_memory_session_store.dart';
 export 'package:zuraffa_session/src/v8/session_failure.dart';
 export 'package:zuraffa_session/src/v8/session_material.dart';

@@ -1,0 +1,86 @@
+environment:
+  flutter: >=3.35.0
+  sdk: ^3.11.0
+dependencies:
+  zuraffa_auth_platform: ^8.0.0-dev.33
+package:zuraffa_auth_firebase/zuraffa_auth_firebase.dart:
+  CredentialStreamProvider (class extends Object, abstract):
+    new (constructor: CredentialStreamProvider Function())
+    credentialStream (getter: Stream<AuthResult?>)
+  FirebaseAuthChannel (class extends Object implements FirebaseAuthGateway):
+    new (const constructor: FirebaseAuthChannel Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, required Stream<Object?> Function(String, Map<String, Object?>) listen, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    listen (getter: Stream<Object?> Function(String, Map<String, Object?>))
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+    events (method: Stream<Object?> Function(String, Map<String, Object?>))
+  FirebaseAuthException (class extends Object implements Exception):
+    new (const constructor: FirebaseAuthException Function(String, String))
+    code (getter: String)
+    message (getter: String)
+    toFailure (method: AppFailure Function({String provider = 'firebase'}))
+    toString (method: String Function())
+  FirebaseAuthGateway (class extends Object, abstract):
+    new (constructor: FirebaseAuthGateway Function())
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+    events (method: Stream<Object?> Function(String, Map<String, Object?>))
+  FirebaseAuthProvider (class extends Object implements AuthProvider, CredentialStreamProvider):
+    new (constructor: FirebaseAuthProvider Function({required FirebaseAuthGateway gateway, String? id, FirebaseSignInMethod method = FirebaseSignInMethod.anonymous}))
+    credentialStream (getter: Stream<AuthResult?>)
+    gateway (getter: FirebaseAuthGateway)
+    id (getter: String)
+    kind (getter: AuthProviderKind)
+    method (getter: FirebaseSignInMethod)
+    refresh (method: Future<Result<AuthToken, AppFailure>> Function(AuthToken, ZfaContext))
+    signIn (method: Future<Result<AuthResult, AppFailure>> Function(AuthCredentials, ZfaContext))
+    signOut (method: Future<Result<void, AppFailure>> Function(AuthToken, ZfaContext))
+  FirebasePluginsGateway (class extends Object implements FirebaseAuthGateway):
+    protocolCode (static method: String Function(Object))
+    new (constructor: FirebasePluginsGateway Function({FirebaseAuth? auth, GoogleSignIn? googleSignIn}))
+    auth (getter: FirebaseAuth)
+    channel (getter: FirebaseAuthChannel)
+    google (getter: GoogleSignIn)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+    events (method: Stream<Object?> Function(String, Map<String, Object?>))
+  FirebaseSignInMethod (enum):
+    anonymous (enum constant: FirebaseSignInMethod)
+    apple (enum constant: FirebaseSignInMethod)
+    google (enum constant: FirebaseSignInMethod)
+    values (static const getter: List<FirebaseSignInMethod>)
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+  Stream (referenced)
+dart:core:
+  Duration (referenced)
+  Exception (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+package:firebase_auth/firebase_auth.dart (^6.7.0):
+  FirebaseAuth (referenced)
+package:google_sign_in/google_sign_in.dart (^7.2.0):
+  GoogleSignIn (referenced)
+package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.33):
+  AuthToken (referenced)
+package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.33):
+  AuthProviderKind (referenced)
+package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.33):
+  AuthCredentials (referenced)
+  AuthProvider (referenced)
+  AuthResult (referenced)
+  CredentialStreamProvider (see above)
+package:zuraffa_auth/src/firebase/firebase_auth_exception.dart (^8.0.0-dev.33):
+  FirebaseAuthException (see above)
+package:zuraffa_auth/src/firebase/firebase_auth_gateway.dart (^8.0.0-dev.33):
+  FirebaseAuthGateway (see above)
+  FirebaseSignInMethod (see above)
+package:zuraffa_auth/src/firebase/firebase_auth_provider.dart (^8.0.0-dev.33):
+  FirebaseAuthProvider (see above)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.33):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+  Result (referenced)

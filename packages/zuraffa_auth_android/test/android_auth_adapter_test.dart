@@ -488,7 +488,7 @@ void main() {
 
   group('A3: the session survives a restart (SC-003 journey)', () {
     test('a fresh service over the same store restores the session', () async {
-      var written = <String, String>{};
+      final written = <String, String>{};
       final scripted = _ScriptedChannel(
         handler: (m, a) {
           if (m == 'getCredential') return _credentialPayload();
