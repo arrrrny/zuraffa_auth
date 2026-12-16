@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.41
   zuraffa_auth:
     path: ../
 
@@ -23,8 +23,3 @@ flutter:
 
 # Fleet-wide xml policy: pin the override to the latest xml so graphs that
 # still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
-dependency_overrides:
-  xml: 7.1.0
-
-
-

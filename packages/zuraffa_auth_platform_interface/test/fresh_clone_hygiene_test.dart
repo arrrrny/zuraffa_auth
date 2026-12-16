@@ -126,7 +126,7 @@ void main() {
       pubspecRels,
       containsAll(<String>[
         'packages/zuraffa_auth/pubspec.yaml',
-        'packages/zuraffa_auth_platform/pubspec.yaml',
+        'packages/zuraffa_auth_platform_interface/pubspec.yaml',
         'packages/zuraffa_auth_android/pubspec.yaml',
         'packages/zuraffa_auth_ios/pubspec.yaml',
         'packages/zuraffa_auth_macos/pubspec.yaml',

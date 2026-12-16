@@ -1,4 +1,5 @@
 name: zuraffa_auth
+resolution: workspace
 description: >-
   Typed authentication for the Zuraffa ecosystem: pluggable providers
   behind a pure-Dart port, token auto-refresh, and session persistence
@@ -11,7 +12,7 @@ environment:
 
 dependencies:
   zorphy_annotation: ^3.9.1
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.41
   zuraffa_session: ^8.0.0-dev.2
 
 dev_dependencies:
@@ -37,5 +38,3 @@ topics:
 
 # Fleet-wide xml policy: pin the override to the latest xml so graphs that
 # still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
-dependency_overrides:
-  xml: 7.1.0

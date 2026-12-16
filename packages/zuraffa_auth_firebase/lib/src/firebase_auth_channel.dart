@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:zuraffa_auth/zuraffa_auth.dart';
-import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The Firebase channel: the shared [PlatformAuthEnvelope] machinery for the

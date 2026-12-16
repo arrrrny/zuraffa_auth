@@ -1,0 +1,15 @@
+name: zuraffa_auth_workspace
+description: Workspace root for the zuraffa_auth federated plugin.
+publish_to: none
+version: 8.0.0-dev.33
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - packages/zuraffa_auth
+  - packages/zuraffa_auth_platform_interface
+  - packages/zuraffa_auth_android
+  - packages/zuraffa_auth_ios
+  - packages/zuraffa_auth_macos
+  - packages/zuraffa_auth_firebase

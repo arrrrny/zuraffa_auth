@@ -1,4 +1,5 @@
 name: zuraffa_auth_android
+resolution: workspace
 description: >-
   Android adapter for zuraffa_auth - Credential-Manager-shaped provider and encrypted session store over an injected platform channel.
 version: 8.0.0-dev.33
@@ -9,8 +10,8 @@ environment:
 
 dependencies:
   zuraffa_auth: ^8.0.0-dev.33
-  zuraffa_auth_platform: ^8.0.0-dev.33
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_auth_platform_interface: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.41
   zuraffa_session: ^8.0.0-dev.2
 
 dev_dependencies:
@@ -18,15 +19,6 @@ dev_dependencies:
   lints: ^4.0.0
   test: ^1.33.0
 
-dependency_overrides:
-  # In-repo dev overrides: resolve the app-facing package and the platform
-  # core to this checkout.
-  zuraffa_auth:
-    path: ../zuraffa_auth
-  zuraffa_auth_platform:
-    path: ../zuraffa_auth_platform
-
-  xml: 7.1.0
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
 
