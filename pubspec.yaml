@@ -1,0 +1,17 @@
+name: zuraffa_auth_workspace
+description: >-
+  Typed authentication for the Zuraffa ecosystem: one pure-Dart core, a
+  platform interface, and federated platform adapters.
+publish_to: none
+version: 8.0.0-dev.44
+
+environment:
+  sdk: ^3.13.0
+
+workspace:
+  - packages/zuraffa_auth
+  - packages/zuraffa_auth_platform_interface
+  - packages/zuraffa_auth_android
+  - packages/zuraffa_auth_ios
+  - packages/zuraffa_auth_macos
+  - packages/zuraffa_auth_firebase

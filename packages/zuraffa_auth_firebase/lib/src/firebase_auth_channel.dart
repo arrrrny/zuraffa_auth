@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:zuraffa_auth/zuraffa_auth.dart';
-import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The Firebase channel: the shared [PlatformAuthEnvelope] machinery for the
 /// request/response seam plus the typed event envelope for the
 /// credential-change stream, with the Firebase taxonomy as a pure data set
 /// (spec 007 FR-008).
-class FirebaseAuthChannel implements FirebaseAuthGateway {
+class FirebaseAuthChannel implements FirebaseAuthGateway, AuthPlatformPort {
   final ChannelInvoke invoke;
   final ChannelListen listen;
   final Duration timeout;
@@ -19,6 +19,7 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
     this.timeout = const Duration(seconds: 30),
   });
 
+  @override
   @override
   Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
@@ -38,9 +39,7 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
             if (event is Map) {
               final error = event['error'];
               if (error is Map) {
-                sink.addError(
-                  _typedEvent(Map<String, Object?>.from(error)),
-                );
+                sink.addError(_typedEvent(Map<String, Object?>.from(error)));
                 return;
               }
             } else if (event != null) {
@@ -75,19 +74,27 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
       );
 
   AppFailure _mapNativeError(String code, String message) =>
-      FirebaseAuthException(
-        code,
-        message,
-      ).toFailure();
+      FirebaseAuthException(code, message).toFailure();
 
   /// The FR-003 core mapping (`no_credentials` → `invalid_credentials`,
   /// native message preserved) evaluated before the taxonomy.
   AppFailure _typedEvent(Map<String, Object?> error) {
     final code = (error['code'] as String?) ?? 'unknown';
     final message = (error['message'] as String?) ?? '';
-    return FirebaseAuthException(
-      code,
-      message,
-    ).toFailure();
+    return FirebaseAuthException(code, message).toFailure();
   }
+
+  /// Installs this adapter as the process-wide [authPlatform] port.
+  static void registerWith({
+    required ChannelInvoke invoke,
+    required ChannelListen listen,
+    Duration timeout = const Duration(seconds: 30),
+  }) {
+    authPlatform.register(
+      FirebaseAuthChannel(invoke: invoke, listen: listen, timeout: timeout),
+    );
+  }
+
+  @override
+  Future<void> dispose() async {}
 }

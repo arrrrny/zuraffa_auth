@@ -1,4 +1,4 @@
-# zuraffa_auth_platform
+# zuraffa_auth_platform_interface
 
 Shared channel-envelope core for the [zuraffa_auth](../zuraffa_auth) platform
 adapters ([android](../zuraffa_auth_android), [ios](../zuraffa_auth_ios),

@@ -590,22 +590,21 @@ void main() {
       return match?.group(1) ?? '';
     }
 
-    test('pubspec pins the expected publish graph', () {
+    test('pubspec joins the workspace publish graph', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
+      final root = File('../../pubspec.yaml').readAsStringSync();
       final app = File('../zuraffa_auth/pubspec.yaml').readAsStringSync();
       final platform =
-          File('../zuraffa_auth_platform/pubspec.yaml').readAsStringSync();
-      // The federated siblings publish as hosted packages; the local
-      // path override resolves the app-facing package for development.
-      expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
+          File('../zuraffa_auth_platform_interface/pubspec.yaml').readAsStringSync();
+      // The family resolves through the one workspace, never committed path
+      // overrides (the canonical `zfa plugin` layout).
+      expect(pubspec.contains('resolution: workspace'), isTrue);
+      expect(pubspec.contains('dependency_overrides'), isFalse);
+      expect(root.contains('packages/zuraffa_auth_macos'), isTrue);
       // In-family constraints track the app and platform core versions.
       expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
-      expect(
-          constraintOf(pubspec, 'zuraffa_auth_platform'), '^${versionOf(platform)}');
-      // Platform-core constraints ride along with the app package's own.
-      expect(constraintOf(pubspec, 'zuraffa'), constraintOf(app, 'zuraffa'));
-      expect(constraintOf(pubspec, 'zuraffa_session'),
-          constraintOf(app, 'zuraffa_session'));
+      expect(constraintOf(pubspec, 'zuraffa_auth_platform_interface'),
+          '^${versionOf(platform)}');
     });
   });
 }

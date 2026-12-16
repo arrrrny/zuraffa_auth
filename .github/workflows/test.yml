@@ -37,7 +37,7 @@ jobs:
       matrix:
         package:
           - zuraffa_auth
-          - zuraffa_auth_platform
+          - zuraffa_auth_platform_interface
           - zuraffa_auth_android
           - zuraffa_auth_ios
           - zuraffa_auth_macos
@@ -68,7 +68,7 @@ jobs:
       # the fleet xml pin stay — the package-hygiene tests pin them.
       # The strip lives in scripts/strip_fleet_overrides.sh: the same blessed
       # step PUBLISH.md documents for dev clones, pinned by the fresh-clone
-      # hygiene test in zuraffa_auth_platform (#22).
+      # hygiene test in zuraffa_auth_platform_interface (#22).
       - name: strip out-of-repo dev overrides (#22)
         run: bash "$GITHUB_WORKSPACE/scripts/strip_fleet_overrides.sh" "$GITHUB_WORKSPACE"
 

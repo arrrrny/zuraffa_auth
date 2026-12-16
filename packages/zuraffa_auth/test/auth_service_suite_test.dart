@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:test/test.dart';
@@ -44,9 +45,11 @@ void main() {
         // The refreshed session was persisted back over the stale one.
         final stored = (await store.listAll(ctx: context)).single;
         final json =
-            jsonDecode(stored.credentials['authJson']!)
-                as Map<String, dynamic>;
-        expect((json['token'] as Map<String, dynamic>)['accessToken'], 'access-2');
+            jsonDecode(stored.credentials['authJson']!) as Map<String, dynamic>;
+        expect(
+          (json['token'] as Map<String, dynamic>)['accessToken'],
+          'access-2',
+        );
       },
     );
 
@@ -121,6 +124,78 @@ void main() {
 
       final result = await revived.currentSession(context);
       expect(result.errorOrNull!.code, 'unknown_provider');
+    });
+
+    test(
+      'U6b: concurrent refreshes share one provider mint (single-flight)',
+      () async {
+        provider.refreshedToken = _token('access-2', 1_500_000);
+        _value(await auth.signIn('kimi', _creds(), context));
+
+        final lateAuth = AuthService(
+          providers: [provider],
+          sessions: store,
+          now: () => 1_100_000,
+        );
+        provider.refreshDelay = const Duration(milliseconds: 20);
+
+        // Two callers hit the 401 path at the same time: the second must join
+        // the first's mint instead of rotating the refresh token twice.
+        final results = await Future.wait([
+          lateAuth.currentSession(context),
+          lateAuth.refreshNow(context),
+        ]);
+
+        expect(provider.refreshCalls, 1);
+        for (final result in results) {
+          expect(result.valueOrNull!.token.accessToken, 'access-2');
+        }
+      },
+    );
+
+    test('U6c: after a refresh, a stale persisted session mints from its own '
+        'token, not the refresher\'s stale held one', () async {
+      _value(await auth.signIn('kimi', _creds(), context));
+      final stale = (await store.listAll(ctx: context)).single;
+
+      final lateAuth = AuthService(
+        providers: [provider],
+        sessions: store,
+        now: () => 1_100_000,
+      );
+      provider.refreshedToken = _token('access-2', 1_500_000);
+      _value(await lateAuth.currentSession(context));
+
+      // The store is rewound to the older session (a stale profile copy).
+      await store.save(stale, ctx: context);
+      provider.refreshedToken = _token('access-3', 1_600_000);
+      _value(await lateAuth.currentSession(context));
+
+      // The refresher adopted the session's token instead of minting from
+      // the token it held from the previous refresh.
+      expect(provider.lastRefreshToken, 'access-1');
+    });
+
+    test('U6d: a mint settling after signOut is forgotten, never '
+        'resurrecting the signed-out session', () async {
+      _value(await auth.signIn('kimi', _creds(), context));
+      provider.refreshedToken = _token('access-2', 1_500_000);
+      final gate = Completer<void>();
+      provider.refreshGate = gate;
+
+      // The mint is in flight when the user signs out: it re-adds its bundle
+      // to the map _forgetTokens just cleared, so pruning against the (now
+      // empty) refresher set must drop it instead of handing it back and
+      // re-persisting a session after sign-out.
+      final refresh = auth.refreshNow(context);
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      _value(await auth.signOut(context));
+
+      gate.complete();
+      final result = await refresh;
+
+      expect(result.isErr, isTrue);
+      expect(await store.listAll(ctx: context), isEmpty);
     });
   });
 
@@ -223,10 +298,7 @@ void main() {
       final json =
           jsonDecode(stored.single.credentials['authJson']!)
               as Map<String, dynamic>;
-      expect(
-        (json['identity'] as Map<String, dynamic>)['subject'],
-        'user-bob',
-      );
+      expect((json['identity'] as Map<String, dynamic>)['subject'], 'user-bob');
     });
 
     test('U12: a stored session whose payload lacks the authJson entry reads '
@@ -334,22 +406,24 @@ void main() {
       expect(module.dependsOn, {'zuraffa_session'});
     });
 
-    test('U19: start builds the service, stop clears it idempotently', () async {
-      final module = AuthModule(providers: [provider], sessions: store);
-      expect(module.service, isNull);
+    test(
+      'U19: start builds the service, stop clears it idempotently',
+      () async {
+        final module = AuthModule(providers: [provider], sessions: store);
+        expect(module.service, isNull);
 
-      _value(await module.start(context));
-      expect(module.service, isNotNull);
+        _value(await module.start(context));
+        expect(module.service, isNotNull);
 
-      await module.stop();
-      expect(module.service, isNull);
-      // Second stop is a no-op.
-      await module.stop();
-      expect(module.service, isNull);
-    });
+        await module.stop();
+        expect(module.service, isNull);
+        // Second stop is a no-op.
+        await module.stop();
+        expect(module.service, isNull);
+      },
+    );
 
-    test('U20: registerDescriptors registers the AuthSession descriptor',
-        () {
+    test('U20: registerDescriptors registers the AuthSession descriptor', () {
       final registry = ZfaTypeRegistry();
       AuthModule().registerDescriptors(registry);
       expect(registry.contains('AuthSession'), isTrue);
@@ -377,9 +451,12 @@ void main() {
 // ── fixtures ────────────────────────────────────────────────────────────────
 
 /// Unwraps a successful [Result], failing the test on an error.
-T _value<T>(Result<T, AppFailure> result) =>
-    result.getOrElse(() => throw StateError('unexpected failure: '
-        '${result.errorOrNull}'));
+T _value<T>(Result<T, AppFailure> result) => result.getOrElse(
+  () => throw StateError(
+    'unexpected failure: '
+    '${result.errorOrNull}',
+  ),
+);
 
 AuthToken _token(String access, int? expiresAt) => AuthToken.fromTrusted(
   accessToken: access,
@@ -461,6 +538,16 @@ class FakeAuthProvider extends AuthProvider {
   int refreshCalls = 0;
   final List<String> revokeCalls = [];
 
+  /// The access token handed to the last `refresh`.
+  String? lastRefreshToken;
+
+  /// Optional delay inside `refresh`, so concurrent callers overlap.
+  Duration refreshDelay = Duration.zero;
+
+  /// When set, `refresh` waits for it, so a test controls exactly when a
+  /// mint settles.
+  Completer<void>? refreshGate;
+
   @override
   Future<Result<AuthResult, AppFailure>> signIn(
     AuthCredentials credentials,
@@ -473,6 +560,10 @@ class FakeAuthProvider extends AuthProvider {
     ZfaContext context,
   ) async {
     refreshCalls += 1;
+    lastRefreshToken = token.accessToken;
+    final gate = refreshGate;
+    if (gate != null) await gate.future;
+    if (refreshDelay > Duration.zero) await Future<void>.delayed(refreshDelay);
     final error = refreshError;
     if (error != null) return Err(error);
     return Ok(
@@ -504,8 +595,10 @@ class MemorySessions implements SessionStorePort {
   final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async =>
-      _sessions[snapshot.metadata.id] = snapshot;
+  Future<void> save(
+    SessionSnapshot snapshot, {
+    required ZfaContext ctx,
+  }) async => _sessions[snapshot.metadata.id] = snapshot;
 
   @override
   Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>

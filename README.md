@@ -10,7 +10,7 @@ persistence via zuraffa_session.
 | Package | Description |
 | --- | --- |
 | [`packages/zuraffa_auth`](packages/zuraffa_auth/) | App-facing package: `AuthService`, `AuthProvider` port, session restore + auto-refresh, the Firebase provider's pure-Dart core |
-| [`packages/zuraffa_auth_platform`](packages/zuraffa_auth_platform/) | Shared channel-envelope core for the adapters: decode, typed-error plumbing, timeout policy |
+| [`packages/zuraffa_auth_platform_interface`](packages/zuraffa_auth_platform_interface/) | Shared channel-envelope core for the adapters: decode, typed-error plumbing, timeout policy |
 | [`packages/zuraffa_auth_android`](packages/zuraffa_auth_android/) | Android adapter (Credential-Manager-shaped provider + encrypted session store) |
 | [`packages/zuraffa_auth_ios`](packages/zuraffa_auth_ios/) | iOS adapter (Apple-authorization provider + Keychain store) |
 | [`packages/zuraffa_auth_macos`](packages/zuraffa_auth_macos/) | macOS adapter (local-authorization provider + partition-scoped Keychain store) |
@@ -21,19 +21,19 @@ persistence via zuraffa_session.
 | Package | Android | iOS | macOS | Pure Dart host |
 | --- | --- | --- | --- | --- |
 | `zuraffa_auth` | ✅ via adapter | ✅ via adapter | ✅ via adapter | ✅ |
-| `zuraffa_auth_platform` | ✅ | ✅ | ✅ | ✅ |
+| `zuraffa_auth_platform_interface` | ✅ | ✅ | ✅ | ✅ |
 | `zuraffa_auth_android` | ✅ | — | — | — |
 | `zuraffa_auth_ios` | — | ✅ | — | — |
 | `zuraffa_auth_macos` | — | — | ✅ | — |
 | `zuraffa_auth_firebase` | ✅ | ✅ | ✅ | — |
 
-`zuraffa_auth` and `zuraffa_auth_platform` are pure Dart and run anywhere
+`zuraffa_auth` and `zuraffa_auth_platform_interface` are pure Dart and run anywhere
 Dart does; the adapters inject the platform channel, so shipping auth on a
 platform means adding that platform's adapter next to the app-facing
 package. `zuraffa_auth_firebase` is a Flutter package — its sign-in core is
 pure Dart, but it carries the plugin plumbing and runs where Firebase does.
 
-## Install (fleet 8.0.0-dev.33)
+## Install (fleet 8.0.0-dev.44)
 
 The zuraffa family ships mono-version: every member carries the same
 version number and in-family constraints move together on each fleet bump
@@ -42,14 +42,14 @@ never publish a member on its own.
 
 ```yaml
 dependencies:
-  zuraffa_auth: ^8.0.0-dev.33
+  zuraffa_auth: ^8.0.0-dev.44
   # add the adapter(s) for the platforms you ship:
-  zuraffa_auth_android: ^8.0.0-dev.33
-  zuraffa_auth_ios: ^8.0.0-dev.33
-  zuraffa_auth_macos: ^8.0.0-dev.33
+  zuraffa_auth_android: ^8.0.0-dev.44
+  zuraffa_auth_ios: ^8.0.0-dev.44
+  zuraffa_auth_macos: ^8.0.0-dev.44
   # or the Firebase adapter — it pulls firebase_auth/google_sign_in/
   # sign_in_with_apple so the app never imports them directly:
-  zuraffa_auth_firebase: ^8.0.0-dev.33
+  zuraffa_auth_firebase: ^8.0.0-dev.44
 ```
 
 The Firebase adapter's real-project setup (Firebase project, Google/Apple
@@ -58,25 +58,21 @@ plumbing, credential-stream wiring) is documented in its
 
 ## Developing from a fresh clone
 
-The member pubspecs carry dev-only `dependency_overrides` that point the
-family siblings (`zuraffa_core`, `zuraffa_session`) at checkouts sitting side by
-side on the maintainer machine. On any machine without them — a fresh clone
-or a CI runner — strip those two stanzas once before `pub get`, `analyze`,
-`test`, or a `publish --dry-run`:
+The packages form one Dart pub workspace: the root `pubspec.yaml` lists every
+member and each member declares `resolution: workspace`, so the family
+resolves itself from this checkout with no committed
+`dependency_overrides`.
 
 ```bash
-./scripts/strip_fleet_overrides.sh
-# pure-Dart members resolve with the dart toolchain:
-for d in packages/zuraffa_auth packages/zuraffa_auth_platform \
-         packages/zuraffa_auth_android packages/zuraffa_auth_ios \
-         packages/zuraffa_auth_macos; do (cd "$d" && dart pub get --no-example); done
-# the Flutter member and the example app need the Flutter SDK:
-(cd packages/zuraffa_auth_firebase && flutter pub get)
-(cd packages/zuraffa_auth/example && flutter pub get)
+dart pub get        # from the repo root: resolves every member at once
+# then run one member's slice, e.g.
+(cd packages/zuraffa_auth && dart test -j 2)
 ```
 
-The strip is idempotent and touches only the two out-of-repo stanzas; the
-in-repo dev overrides and the fleet `xml` pin stay
+The Flutter SDK is required for the one Flutter member
+(`zuraffa_auth_firebase`) and the example app; `flutter pub get` at the root
+covers them. `scripts/strip_fleet_overrides.sh` is kept as a no-op guard for
+the fleet tooling that can re-add out-of-repo sibling stanzas
 ([PUBLISH.md](PUBLISH.md), [#22](https://github.com/arrrrny/zuraffa_auth/issues/22)).
 
 ## Adoption status

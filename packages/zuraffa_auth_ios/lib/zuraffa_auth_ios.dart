@@ -8,3 +8,4 @@ export 'src/ios_auth_exception.dart';
 export 'src/ios_credential_auth_provider.dart';
 export 'src/ios_keychain_policy.dart';
 export 'src/ios_keychain_session_store.dart';
+export 'src/ios_secure_credential_service.dart';

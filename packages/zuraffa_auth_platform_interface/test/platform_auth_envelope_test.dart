@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:test/test.dart';
 
-import 'package:zuraffa_auth_platform/src/platform_auth_envelope.dart';
+import 'package:zuraffa_auth_platform_interface/src/platform_auth_envelope.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The android-style taxonomy table (a pure data set — FR-004).

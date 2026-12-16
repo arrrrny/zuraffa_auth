@@ -1,34 +1,24 @@
 name: zuraffa_auth_ios
 description: >-
   iOS adapter for zuraffa_auth - Apple-authorization provider and Keychain session store with a declared accessibility policy.
-version: 8.0.0-dev.33
+version: 8.0.0-dev.44
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
+resolution: workspace
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.44
   zuraffa_session: ^8.0.0-dev.2
-  zuraffa_auth: ^8.0.0-dev.33
-  zuraffa_auth_platform: ^8.0.0-dev.33
+  zuraffa_auth: ^8.0.0-dev.44
+  zuraffa_auth_platform_interface: ^8.0.0-dev.44
 
 dev_dependencies:
   api_summary: ^1.3.1
   lints: ^4.0.0
   test: ^1.33.0
 
-dependency_overrides:
-  # In-repo dev overrides: resolve the app-facing package and the platform
-  # core to this checkout. The blessed strip (scripts/strip_fleet_overrides.sh)
-  # keeps these — only the out-of-repo zuraffa/zuraffa_session stanzas are
-  # stripped on a fresh clone (#22).
-  zuraffa_auth:
-    path: ../zuraffa_auth
-  zuraffa_auth_platform:
-    path: ../zuraffa_auth_platform
-
-  xml: 7.1.0
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
 

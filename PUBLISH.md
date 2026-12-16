@@ -8,7 +8,7 @@
 - **Packages** (in publish order — the app package first, then the platform core
   it and the adapters depend on, then the federated adapters):
 1. `zuraffa_auth`
-2. `zuraffa_auth_platform`
+2. `zuraffa_auth_platform_interface`
 3. `zuraffa_auth_android`
 4. `zuraffa_auth_ios`
 5. `zuraffa_auth_macos`
@@ -19,7 +19,7 @@
 - **Pre-publish**: `./scripts/prepare_for_publish.sh <version>` — creates `publish-<version>` branch, bumps all package versions + in-family constraints, propagates the root CHANGELOG entry into each package, commits
 - **Publish**: `./scripts/publish.sh` — dry-run + publish per package in order, waits for pub.dev propagation (needs flutter/dart on PATH)
 - **Post-publish**: `./scripts/push_to_master.sh -f` — merges the publish branch to master, tags, pushes, deletes the branch
-- **Restore dev**: not needed — `dependency_overrides` are stripped by pub on publish; nothing to convert back
+- **Restore dev**: not needed — the workspace resolves every member from this checkout; pub ignores the workspace when publishing a member
 
 ## Workflow
 
@@ -31,27 +31,21 @@
 
 ## Fresh clone / CI setup (#22)
 
-The member pubspecs' `dependency_overrides` resolve the family siblings to
-sibling checkouts (`../../../zuraffa`, `../../../zuraffa_session`) that exist
-only side by side on the maintainer machine, and the fleet tooling
-(`../zuraffa/scripts/update_fleet.sh`) regenerates those blocks on every fleet
-bump — the committed stanzas are dev-only, and a pubspec edit here is not
-durable. On any machine without the siblings (a fresh clone or a CI runner),
-strip only those two stanzas before `pub get` / `analyze` / `test` /
-`publish --dry-run`:
+The packages are one Dart pub workspace: the root `pubspec.yaml` lists every
+member and each member declares `resolution: workspace`, so a fresh clone
+resolves the family from its own checkout with no committed
+`dependency_overrides`:
 
 ```bash
-./scripts/strip_fleet_overrides.sh
+dart pub get     # from the repo root (flutter pub get covers the Flutter member + example)
 ```
 
-The strip is the blessed CI/dev-clone setup: idempotent, safe to run from
-anywhere, and it keeps the in-repo dev overrides (`path: ../zuraffa_auth`,
-`path: ../zuraffa_auth_platform`) and the fleet `xml` pin that the per-member
-package-hygiene tests pin. `.github/workflows/test.yml` runs it before every
-member job, and the fresh-clone hygiene test in
-`packages/zuraffa_auth_platform` pins its behavior. The example app resolves
-after the strip too, but needs the Flutter SDK (`flutter pub get` in
-`packages/zuraffa_auth/example`).
+`scripts/strip_fleet_overrides.sh` is kept as a no-op guard: the fleet tooling
+(`../zuraffa/scripts/update_fleet.sh`) can regenerate out-of-repo sibling
+stanzas on a maintainer machine, and the strip removes only those before
+`pub get` / `analyze` / `test` / `publish --dry-run`. `.github/workflows/test.yml`
+runs it before every member job, and the fresh-clone hygiene test in
+`packages/zuraffa_auth_platform_interface` pins its behavior.
 
 ## Notes
 

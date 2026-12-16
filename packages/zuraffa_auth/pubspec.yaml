@@ -3,15 +3,16 @@ description: >-
   Typed authentication for the Zuraffa ecosystem: pluggable providers
   behind a pure-Dart port, token auto-refresh, and session persistence
   via zuraffa_session.
-version: 8.0.0-dev.33
+version: 8.0.0-dev.44
 homepage: https://zuraffa.com
 
 environment:
   sdk: ^3.11.0
+resolution: workspace
 
 dependencies:
   zorphy_annotation: ^3.9.1
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.44
   zuraffa_session: ^8.0.0-dev.2
 
 dev_dependencies:
@@ -35,7 +36,3 @@ topics:
   - clean-architecture
   - zuraffa
 
-# Fleet-wide xml policy: pin the override to the latest xml so graphs that
-# still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
-dependency_overrides:
-  xml: 7.1.0
