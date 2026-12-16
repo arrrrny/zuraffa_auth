@@ -6,12 +6,23 @@ publish_to: none
 version: 8.0.0-dev.44
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 
 workspace:
   - packages/zuraffa_auth
+  - packages/zuraffa_auth/example
   - packages/zuraffa_auth_platform_interface
   - packages/zuraffa_auth_android
   - packages/zuraffa_auth_ios
   - packages/zuraffa_auth_macos
   - packages/zuraffa_auth_firebase
+
+dev_dependencies:
+  api_summary: ^1.3.1
+  hooksman: ^3.3.0
+  sip_cli: ^0.20.0
+  zuraffa_ci: ^1.0.0
+  lints: ^6.0.0
+  mutation_test: ^1.8.0
+  test: ^1.25.0
+  zuraffa_mutation_gate: ^0.11.1

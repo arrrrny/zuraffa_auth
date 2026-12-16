@@ -61,7 +61,7 @@ plumbing, credential-stream wiring) is documented in its
 The packages form one Dart pub workspace: the root `pubspec.yaml` lists every
 member and each member declares `resolution: workspace`, so the family
 resolves itself from this checkout with no committed
-`dependency_overrides`.
+`dependency_overrides` (#30, #32):
 
 ```bash
 dart pub get        # from the repo root: resolves every member at once

@@ -1,0 +1,67 @@
+name: CI
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  workspace:
+    name: Workspace gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # The workspace includes Flutter members (packages/zuraffa_auth/example,
+      # packages/zuraffa_auth_firebase), so resolution needs the Flutter SDK.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+      - name: Resolve
+        run: flutter pub get
+      - name: Format
+        run: dart format --set-exit-if-changed .
+      - name: Analyze
+        run: dart analyze --fatal-infos
+      - name: Test
+        # Only what coverage cannot run: the Coverage step below runs every
+        # floor member's suite (`zci coverage` per member), and the native job
+        # runs the whole workspace suite on both platforms. The Flutter member
+        # is exempt from coverage (`dart test` cannot load dart:ui), so its
+        # `flutter test` runs here.
+        run: dart run zuraffa_ci:zci workspace test --packages "packages/zuraffa_auth_firebase" --test-concurrency 2
+      - name: Manifest
+        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
+      - name: Coverage
+        # Per-member floors (scripts/check_coverage.sh reads
+        # coverage-floor.txt): `zci coverage` measures ONE package's lib/, and
+        # the workspace root has none. Policy: docs/coverage-policy.md.
+        run: bash scripts/check_coverage.sh
+      # Mutation is graded by test.yml's mutation-gate job (mutation_test over
+      # mutation-scope.xml, then zuraffa_mutation_gate --require-cover). A
+      # second, ungraded sweep here was a broken duplicate: `--run` is a
+      # zuraffa_mutation_gate option, not a mutation_test one, and the root
+      # sweep's `dart test packages` command trips the Flutter member.
+      - name: API golden
+        run: bash scripts/check_api.sh
+  native:
+    name: Native ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ['ubuntu-latest', 'macos-latest']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+      - name: Resolve
+        run: flutter pub get
+      - name: Test on the host platform
+        # Each member from its OWN directory: several member tests read paths
+        # relative to their package root (mutation-scope.xml, test/fixtures/,
+        # ../<sibling>/pubspec.yaml) and fail when run from the workspace root.
+        run: dart run zuraffa_ci:zci workspace test --packages "packages/*" --test-concurrency 2

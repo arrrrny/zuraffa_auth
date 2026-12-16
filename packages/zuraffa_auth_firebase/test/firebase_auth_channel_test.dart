@@ -42,10 +42,15 @@ void main() {
 
       await expectLater(
         channel.call('signInWithGoogle', const {}),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>()
-              .having((e) => e.code, 'code', 'user_cancelled')
-              .having((e) => e.isRetryable, 'retryable', isFalse))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>()
+                .having((e) => e.code, 'code', 'user_cancelled')
+                .having((e) => e.isRetryable, 'retryable', isFalse),
+          ),
+        ),
       );
     });
 
@@ -56,10 +61,15 @@ void main() {
 
         await expectLater(
           channel.call('signOut', const {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'channel_error')
-                .having((e) => e.isRetryable, 'retryable', isTrue))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'channel_error')
+                  .having((e) => e.isRetryable, 'retryable', isTrue),
+            ),
+          ),
         );
       },
     );
@@ -76,10 +86,15 @@ void main() {
 
         await expectLater(
           impatient.call('refreshToken', const {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'timeout')
-                .having((e) => e.isRetryable, 'recoverable', isTrue))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'timeout')
+                  .having((e) => e.isRetryable, 'recoverable', isTrue),
+            ),
+          ),
         );
       },
     );
@@ -98,10 +113,15 @@ void main() {
 
         await expectLater(
           channel.call('signInWithApple', const {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', entry.key)
-                .having((e) => e.isRetryable, 'recoverable', entry.value))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', entry.key)
+                  .having((e) => e.isRetryable, 'recoverable', entry.value),
+            ),
+          ),
         );
       });
     }
@@ -113,12 +133,17 @@ void main() {
 
       await expectLater(
         channel.call('refreshToken', const {}),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>().having(
-            (e) => e.code,
-            'code',
-            'invalid_credentials',
-          ))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>().having(
+              (e) => e.code,
+              'code',
+              'invalid_credentials',
+            ),
+          ),
+        ),
       );
     });
 
@@ -129,10 +154,15 @@ void main() {
 
       await expectLater(
         channel.call('signInWithApple', const {}),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>()
-              .having((e) => e.code, 'code', 'web-context-cancelled')
-              .having((e) => e.isRetryable, 'recoverable', isFalse))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>()
+                .having((e) => e.code, 'code', 'web-context-cancelled')
+                .having((e) => e.isRetryable, 'recoverable', isFalse),
+          ),
+        ),
       );
     });
   });
@@ -242,8 +272,14 @@ void main() {
     test('the three method instances share one gateway', () {
       final providers = [
         FirebaseAuthProvider(gateway: channel),
-        FirebaseAuthProvider(gateway: channel, method: FirebaseSignInMethod.google),
-        FirebaseAuthProvider(gateway: channel, method: FirebaseSignInMethod.apple),
+        FirebaseAuthProvider(
+          gateway: channel,
+          method: FirebaseSignInMethod.google,
+        ),
+        FirebaseAuthProvider(
+          gateway: channel,
+          method: FirebaseSignInMethod.apple,
+        ),
       ];
       expect(providers.map((p) => p.id), [
         'firebase-anonymous',

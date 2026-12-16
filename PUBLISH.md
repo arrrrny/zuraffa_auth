@@ -5,10 +5,10 @@
 ## Package Manager
 
 - **Type**: `pub.dev`
-- **Packages** (in publish order — the app package first, then the platform core
-  it and the adapters depend on, then the federated adapters):
-1. `zuraffa_auth`
-2. `zuraffa_auth_platform_interface`
+- **Packages** (in publish order — the platform interface first, then the app
+  package, then the federated adapters that depend on both):
+1. `zuraffa_auth_platform_interface`
+2. `zuraffa_auth`
 3. `zuraffa_auth_android`
 4. `zuraffa_auth_ios`
 5. `zuraffa_auth_macos`
@@ -37,7 +37,7 @@ resolves the family from its own checkout with no committed
 `dependency_overrides`:
 
 ```bash
-dart pub get     # from the repo root (flutter pub get covers the Flutter member + example)
+dart pub get     # from the repo root (flutter pub get covers the Flutter members + example)
 ```
 
 `scripts/strip_fleet_overrides.sh` is kept as a no-op guard: the fleet tooling
@@ -50,7 +50,7 @@ runs it before every member job, and the fresh-clone hygiene test in
 ## Notes
 
 - `zikzak`-style sibling path overrides never need converting: pub ignores `dependency_overrides` when publishing.
-- The example apps resolve siblings through their own `dependency_overrides` and are never published.
+- The example app is a workspace member and is never published.
 - The out-of-repo sibling stanzas are dev-only (#22): strip them on machines without the sibling checkouts — see "Fresh clone / CI setup" above.
 
 ---

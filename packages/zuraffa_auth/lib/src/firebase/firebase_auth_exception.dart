@@ -21,8 +21,7 @@ class FirebaseAuthException implements Exception {
     'network_request_failed' ||
     'channel_error' => AppFailure.network(message: message, code: code),
     'too_many_requests' => AppFailure.rateLimit(message: message, code: code),
-    'no_credentials' ||
-    'invalid_credentials' => AppFailure.unauthenticated(
+    'no_credentials' || 'invalid_credentials' => AppFailure.unauthenticated(
       message: message,
       code: 'invalid_credentials',
       provider: provider,

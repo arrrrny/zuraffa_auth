@@ -93,10 +93,15 @@ void main() {
         final channel = AndroidAuthChannel(invoke: scripted.invoke);
         await expectLater(
           channel.call('ping', {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'weird_native')
-                .having((e) => e.message, 'message', 'boom'))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'weird_native')
+                  .having((e) => e.message, 'message', 'boom'),
+            ),
+          ),
         );
       },
     );
@@ -119,12 +124,17 @@ void main() {
               'error': {'code': 'no_credentials', 'message': 'none'},
             },
           ),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>().having(
-              (e) => e.code,
-              'code',
-              'invalid_credentials',
-            ))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>().having(
+                (e) => e.code,
+                'code',
+                'invalid_credentials',
+              ),
+            ),
+          ),
         );
       },
     );
@@ -137,14 +147,19 @@ void main() {
               'error': {'code': code, 'message': 'x'},
             },
           ),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            code == 'user_cancelled'
-                ? isA<CancelledFailure>()
-                : isA<AppFailure>().having(
-                    (e) => e.isRetryable,
-                    'recoverable($code)',
-                    isTrue,
-                  ))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              code == 'user_cancelled'
+                  ? isA<CancelledFailure>()
+                  : isA<AppFailure>().having(
+                      (e) => e.isRetryable,
+                      'recoverable($code)',
+                      isTrue,
+                    ),
+            ),
+          ),
         );
       }
     });
@@ -156,12 +171,17 @@ void main() {
             'error': {'code': 'crypto_failed', 'message': 'x'},
           },
         ),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>().having(
-            (e) => e.isRetryable,
-            'recoverable',
-            isFalse,
-          ))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>().having(
+              (e) => e.isRetryable,
+              'recoverable',
+              isFalse,
+            ),
+          ),
+        ),
       );
     });
 
@@ -172,10 +192,15 @@ void main() {
             'error': {'code': 'totally_new_code', 'message': 'x'},
           },
         ),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>()
-              .having((e) => e.code, 'code', 'totally_new_code')
-              .having((e) => e.isRetryable, 'recoverable', isFalse))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>()
+                .having((e) => e.code, 'code', 'totally_new_code')
+                .having((e) => e.isRetryable, 'recoverable', isFalse),
+          ),
+        ),
       );
     });
 
@@ -184,10 +209,15 @@ void main() {
       () async {
         await expectLater(
           run((m, a) => throw StateError('transport exploded')),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'channel_error')
-                .having((e) => e.isRetryable, 'recoverable', isFalse))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'channel_error')
+                  .having((e) => e.isRetryable, 'recoverable', isFalse),
+            ),
+          ),
         );
       },
     );
@@ -207,10 +237,15 @@ void main() {
         );
         await expectLater(
           channel.call('getCredential', {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'timeout')
-                .having((e) => e.isRetryable, 'recoverable', isTrue))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'timeout')
+                  .having((e) => e.isRetryable, 'recoverable', isTrue),
+            ),
+          ),
         );
       },
     );
@@ -236,7 +271,7 @@ void main() {
 
     test('the default window is 30 seconds', () {
       expect(
-        AndroidAuthChannel(invoke: (_, __) async => null).timeout,
+        AndroidAuthChannel(invoke: (_, _) async => null).timeout,
         const Duration(seconds: 30),
       );
     });
@@ -424,12 +459,14 @@ void main() {
 
   group('U9: composition root (FR-009)', () {
     test('the adapter wires provider and store by constructor injection', () {
-      final channel = AndroidAuthChannel(invoke: (_, __) async => null);
+      final channel = AndroidAuthChannel(invoke: (_, _) async => null);
       final provider = AndroidCredentialAuthProvider(channel: channel);
       expect(provider.id, 'android-credential');
       expect(provider.kind, AuthProviderKind.biometric);
-      expect(AndroidSecureSessionStore(channel: channel),
-          isA<SessionStorePort>());
+      expect(
+        AndroidSecureSessionStore(channel: channel),
+        isA<SessionStorePort>(),
+      );
     });
   });
 
@@ -449,11 +486,16 @@ void main() {
           providers: [_provider(scripted)],
           sessions: _store(scripted),
         );
-        final session = await auth.signIn(
-          'android-credential',
-          const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
-          _ctx,
-        ).then((r) => r.valueOrNull!);
+        final session = await auth
+            .signIn(
+              'android-credential',
+              const AuthCredentials(
+                identifier: 'user@example.com',
+                secret: 'pw',
+              ),
+              _ctx,
+            )
+            .then((r) => r.valueOrNull!);
         expect(session.token.accessToken, 'android-access-1');
         expect(session.identity.subject, 'android-user-1');
         expect(scripted.calls, contains('secureWrite'));
@@ -478,10 +520,15 @@ void main() {
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
           _ctx,
         ),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>()
-              .having((e) => e.code, 'code', 'user_cancelled')
-              .having((e) => e.isRetryable, 'recoverable', isFalse))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>()
+                .having((e) => e.code, 'code', 'user_cancelled')
+                .having((e) => e.isRetryable, 'recoverable', isFalse),
+          ),
+        ),
       );
     });
   });
@@ -544,14 +591,18 @@ void main() {
     // dependency bump rewrites those files together, and this test only
     // requires the family to stay consistent.
     String constraintOf(String pubspecText, String pkg) {
-      final match = RegExp('^  $pkg: (\\^?\\S+)', multiLine: true)
-          .firstMatch(pubspecText);
+      final match = RegExp(
+        '^  $pkg: (\\^?\\S+)',
+        multiLine: true,
+      ).firstMatch(pubspecText);
       return match?.group(1) ?? '';
     }
 
     String versionOf(String pubspecText) {
-      final match =
-          RegExp('^version: (\\S+)', multiLine: true).firstMatch(pubspecText);
+      final match = RegExp(
+        '^version: (\\S+)',
+        multiLine: true,
+      ).firstMatch(pubspecText);
       return match?.group(1) ?? '';
     }
 
@@ -559,8 +610,9 @@ void main() {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final root = File('../../pubspec.yaml').readAsStringSync();
       final app = File('../zuraffa_auth/pubspec.yaml').readAsStringSync();
-      final platform =
-          File('../zuraffa_auth_platform_interface/pubspec.yaml').readAsStringSync();
+      final platform = File(
+        '../zuraffa_auth_platform_interface/pubspec.yaml',
+      ).readAsStringSync();
       // The family resolves through the one workspace, never committed path
       // overrides (the canonical `zfa plugin` layout).
       expect(pubspec.contains('resolution: workspace'), isTrue);
@@ -568,8 +620,10 @@ void main() {
       expect(root.contains('packages/zuraffa_auth_android'), isTrue);
       // In-family constraints track the app and platform core versions.
       expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
-      expect(constraintOf(pubspec, 'zuraffa_auth_platform_interface'),
-          '^${versionOf(platform)}');
+      expect(
+        constraintOf(pubspec, 'zuraffa_auth_platform_interface'),
+        '^${versionOf(platform)}',
+      );
     });
   });
 }

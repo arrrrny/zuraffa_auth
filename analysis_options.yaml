@@ -6,6 +6,10 @@
 include: package:lints/recommended.yaml
 
 analyzer:
+  # The example app is a publish_to:none Flutter demo, never part of the
+  # member gate (the old per-member CI ran `dart analyze lib test`).
+  exclude:
+    - packages/zuraffa_auth/example/**
   language:
     strict-casts: true
     strict-inference: true

@@ -2,6 +2,7 @@
 // Generated at: 2026-08-23T19:36:48.979999
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+
 import '../enums/index.dart';
 
 part 'auth_identity.zorphy.dart';

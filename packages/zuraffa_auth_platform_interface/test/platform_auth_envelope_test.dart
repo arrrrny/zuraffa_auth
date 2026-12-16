@@ -9,7 +9,9 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 const _androidRecoverable = {'user_cancelled', 'api_unavailable', 'timeout'};
 
 AppFailure _androidMapper(String code, String message) {
-  if (code == 'timeout') return AppFailure.timeout(message: message, code: code);
+  if (code == 'timeout') {
+    return AppFailure.timeout(message: message, code: code);
+  }
   if (code == 'user_cancelled') {
     return AppFailure.cancelled(message: message, code: code);
   }
@@ -24,7 +26,7 @@ PlatformAuthEnvelope _envelope({
   PlatformErrorMapper? mapNativeError,
   Duration timeout = const Duration(seconds: 30),
 }) => PlatformAuthEnvelope(
-  invoke: handler ?? (_, __) async => null,
+  invoke: handler ?? (_, _) async => null,
   provider: 'android',
   timeout: timeout,
   mapNativeError: mapNativeError ?? _androidMapper,
@@ -66,18 +68,21 @@ void main() {
   });
 
   group('U3: the common no_credentials mapping (FR-003)', () {
-    test('no_credentials maps to the typed invalid-credentials error', () async {
-      final result = await _envelope(
-        handler: (m, a) => {
-          'error': {'code': 'no_credentials', 'message': 'none left'},
-        },
-      ).call('ping', {});
-      final failure = result.errorOrNull!;
-      expect(failure.code, 'invalid_credentials');
-      expect(failure.message, 'none left');
-      expect(failure, isA<UnauthenticatedFailure>());
-      expect((failure as UnauthenticatedFailure).provider, 'android');
-    });
+    test(
+      'no_credentials maps to the typed invalid-credentials error',
+      () async {
+        final result = await _envelope(
+          handler: (m, a) => {
+            'error': {'code': 'no_credentials', 'message': 'none left'},
+          },
+        ).call('ping', {});
+        final failure = result.errorOrNull!;
+        expect(failure.code, 'invalid_credentials');
+        expect(failure.message, 'none left');
+        expect(failure, isA<UnauthenticatedFailure>());
+        expect((failure as UnauthenticatedFailure).provider, 'android');
+      },
+    );
   });
 
   group('U4: the adapter taxonomy is data (FR-004)', () {
@@ -154,21 +159,26 @@ void main() {
     });
   });
 
-  group('contract:A1: call(String, Map) -> Future<Result<Map?, AppFailure>>', () {
-    test('the declared envelope contract: never throws raw, always typed',
+  group(
+    'contract:A1: call(String, Map) -> Future<Result<Map?, AppFailure>>',
+    () {
+      test(
+        'the declared envelope contract: never throws raw, always typed',
         () async {
-      for (final variant
-          in <FutureOr<Object?> Function(String, Map<String, Object?>)>[
-            (m, a) => throw Exception('x'),
-            (m, a) => 42,
-            (m, a) => {
-              'error': {'code': 'weird', 'message': 'w'},
-            },
-          ]) {
-        final result = await _envelope(handler: variant).call('ping', {});
-        expect(result, isA<Result<Map<String, Object?>?, AppFailure>>());
-        expect(result.errorOrNull, isA<AppFailure>());
-      }
-    });
-  });
+          for (final variant
+              in <FutureOr<Object?> Function(String, Map<String, Object?>)>[
+                (m, a) => throw Exception('x'),
+                (m, a) => 42,
+                (m, a) => {
+                  'error': {'code': 'weird', 'message': 'w'},
+                },
+              ]) {
+            final result = await _envelope(handler: variant).call('ping', {});
+            expect(result, isA<Result<Map<String, Object?>?, AppFailure>>());
+            expect(result.errorOrNull, isA<AppFailure>());
+          }
+        },
+      );
+    },
+  );
 }

@@ -3,19 +3,15 @@ import 'dart:async';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The injected transport seam (moved from the adapters).
-typedef ChannelInvoke = FutureOr<Object?> Function(
-  String method,
-  Map<String, Object?> args,
-);
+typedef ChannelInvoke =
+    FutureOr<Object?> Function(String method, Map<String, Object?> args);
 
 /// The injected event seam (spec 007): the long-lived credential-change
 /// stream behind an adapter's exchange flow — the current credential as the
 /// first emission, then every subsequent change; `null` events are
 /// signed-out.
-typedef ChannelListen = Stream<Object?> Function(
-  String method,
-  Map<String, Object?> args,
-);
+typedef ChannelListen =
+    Stream<Object?> Function(String method, Map<String, Object?> args);
 
 /// The adapter's taxonomy hook: map a native code to a typed [AppFailure],
 /// or return null to fall through to the envelope default.
@@ -55,10 +51,9 @@ class PlatformAuthEnvelope {
   ) async {
     Object? raw;
     try {
-      raw = await Future.sync(() => invoke(method, args)).timeout(
-        timeout,
-        onTimeout: () => throw const _EnvelopeTimeout(),
-      );
+      raw = await Future.sync(
+        () => invoke(method, args),
+      ).timeout(timeout, onTimeout: () => throw const _EnvelopeTimeout());
     } on _EnvelopeTimeout {
       return Err(
         AppFailure.timeout(
@@ -69,10 +64,7 @@ class PlatformAuthEnvelope {
     } on Object catch (e) {
       if (e is AppFailure) return Err(e);
       return Err(
-        _classify(
-          'channel_error',
-          'The platform call "$method" failed: $e',
-        ),
+        _classify('channel_error', 'The platform call "$method" failed: $e'),
       );
     }
     if (raw == null) return const Ok<Map<String, Object?>?, AppFailure>(null);

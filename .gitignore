@@ -16,3 +16,8 @@ worktrees/
 mutation-out/
 mutation-test-report/
 .zread/
+
+# emitted by zfa plugin ci
+coverage/
+.packages
+hooks/_/

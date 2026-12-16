@@ -73,10 +73,7 @@ abstract class AuthProvider {
 
   /// Revokes [token] best-effort; never answers an error for a transport
   /// failure.
-  Future<Result<void, AppFailure>> signOut(
-    AuthToken token,
-    ZfaContext context,
-  );
+  Future<Result<void, AppFailure>> signOut(AuthToken token, ZfaContext context);
 }
 
 /// A provider that can drive a long-lived token-exchange flow (spec 007,
@@ -101,11 +98,12 @@ abstract final class AuthFailures {
       );
 
   /// The refresh token was rejected or expired.
-  static AppFailure refreshFailed(String provider) => AppFailure.unauthenticated(
-    message: '$provider rejected the refresh token.',
-    code: 'refresh_failed',
-    provider: provider,
-  );
+  static AppFailure refreshFailed(String provider) =>
+      AppFailure.unauthenticated(
+        message: '$provider rejected the refresh token.',
+        code: 'refresh_failed',
+        provider: provider,
+      );
 
   /// No provider registered under the requested id.
   static AppFailure unknownProvider(String provider) => AppFailure.notFound(
