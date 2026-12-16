@@ -1,7 +1,5 @@
 environment:
-  sdk: ^3.11.0
-dependencies:
-  zuraffa_auth_platform_interface: ^8.0.0-dev.33
+  sdk: ^3.14.0
 package:zuraffa_auth_macos/zuraffa_auth_macos.dart:
   MacosAuthChannel (class extends Object):
     recoverableCodes (static const getter: Set<String> = {'user_cancelled', 'interaction_not_allowed', 'timeout'})
@@ -20,6 +18,11 @@ package:zuraffa_auth_macos/zuraffa_auth_macos.dart:
     recoverable (getter: bool)
     toFailure (method: AppFailure Function())
     toString (method: String Function())
+  MacosAuthPlatform (class extends ZuraffaAuthPlatform, final):
+    registerWith (static method: void Function({required MacosAuthChannel channel, MacosAuthContext context = MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'), bool dataProtection = true}))
+    new (constructor: MacosAuthPlatform Function({required MacosAuthChannel channel, MacosAuthContext context = MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'), SecureCredentialService? credentials, bool dataProtection = true}))
+    credentials (getter: SecureCredentialService)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
   MacosCredentialAuthProvider (class extends Object implements AuthProvider):
     defaultId (static const getter: String = 'macos-authorization')
     new (const constructor: MacosCredentialAuthProvider Function({required MacosAuthChannel channel, MacosAuthContext context = MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'), bool dataProtection = true, String id = 'macos-authorization'}))
@@ -41,6 +44,14 @@ package:zuraffa_auth_macos/zuraffa_auth_macos.dart:
     listAll (method: Future<List<SessionSnapshot>> Function({required ZfaContext ctx}))
     load (method: Future<SessionSnapshot?> Function(String, {required ZfaContext ctx}))
     save (method: Future<void> Function(SessionSnapshot, {required ZfaContext ctx}))
+  MacosSecureCredentialService (class extends Object implements SecureCredentialService):
+    new (const constructor: MacosSecureCredentialService Function({required MacosAuthChannel channel, MacosAuthContext context = MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'), bool dataProtection = true}))
+    channel (getter: MacosAuthChannel)
+    context (getter: MacosAuthContext)
+    dataProtection (getter: bool)
+    delete (method: Future<Result<void, AppFailure>> Function(String))
+    read (method: Future<Result<String?, AppFailure>> Function(String))
+    write (method: Future<Result<void, AppFailure>> Function(String, String))
 dart:async:
   Future (referenced)
   FutureOr (referenced)
@@ -61,12 +72,16 @@ package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.33):
   AuthCredentials (referenced)
   AuthProvider (referenced)
   AuthResult (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.33):
+package:zuraffa_auth_platform_interface/src/zuraffa_auth_platform.dart (^8.0.0-dev.33):
+  ZuraffaAuthPlatform (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.44):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.44):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.44):
   Result (referenced)
+package:zuraffa_core/src/runtime/service/zfa_services.dart (^8.0.0-dev.44):
+  SecureCredentialService (referenced)
 package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.2):
   SessionSnapshot (referenced)
 package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.2):

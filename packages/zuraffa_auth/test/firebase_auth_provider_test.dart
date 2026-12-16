@@ -224,27 +224,24 @@ void main() {
       },
     );
 
-    test(
-      'a malformed (non-map) event surfaces typed via onError, not as a zone error',
-      () async {
-        final provider = providerOf(FirebaseSignInMethod.anonymous);
-        Object? error;
-        final sub = provider.credentialStream.listen(
-          (_) {},
-          onError: (Object e) => error = e,
-        );
-        await _pump();
+    test('a malformed (non-map) event surfaces typed via onError, not as a zone error', () async {
+      final provider = providerOf(FirebaseSignInMethod.anonymous);
+      Object? error;
+      final sub = provider.credentialStream.listen(
+        (_) {},
+        onError: (Object e) => error = e,
+      );
+      await _pump();
 
-        gateway.emit('not-a-map');
-        await _pump();
+      gateway.emit('not-a-map');
+      await _pump();
 
-        expect(
-          error,
-          isA<AppFailure>().having((e) => e.code, 'code', 'malformed_response'),
-        );
-        await sub.cancel();
-      },
-    );
+      expect(
+        error,
+        isA<AppFailure>().having((e) => e.code, 'code', 'malformed_response'),
+      );
+      await sub.cancel();
+    });
 
     test('stream errors surface typed, not swallowed', () async {
       final provider = providerOf(FirebaseSignInMethod.anonymous);
@@ -265,8 +262,11 @@ void main() {
 
       expect(
         error,
-        isA<AppFailure>()
-            .having((e) => e.code, 'code', 'network_request_failed'),
+        isA<AppFailure>().having(
+          (e) => e.code,
+          'code',
+          'network_request_failed',
+        ),
       );
       await sub.cancel();
     });
@@ -482,8 +482,10 @@ class _SharedSessions implements SessionStorePort {
   final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async =>
-      _sessions[snapshot.metadata.id] = snapshot;
+  Future<void> save(
+    SessionSnapshot snapshot, {
+    required ZfaContext ctx,
+  }) async => _sessions[snapshot.metadata.id] = snapshot;
 
   @override
   Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>
@@ -518,8 +520,11 @@ AuthToken _token({required String accessToken}) =>
     AuthToken.fromTrusted(accessToken: accessToken, tokenType: 'Bearer');
 
 /// Unwraps a successful [Result], failing the test on an error.
-T _value<T>(Result<T, AppFailure> result) =>
-    result.getOrElse(() => throw StateError('unexpected failure: '
-        '${result.errorOrNull}'));
+T _value<T>(Result<T, AppFailure> result) => result.getOrElse(
+  () => throw StateError(
+    'unexpected failure: '
+    '${result.errorOrNull}',
+  ),
+);
 
 Future<void> _pump() => Future<void>.delayed(Duration.zero);

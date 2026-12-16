@@ -2,6 +2,7 @@
 // Generated at: 2026-08-23T19:36:49.000415
 
 import 'package:zorphy_annotation/zorphy_annotation.dart';
+
 import '../auth_identity/auth_identity.dart';
 import '../auth_token/auth_token.dart';
 

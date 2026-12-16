@@ -56,6 +56,48 @@ class AuthService {
        sessions = sessions ?? InMemorySessionStore(),
        now = now ?? _defaultClock;
 
+  // ── single-flight refresh (zuraffa_core#346) ────────────────────────
+
+  final Map<String, ZfaTokenRefresher> _refreshers = {};
+  final Map<String, ZfaContext> _refresherContexts = {};
+
+  /// The single-flight [ZfaTokenRefresher] for [providerId].
+  ///
+  /// Every refresh through the returned instance shares ONE in-flight mint,
+  /// so a burst of 401s refreshes the token once instead of stampeding the
+  /// refresh endpoint (and rotating the refresh token twice). Plug it into a
+  /// [TokenRefreshMiddleware] to retry an unauthenticated call once with the
+  /// fresh token; the latest [context] handed to this method is the one the
+  /// mint's session round-trip runs under.
+  ZfaTokenRefresher refresherFor(String providerId, ZfaContext context) {
+    _refresherContexts[providerId] = context;
+    return _refreshers.putIfAbsent(
+      providerId,
+      () => ZfaTokenRefresher(
+        mint: (String? staleToken) => _mintRefreshedToken(providerId),
+      ),
+    );
+  }
+
+  Future<Result<String, AppFailure>> _mintRefreshedToken(
+    String providerId,
+  ) async {
+    final context = _refresherContexts[providerId]!;
+    if (providers[providerId] == null) {
+      return Err(AuthFailures.unknownProvider(providerId));
+    }
+    final loaded = await _loadRaw(context);
+    if (loaded.isErr) return Err(loaded.errorOrNull!);
+    final session = loaded.valueOrNull;
+    if (session == null) return Err(AuthFailures.notSignedIn());
+    final refreshed = await _refresh(session, context);
+    final value = refreshed.valueOrNull;
+    if (value == null) return Err(refreshed.errorOrNull!);
+    final persisted = await _persist(value, context);
+    if (persisted.isErr) return Err(persisted.errorOrNull!);
+    return Ok(value.token.accessToken);
+  }
+
   // ── sign in / out ───────────────────────────────────────────────────
 
   /// Authenticates against the provider [providerId] with [credentials],
@@ -198,14 +240,14 @@ class AuthService {
     final freshToken = await provider.refresh(session.token, context);
     final token = freshToken.valueOrNull;
     if (token == null) {
-      return Err(freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId));
+      return Err(
+        freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId),
+      );
     }
     return Ok(session.copyWith(token: token, updatedAt: now()));
   }
 
-  Future<Result<AuthSession?, AppFailure>> _loadRaw(
-    ZfaContext context,
-  ) async {
+  Future<Result<AuthSession?, AppFailure>> _loadRaw(ZfaContext context) async {
     try {
       final snapshot = await sessions.load(sessionKey, ctx: context);
       if (snapshot == null) return const Ok<AuthSession?, AppFailure>(null);

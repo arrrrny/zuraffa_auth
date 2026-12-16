@@ -102,9 +102,8 @@ List<String> _fleetPubspecRels(Directory repoRoot) {
   final temp = Directory.systemTemp.createTempSync('zuraffa-fresh-clone-');
   addTearDown(() => temp.deleteSync(recursive: true));
   Directory('${temp.path}/scripts').createSync(recursive: true);
-  File(
-    '${temp.path}/$_stripScript',
-  ).writeAsStringSync(script.readAsStringSync());
+  File('${temp.path}/$_stripScript')
+      .writeAsStringSync(script.readAsStringSync());
   for (final rel in _fleetPubspecRels(repoRoot)) {
     final target = File('${temp.path}/$rel');
     target.parent.createSync(recursive: true);
@@ -149,9 +148,9 @@ void main() {
     for (final rel in pubspecRels) {
       final pubspec = File('${prep.root.path}/$rel');
       for (final path in _overridesOf(pubspec.readAsStringSync()).paths) {
-        final resolved = Uri.file(
-          '${pubspec.parent.path}/',
-        ).resolve(path).toFilePath();
+        final resolved = Uri.file('${pubspec.parent.path}/')
+            .resolve(path)
+            .toFilePath();
         expect(
           resolved.startsWith('${prep.root.path}/'),
           isTrue,
@@ -172,9 +171,8 @@ void main() {
       'idempotent (#22)', () {
     final before = <String, List<String>>{
       for (final rel in pubspecRels)
-        rel: _overridesOf(
-          File('${repoRoot.path}/$rel').readAsStringSync(),
-        ).keys,
+        rel: _overridesOf(File('${repoRoot.path}/$rel').readAsStringSync())
+            .keys,
     };
 
     final prep = _strippedTempCopy(repoRoot);

@@ -1,7 +1,5 @@
 environment:
-  sdk: ^3.11.0
-dependencies:
-  zuraffa_auth_platform_interface: ^8.0.0-dev.33
+  sdk: ^3.14.0
 package:zuraffa_auth_android/zuraffa_auth_android.dart:
   AndroidAuthChannel (class extends Object):
     recoverableCodes (static const getter: Set<String> = {'user_cancelled', 'api_unavailable', 'timeout'})
@@ -20,6 +18,11 @@ package:zuraffa_auth_android/zuraffa_auth_android.dart:
     recoverable (getter: bool)
     toFailure (method: AppFailure Function())
     toString (method: String Function())
+  AndroidAuthPlatform (class extends ZuraffaAuthPlatform, final):
+    registerWith (static method: void Function({required AndroidAuthChannel channel}))
+    new (constructor: AndroidAuthPlatform Function({required AndroidAuthChannel channel, SecureCredentialService? credentials}))
+    credentials (getter: SecureCredentialService)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
   AndroidCredentialAuthProvider (class extends Object implements AuthProvider):
     defaultId (static const getter: String = 'android-credential')
     new (const constructor: AndroidCredentialAuthProvider Function({required AndroidAuthChannel channel, AndroidAuthContext context = AndroidAuthContext(packageName: 'unknown', signatureHash: 'unknown'), String id = 'android-credential'}))
@@ -30,6 +33,12 @@ package:zuraffa_auth_android/zuraffa_auth_android.dart:
     refresh (method: Future<Result<AuthToken, AppFailure>> Function(AuthToken, ZfaContext))
     signIn (method: Future<Result<AuthResult, AppFailure>> Function(AuthCredentials, ZfaContext))
     signOut (method: Future<Result<void, AppFailure>> Function(AuthToken, ZfaContext))
+  AndroidSecureCredentialService (class extends Object implements SecureCredentialService):
+    new (const constructor: AndroidSecureCredentialService Function({required AndroidAuthChannel channel}))
+    channel (getter: AndroidAuthChannel)
+    delete (method: Future<Result<void, AppFailure>> Function(String))
+    read (method: Future<Result<String?, AppFailure>> Function(String))
+    write (method: Future<Result<void, AppFailure>> Function(String, String))
   AndroidSecureSessionStore (class extends Object implements SessionStorePort):
     keyPrefix (static const getter: String = 'auth-session:')
     new (const constructor: AndroidSecureSessionStore Function({required AndroidAuthChannel channel}))
@@ -58,12 +67,16 @@ package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.33):
   AuthCredentials (referenced)
   AuthProvider (referenced)
   AuthResult (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.33):
+package:zuraffa_auth_platform_interface/src/zuraffa_auth_platform.dart (^8.0.0-dev.33):
+  ZuraffaAuthPlatform (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.44):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.44):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.44):
   Result (referenced)
+package:zuraffa_core/src/runtime/service/zfa_services.dart (^8.0.0-dev.44):
+  SecureCredentialService (referenced)
 package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.2):
   SessionSnapshot (referenced)
 package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.2):

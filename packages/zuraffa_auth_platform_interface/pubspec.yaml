@@ -13,7 +13,7 @@ environment:
 
 dependencies:
   plugin_platform_interface: ^2.1.8
-  zuraffa_core: ^8.0.0-dev.33
+  zuraffa_core: ^8.0.0-dev.44
 
 dev_dependencies:
   api_summary: ^1.3.1

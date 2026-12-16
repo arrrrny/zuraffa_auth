@@ -19,10 +19,8 @@ class SpecSource {
 
   const SpecSource({required this.path, required this.markdown});
 
-  factory SpecSource.fromFile(String path) => SpecSource(
-        path: path,
-        markdown: File(path).readAsStringSync(),
-      );
+  factory SpecSource.fromFile(String path) =>
+      SpecSource(path: path, markdown: File(path).readAsStringSync());
 }
 
 /// The audit result; [ok] is true iff [violations] is empty.
@@ -44,7 +42,12 @@ abstract final class SpecConformance {
 
   /// Scenario routing kinds (the declared behavior kinds).
   static const Set<String> routingKinds = {
-    'acceptance', 'widget', 'unit', 'theme', 'ffi', 'platform',
+    'acceptance',
+    'widget',
+    'unit',
+    'theme',
+    'ffi',
+    'platform',
   };
 
   /// A seam/contract name an FR mentions obliges it to carry `traces:`.
@@ -114,8 +117,13 @@ abstract final class SpecConformance {
   static final RegExp _heading = RegExp(r'^#{1,6}\s');
   static final RegExp _frBullet = RegExp(r'^\s*[-*]\s+\*\*FR-\d+\*\*:');
   static final RegExp _frId = RegExp(r'\*\*(FR-\d+)\*\*');
-  static final RegExp _tracesLine = RegExp(r'^\s+traces:\s*(.+)$', multiLine: true);
-  static final RegExp _contractBullet = RegExp(r'^\s*[-*]\s+`([^`]+)`:\s*(.+)$');
+  static final RegExp _tracesLine = RegExp(
+    r'^\s+traces:\s*(.+)$',
+    multiLine: true,
+  );
+  static final RegExp _contractBullet = RegExp(
+    r'^\s*[-*]\s+`([^`]+)`:\s*(.+)$',
+  );
   static final RegExp _layerContractsHeading = RegExp(
     r'^#{1,6}\s+Layer Contracts\b',
     caseSensitive: false,
@@ -145,11 +153,12 @@ abstract final class SpecConformance {
     List<String> topics = frozenTopics,
   }) {
     final violations = <String>[];
-    final blanked =
-        source.markdown.replaceAll('\r\n', '\n').replaceAllMapped(
-              _fenced,
-              (m) => '\n' * '\n'.allMatches(m.group(0)!).length,
-            );
+    final blanked = source.markdown
+        .replaceAll('\r\n', '\n')
+        .replaceAllMapped(
+          _fenced,
+          (m) => '\n' * '\n'.allMatches(m.group(0)!).length,
+        );
     final lines = blanked.split('\n');
 
     _checkTemplatePin(lines, violations);
@@ -180,7 +189,10 @@ abstract final class SpecConformance {
     );
   }
 
-  static void _checkStoriesAndTypeMarkers(List<String> lines, List<String> out) {
+  static void _checkStoriesAndTypeMarkers(
+    List<String> lines,
+    List<String> out,
+  ) {
     final storyCount = lines.where(_storyHeading.hasMatch).length;
     if (storyCount == 0) {
       out.add(
@@ -225,7 +237,9 @@ abstract final class SpecConformance {
       }
       markers += 1;
       if (markers > 1) {
-        out.add('duplicate **Type** markers for the scenario at line $scenarioLine');
+        out.add(
+          'duplicate **Type** markers for the scenario at line $scenarioLine',
+        );
         continue;
       }
       final kind = m.group(1)!.toLowerCase();
@@ -276,7 +290,9 @@ abstract final class SpecConformance {
     }
     for (final required in requiredContractRows) {
       if (!declaredRows.contains(required)) {
-        out.add('Layer Contracts does not declare the required row "$required"');
+        out.add(
+          'Layer Contracts does not declare the required row "$required"',
+        );
       }
     }
     if (contractBullets == 0) {
@@ -297,8 +313,11 @@ abstract final class SpecConformance {
         headerSeen = true;
         continue;
       }
-      final cells =
-          line.split('|').map((c) => c.trim()).where((c) => c.isNotEmpty).toList();
+      final cells = line
+          .split('|')
+          .map((c) => c.trim())
+          .where((c) => c.isNotEmpty)
+          .toList();
       if (cells.isEmpty || cells.every(RegExp(r'^-+$').hasMatch)) continue;
       if (!headerSeen) {
         out.add(
@@ -316,7 +335,9 @@ abstract final class SpecConformance {
     }
     for (final required in requiredEntities) {
       if (!entities.contains(required)) {
-        out.add('Key Entities does not declare the required entity "$required"');
+        out.add(
+          'Key Entities does not declare the required entity "$required"',
+        );
       }
     }
     return declaredRows.union(entities).toList();
@@ -356,8 +377,8 @@ abstract final class SpecConformance {
           section = _successCriteriaHeading.hasMatch(line)
               ? 'criteria'
               : _assumptionsHeading.hasMatch(line)
-                  ? 'assumptions'
-                  : null;
+              ? 'assumptions'
+              : null;
           sectionLevel = headingLevel;
           continue;
         }
@@ -389,8 +410,7 @@ abstract final class SpecConformance {
     void endBlock() {
       if (currentFr == null) return;
       final text = block.toString();
-      final mentioned =
-          seamNames.where(text.contains).toList();
+      final mentioned = seamNames.where(text.contains).toList();
       final m = _tracesLine.firstMatch(text);
       if (m == null) {
         if (mentioned.isNotEmpty) {

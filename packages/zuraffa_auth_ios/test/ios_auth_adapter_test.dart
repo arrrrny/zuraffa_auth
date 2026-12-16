@@ -87,10 +87,15 @@ void main() {
         final channel = IosAuthChannel(invoke: scripted.invoke);
         await expectLater(
           channel.call('ping', {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'weird_native')
-                .having((e) => e.message, 'message', 'boom'))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'weird_native')
+                  .having((e) => e.message, 'message', 'boom'),
+            ),
+          ),
         );
       },
     );
@@ -113,31 +118,44 @@ void main() {
               'error': {'code': 'no_credentials', 'message': 'none'},
             },
           ),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>().having(
-              (e) => e.code,
-              'code',
-              'invalid_credentials',
-            ))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>().having(
+                (e) => e.code,
+                'code',
+                'invalid_credentials',
+              ),
+            ),
+          ),
         );
       },
     );
 
-    test('user_cancelled and biometry_lockout map to Cancelled/PolicyDenied', () async {
-      for (final code in ['user_cancelled', 'biometry_lockout']) {
-        await expectLater(
-          run(
-            (m, a) => {
-              'error': {'code': code, 'message': 'x'},
-            },
-          ),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            code == 'user_cancelled'
-                ? isA<CancelledFailure>()
-                : isA<PolicyDeniedFailure>())),
-        );
-      }
-    });
+    test(
+      'user_cancelled and biometry_lockout map to Cancelled/PolicyDenied',
+      () async {
+        for (final code in ['user_cancelled', 'biometry_lockout']) {
+          await expectLater(
+            run(
+              (m, a) => {
+                'error': {'code': code, 'message': 'x'},
+              },
+            ),
+            completion(
+              isA<Result<Object?, AppFailure>>().having(
+                (r) => r.errorOrNull,
+                'failure',
+                code == 'user_cancelled'
+                    ? isA<CancelledFailure>()
+                    : isA<PolicyDeniedFailure>(),
+              ),
+            ),
+          );
+        }
+      },
+    );
 
     test('keychain_unavailable is non-recoverable', () async {
       await expectLater(
@@ -146,12 +164,17 @@ void main() {
             'error': {'code': 'keychain_unavailable', 'message': 'x'},
           },
         ),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>().having(
-            (e) => e.isRetryable,
-            'recoverable',
-            isFalse,
-          ))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>().having(
+              (e) => e.isRetryable,
+              'recoverable',
+              isFalse,
+            ),
+          ),
+        ),
       );
     });
 
@@ -162,10 +185,15 @@ void main() {
             'error': {'code': 'totally_new_code', 'message': 'x'},
           },
         ),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>()
-              .having((e) => e.code, 'code', 'totally_new_code')
-              .having((e) => e.isRetryable, 'recoverable', isFalse))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>()
+                .having((e) => e.code, 'code', 'totally_new_code')
+                .having((e) => e.isRetryable, 'recoverable', isFalse),
+          ),
+        ),
       );
     });
 
@@ -174,10 +202,15 @@ void main() {
       () async {
         await expectLater(
           run((m, a) => throw StateError('transport exploded')),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'channel_error')
-                .having((e) => e.isRetryable, 'recoverable', isFalse))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'channel_error')
+                  .having((e) => e.isRetryable, 'recoverable', isFalse),
+            ),
+          ),
         );
       },
     );
@@ -197,10 +230,15 @@ void main() {
         );
         await expectLater(
           channel.call('authorize', {}),
-          completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-            isA<AppFailure>()
-                .having((e) => e.code, 'code', 'timeout')
-                .having((e) => e.isRetryable, 'recoverable', isTrue))),
+          completion(
+            isA<Result<Object?, AppFailure>>().having(
+              (r) => r.errorOrNull,
+              'failure',
+              isA<AppFailure>()
+                  .having((e) => e.code, 'code', 'timeout')
+                  .having((e) => e.isRetryable, 'recoverable', isTrue),
+            ),
+          ),
         );
       },
     );
@@ -422,8 +460,10 @@ void main() {
       final provider = IosCredentialAuthProvider(channel: channel);
       expect(provider.id, 'ios-authorization');
       expect(provider.kind, AuthProviderKind.biometric);
-      expect(IosKeychainSessionStore(channel: channel),
-          isA<SessionStorePort>());
+      expect(
+        IosKeychainSessionStore(channel: channel),
+        isA<SessionStorePort>(),
+      );
     });
 
     test('composition honors the injected timeout end to end', () async {
@@ -465,11 +505,16 @@ void main() {
           ],
           sessions: IosKeychainSessionStore(channel: channel),
         );
-        final session = await auth.signIn(
-          'ios-authorization',
-          const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
-          _ctx,
-        ).then((r) => r.valueOrNull!);
+        final session = await auth
+            .signIn(
+              'ios-authorization',
+              const AuthCredentials(
+                identifier: 'user@example.com',
+                secret: 'pw',
+              ),
+              _ctx,
+            )
+            .then((r) => r.valueOrNull!);
         expect(session.token.accessToken, 'ios-access-1');
         expect(session.identity.subject, 'ios-user-1.appleid');
         expect(scripted.calls, contains('secureWrite'));
@@ -497,10 +542,15 @@ void main() {
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
           _ctx,
         ),
-        completion(isA<Result<Object?, AppFailure>>().having((r) => r.errorOrNull, 'failure', 
-          isA<AppFailure>()
-              .having((e) => e.code, 'code', 'user_cancelled')
-              .having((e) => e.isRetryable, 'recoverable', isFalse))),
+        completion(
+          isA<Result<Object?, AppFailure>>().having(
+            (r) => r.errorOrNull,
+            'failure',
+            isA<AppFailure>()
+                .having((e) => e.code, 'code', 'user_cancelled')
+                .having((e) => e.isRetryable, 'recoverable', isFalse),
+          ),
+        ),
       );
     });
   });
@@ -562,33 +612,41 @@ void main() {
     // dependency bump rewrites those files together, and this test only
     // requires the family to stay consistent.
     String constraintOf(String pubspecText, String pkg) {
-      final match = RegExp('^  $pkg: (\\^?\\S+)', multiLine: true)
-          .firstMatch(pubspecText);
+      final match = RegExp(
+        '^  $pkg: (\\^?\\S+)',
+        multiLine: true,
+      ).firstMatch(pubspecText);
       return match?.group(1) ?? '';
     }
 
     String versionOf(String pubspecText) {
-      final match =
-          RegExp('^version: (\\S+)', multiLine: true).firstMatch(pubspecText);
+      final match = RegExp(
+        '^version: (\\S+)',
+        multiLine: true,
+      ).firstMatch(pubspecText);
       return match?.group(1) ?? '';
     }
 
     test('pubspec pins the expected publish graph', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final app = File('../zuraffa_auth/pubspec.yaml').readAsStringSync();
-      final platform =
-          File('../zuraffa_auth_platform_interface/pubspec.yaml').readAsStringSync();
-      // The federated siblings publish as hosted packages; the local
-      // path override resolves the app-facing package for development.
-      expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
+      final platform = File('../zuraffa_auth_platform_interface/pubspec.yaml')
+          .readAsStringSync();
+      // The federated siblings resolve through the root workspace; no
+      // committed path override remains in the member pubspec.
+      expect(pubspec.contains('dependency_overrides'), isFalse);
       // In-family constraints track the app and platform core versions.
       expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
       expect(
-          constraintOf(pubspec, 'zuraffa_auth_platform_interface'), '^${versionOf(platform)}');
+        constraintOf(pubspec, 'zuraffa_auth_platform_interface'),
+        '^${versionOf(platform)}',
+      );
       // Platform-core constraints ride along with the app package's own.
       expect(constraintOf(pubspec, 'zuraffa'), constraintOf(app, 'zuraffa'));
-      expect(constraintOf(pubspec, 'zuraffa_session'),
-          constraintOf(app, 'zuraffa_session'));
+      expect(
+        constraintOf(pubspec, 'zuraffa_session'),
+        constraintOf(app, 'zuraffa_session'),
+      );
     });
   });
 }

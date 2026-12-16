@@ -55,10 +55,8 @@ class PlatformAuthEnvelope {
   ) async {
     Object? raw;
     try {
-      raw = await Future.sync(() => invoke(method, args)).timeout(
-        timeout,
-        onTimeout: () => throw const _EnvelopeTimeout(),
-      );
+      raw = await Future.sync(() => invoke(method, args))
+          .timeout(timeout, onTimeout: () => throw const _EnvelopeTimeout());
     } on _EnvelopeTimeout {
       return Err(
         AppFailure.timeout(
@@ -69,10 +67,7 @@ class PlatformAuthEnvelope {
     } on Object catch (e) {
       if (e is AppFailure) return Err(e);
       return Err(
-        _classify(
-          'channel_error',
-          'The platform call "$method" failed: $e',
-        ),
+        _classify('channel_error', 'The platform call "$method" failed: $e'),
       );
     }
     if (raw == null) return const Ok<Map<String, Object?>?, AppFailure>(null);

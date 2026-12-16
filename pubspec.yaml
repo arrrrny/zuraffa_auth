@@ -17,6 +17,9 @@ workspace:
 
 dev_dependencies:
   api_summary: ^1.3.1
+  hooksman: ^3.3.0
+  sip_cli: ^0.20.0
+  zuraffa_ci: ^1.0.0
   lints: ^6.0.0
   mutation_test: ^1.8.0
   test: ^1.25.0

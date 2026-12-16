@@ -44,9 +44,11 @@ void main() {
         // The refreshed session was persisted back over the stale one.
         final stored = (await store.listAll(ctx: context)).single;
         final json =
-            jsonDecode(stored.credentials['authJson']!)
-                as Map<String, dynamic>;
-        expect((json['token'] as Map<String, dynamic>)['accessToken'], 'access-2');
+            jsonDecode(stored.credentials['authJson']!) as Map<String, dynamic>;
+        expect(
+          (json['token'] as Map<String, dynamic>)['accessToken'],
+          'access-2',
+        );
       },
     );
 
@@ -220,13 +222,10 @@ void main() {
 
       final stored = await store.listAll(ctx: context);
       expect(stored, hasLength(1));
-      final json =
-          jsonDecode(stored.single.credentials['authJson']!)
-              as Map<String, dynamic>;
-      expect(
-        (json['identity'] as Map<String, dynamic>)['subject'],
-        'user-bob',
-      );
+      final json = jsonDecode(
+        stored.single.credentials['authJson']!,
+      ) as Map<String, dynamic>;
+      expect((json['identity'] as Map<String, dynamic>)['subject'], 'user-bob');
     });
 
     test('U12: a stored session whose payload lacks the authJson entry reads '
@@ -334,22 +333,24 @@ void main() {
       expect(module.dependsOn, {'zuraffa_session'});
     });
 
-    test('U19: start builds the service, stop clears it idempotently', () async {
-      final module = AuthModule(providers: [provider], sessions: store);
-      expect(module.service, isNull);
+    test(
+      'U19: start builds the service, stop clears it idempotently',
+      () async {
+        final module = AuthModule(providers: [provider], sessions: store);
+        expect(module.service, isNull);
 
-      _value(await module.start(context));
-      expect(module.service, isNotNull);
+        _value(await module.start(context));
+        expect(module.service, isNotNull);
 
-      await module.stop();
-      expect(module.service, isNull);
-      // Second stop is a no-op.
-      await module.stop();
-      expect(module.service, isNull);
-    });
+        await module.stop();
+        expect(module.service, isNull);
+        // Second stop is a no-op.
+        await module.stop();
+        expect(module.service, isNull);
+      },
+    );
 
-    test('U20: registerDescriptors registers the AuthSession descriptor',
-        () {
+    test('U20: registerDescriptors registers the AuthSession descriptor', () {
       final registry = ZfaTypeRegistry();
       AuthModule().registerDescriptors(registry);
       expect(registry.contains('AuthSession'), isTrue);
@@ -377,9 +378,12 @@ void main() {
 // ── fixtures ────────────────────────────────────────────────────────────────
 
 /// Unwraps a successful [Result], failing the test on an error.
-T _value<T>(Result<T, AppFailure> result) =>
-    result.getOrElse(() => throw StateError('unexpected failure: '
-        '${result.errorOrNull}'));
+T _value<T>(Result<T, AppFailure> result) => result.getOrElse(
+  () => throw StateError(
+    'unexpected failure: '
+    '${result.errorOrNull}',
+  ),
+);
 
 AuthToken _token(String access, int? expiresAt) => AuthToken.fromTrusted(
   accessToken: access,
@@ -504,8 +508,10 @@ class MemorySessions implements SessionStorePort {
   final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async =>
-      _sessions[snapshot.metadata.id] = snapshot;
+  Future<void> save(
+    SessionSnapshot snapshot, {
+    required ZfaContext ctx,
+  }) async => _sessions[snapshot.metadata.id] = snapshot;
 
   @override
   Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>

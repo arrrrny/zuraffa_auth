@@ -58,25 +58,18 @@ plumbing, credential-stream wiring) is documented in its
 
 ## Developing from a fresh clone
 
-The member pubspecs carry dev-only `dependency_overrides` that point the
-family siblings (`zuraffa_core`, `zuraffa_session`) at checkouts sitting side by
-side on the maintainer machine. On any machine without them — a fresh clone
-or a CI runner — strip those two stanzas once before `pub get`, `analyze`,
-`test`, or a `publish --dry-run`:
+The repository is one Dart workspace: the root `pubspec.yaml` lists every
+member, so a fresh clone resolves the whole family in one step and no
+committed `dependency_overrides` remain (#30):
 
 ```bash
-./scripts/strip_fleet_overrides.sh
-# pure-Dart members resolve with the dart toolchain:
-for d in packages/zuraffa_auth packages/zuraffa_auth_platform_interface \
-         packages/zuraffa_auth_android packages/zuraffa_auth_ios \
-         packages/zuraffa_auth_macos; do (cd "$d" && dart pub get --no-example); done
-# the Flutter member and the example app need the Flutter SDK:
+dart pub get                       # the pure-Dart members
 (cd packages/zuraffa_auth_firebase && flutter pub get)
 (cd packages/zuraffa_auth/example && flutter pub get)
 ```
 
-The strip is idempotent and touches only the two out-of-repo stanzas; the
-in-repo dev overrides and the fleet `xml` pin stay
+`scripts/strip_fleet_overrides.sh` stays idempotent for older branches that
+still carry the two out-of-repo sibling stanzas; on this tree it is a no-op
 ([PUBLISH.md](PUBLISH.md), [#22](https://github.com/arrrrny/zuraffa_auth/issues/22)).
 
 ## Adoption status

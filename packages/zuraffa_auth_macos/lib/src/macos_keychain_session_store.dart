@@ -20,7 +20,10 @@ class MacosKeychainSessionStore implements SessionStorePort {
 
   const MacosKeychainSessionStore({
     required this.channel,
-    this.context = const MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'),
+    this.context = const MacosAuthContext(
+      bundleId: 'unknown',
+      teamId: 'unknown',
+    ),
     this.dataProtection = true,
   });
 
@@ -68,7 +71,10 @@ class MacosKeychainSessionStore implements SessionStorePort {
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
-      final session = await load(name.substring(servicePrefix.length), ctx: ctx);
+      final session = await load(
+        name.substring(servicePrefix.length),
+        ctx: ctx,
+      );
       if (session != null) sessions.add(session);
     }
     return sessions;

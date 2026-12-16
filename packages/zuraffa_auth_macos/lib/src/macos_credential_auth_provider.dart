@@ -19,7 +19,10 @@ class MacosCredentialAuthProvider implements AuthProvider {
 
   const MacosCredentialAuthProvider({
     required this.channel,
-    this.context = const MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'),
+    this.context = const MacosAuthContext(
+      bundleId: 'unknown',
+      teamId: 'unknown',
+    ),
     this.dataProtection = true,
     this.id = defaultId,
   });

@@ -31,32 +31,20 @@
 
 ## Fresh clone / CI setup (#22)
 
-The member pubspecs' `dependency_overrides` resolve the family siblings to
-sibling checkouts (`../../../zuraffa`, `../../../zuraffa_session`) that exist
-only side by side on the maintainer machine, and the fleet tooling
-(`../zuraffa/scripts/update_fleet.sh`) regenerates those blocks on every fleet
-bump — the committed stanzas are dev-only, and a pubspec edit here is not
-durable. On any machine without the siblings (a fresh clone or a CI runner),
-strip only those two stanzas before `pub get` / `analyze` / `test` /
-`publish --dry-run`:
-
-```bash
-./scripts/strip_fleet_overrides.sh
-```
-
-The strip is the blessed CI/dev-clone setup: idempotent, safe to run from
-anywhere, and it keeps the in-repo dev overrides (`path: ../zuraffa_auth`,
-`path: ../zuraffa_auth_platform_interface`) and the fleet `xml` pin that the per-member
-package-hygiene tests pin. `.github/workflows/test.yml` runs it before every
-member job, and the fresh-clone hygiene test in
-`packages/zuraffa_auth_platform_interface` pins its behavior. The example app resolves
-after the strip too, but needs the Flutter SDK (`flutter pub get` in
-`packages/zuraffa_auth/example`).
+The repository is one Dart workspace: the root `pubspec.yaml` lists every
+member, so a fresh clone resolves with `dart pub get` at the root (plus
+`flutter pub get` in `packages/zuraffa_auth_firebase` and
+`packages/zuraffa_auth/example`) and no committed `dependency_overrides`
+remain (#30). `scripts/strip_fleet_overrides.sh` stays idempotent for older
+branches that still carry the two out-of-repo sibling stanzas
+(`../../../zuraffa`, `../../../zuraffa_session`); on this tree it is a no-op.
+The fresh-clone hygiene test in
+`packages/zuraffa_auth_platform_interface` pins its behavior.
 
 ## Notes
 
 - `zikzak`-style sibling path overrides never need converting: pub ignores `dependency_overrides` when publishing.
-- The example apps resolve siblings through their own `dependency_overrides` and are never published.
+- The example app is a workspace member and is never published.
 - The out-of-repo sibling stanzas are dev-only (#22): strip them on machines without the sibling checkouts — see "Fresh clone / CI setup" above.
 
 ---

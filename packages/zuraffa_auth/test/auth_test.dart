@@ -198,9 +198,12 @@ void main() {
 }
 
 /// Unwraps a successful [Result], failing the test on an error.
-T _value<T>(Result<T, AppFailure> result) =>
-    result.getOrElse(() => throw StateError('unexpected failure: '
-        '${result.errorOrNull}'));
+T _value<T>(Result<T, AppFailure> result) => result.getOrElse(
+  () => throw StateError(
+    'unexpected failure: '
+    '${result.errorOrNull}',
+  ),
+);
 
 /// A deterministic password provider for tests.
 class FakePasswordProvider extends AuthProvider {
