@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:test/test.dart';
@@ -173,6 +174,28 @@ void main() {
       // The refresher adopted the session's token instead of minting from
       // the token it held from the previous refresh.
       expect(provider.lastRefreshToken, 'access-1');
+    });
+
+    test('U6d: a mint settling after signOut is forgotten, never '
+        'resurrecting the signed-out session', () async {
+      _value(await auth.signIn('kimi', _creds(), context));
+      provider.refreshedToken = _token('access-2', 1_500_000);
+      final gate = Completer<void>();
+      provider.refreshGate = gate;
+
+      // The mint is in flight when the user signs out: it re-adds its bundle
+      // to the map _forgetTokens just cleared, so pruning against the (now
+      // empty) refresher set must drop it instead of handing it back and
+      // re-persisting a session after sign-out.
+      final refresh = auth.refreshNow(context);
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+      _value(await auth.signOut(context));
+
+      gate.complete();
+      final result = await refresh;
+
+      expect(result.isErr, isTrue);
+      expect(await store.listAll(ctx: context), isEmpty);
     });
   });
 
@@ -521,6 +544,10 @@ class FakeAuthProvider extends AuthProvider {
   /// Optional delay inside `refresh`, so concurrent callers overlap.
   Duration refreshDelay = Duration.zero;
 
+  /// When set, `refresh` waits for it, so a test controls exactly when a
+  /// mint settles.
+  Completer<void>? refreshGate;
+
   @override
   Future<Result<AuthResult, AppFailure>> signIn(
     AuthCredentials credentials,
@@ -534,6 +561,8 @@ class FakeAuthProvider extends AuthProvider {
   ) async {
     refreshCalls += 1;
     lastRefreshToken = token.accessToken;
+    final gate = refreshGate;
+    if (gate != null) await gate.future;
     if (refreshDelay > Duration.zero) await Future<void>.delayed(refreshDelay);
     final error = refreshError;
     if (error != null) return Err(error);
