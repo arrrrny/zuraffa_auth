@@ -8,7 +8,7 @@
 - **Packages** (in publish order — the app package first, then the platform core
   it and the adapters depend on, then the federated adapters):
 1. `zuraffa_auth`
-2. `zuraffa_auth_platform`
+2. `zuraffa_auth_platform_interface`
 3. `zuraffa_auth_android`
 4. `zuraffa_auth_ios`
 5. `zuraffa_auth_macos`
@@ -46,10 +46,10 @@ strip only those two stanzas before `pub get` / `analyze` / `test` /
 
 The strip is the blessed CI/dev-clone setup: idempotent, safe to run from
 anywhere, and it keeps the in-repo dev overrides (`path: ../zuraffa_auth`,
-`path: ../zuraffa_auth_platform`) and the fleet `xml` pin that the per-member
+`path: ../zuraffa_auth_platform_interface`) and the fleet `xml` pin that the per-member
 package-hygiene tests pin. `.github/workflows/test.yml` runs it before every
 member job, and the fresh-clone hygiene test in
-`packages/zuraffa_auth_platform` pins its behavior. The example app resolves
+`packages/zuraffa_auth_platform_interface` pins its behavior. The example app resolves
 after the strip too, but needs the Flutter SDK (`flutter pub get` in
 `packages/zuraffa_auth/example`).
 

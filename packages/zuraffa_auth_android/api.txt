@@ -1,7 +1,7 @@
 environment:
   sdk: ^3.11.0
 dependencies:
-  zuraffa_auth_platform: ^8.0.0-dev.33
+  zuraffa_auth_platform_interface: ^8.0.0-dev.33
 package:zuraffa_auth_android/zuraffa_auth_android.dart:
   AndroidAuthChannel (class extends Object):
     recoverableCodes (static const getter: Set<String> = {'user_cancelled', 'api_unavailable', 'timeout'})

@@ -1,6 +1,6 @@
 environment:
   sdk: ^3.11.0
-package:zuraffa_auth_platform/zuraffa_auth_platform.dart:
+package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart:
   PlatformAuthEnvelope (class extends Object):
     new (const constructor: PlatformAuthEnvelope Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, AppFailure? Function(String, String)? mapNativeError, required String provider, Duration timeout = Duration(seconds: 30)}))
     invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))

@@ -223,7 +223,7 @@ void main() {
 
     test('the default window is 30 seconds', () {
       expect(
-        MacosAuthChannel(invoke: (_, __) async => null).timeout,
+        MacosAuthChannel(invoke: (_, _) async => null).timeout,
         const Duration(seconds: 30),
       );
     });
@@ -420,7 +420,7 @@ void main() {
 
   group('U10: composition root (FR-010)', () {
     test('the adapter wires provider and store by constructor injection', () {
-      final channel = MacosAuthChannel(invoke: (_, __) async => null);
+      final channel = MacosAuthChannel(invoke: (_, _) async => null);
       final provider = MacosCredentialAuthProvider(channel: channel);
       expect(provider.id, 'macos-authorization');
       expect(provider.kind, AuthProviderKind.biometric);
@@ -594,14 +594,14 @@ void main() {
       final pubspec = File('pubspec.yaml').readAsStringSync();
       final app = File('../zuraffa_auth/pubspec.yaml').readAsStringSync();
       final platform =
-          File('../zuraffa_auth_platform/pubspec.yaml').readAsStringSync();
+          File('../zuraffa_auth_platform_interface/pubspec.yaml').readAsStringSync();
       // The federated siblings publish as hosted packages; the local
       // path override resolves the app-facing package for development.
       expect(pubspec.contains('path: ../zuraffa_auth'), isTrue);
       // In-family constraints track the app and platform core versions.
       expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
       expect(
-          constraintOf(pubspec, 'zuraffa_auth_platform'), '^${versionOf(platform)}');
+          constraintOf(pubspec, 'zuraffa_auth_platform_interface'), '^${versionOf(platform)}');
       // Platform-core constraints ride along with the app package's own.
       expect(constraintOf(pubspec, 'zuraffa'), constraintOf(app, 'zuraffa'));
       expect(constraintOf(pubspec, 'zuraffa_session'),

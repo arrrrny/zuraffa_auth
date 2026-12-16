@@ -10,7 +10,7 @@ persistence via zuraffa_session.
 | Package | Description |
 | --- | --- |
 | [`packages/zuraffa_auth`](packages/zuraffa_auth/) | App-facing package: `AuthService`, `AuthProvider` port, session restore + auto-refresh, the Firebase provider's pure-Dart core |
-| [`packages/zuraffa_auth_platform`](packages/zuraffa_auth_platform/) | Shared channel-envelope core for the adapters: decode, typed-error plumbing, timeout policy |
+| [`packages/zuraffa_auth_platform_interface`](packages/zuraffa_auth_platform_interface/) | Shared channel-envelope core for the adapters: decode, typed-error plumbing, timeout policy |
 | [`packages/zuraffa_auth_android`](packages/zuraffa_auth_android/) | Android adapter (Credential-Manager-shaped provider + encrypted session store) |
 | [`packages/zuraffa_auth_ios`](packages/zuraffa_auth_ios/) | iOS adapter (Apple-authorization provider + Keychain store) |
 | [`packages/zuraffa_auth_macos`](packages/zuraffa_auth_macos/) | macOS adapter (local-authorization provider + partition-scoped Keychain store) |
@@ -21,13 +21,13 @@ persistence via zuraffa_session.
 | Package | Android | iOS | macOS | Pure Dart host |
 | --- | --- | --- | --- | --- |
 | `zuraffa_auth` | ✅ via adapter | ✅ via adapter | ✅ via adapter | ✅ |
-| `zuraffa_auth_platform` | ✅ | ✅ | ✅ | ✅ |
+| `zuraffa_auth_platform_interface` | ✅ | ✅ | ✅ | ✅ |
 | `zuraffa_auth_android` | ✅ | — | — | — |
 | `zuraffa_auth_ios` | — | ✅ | — | — |
 | `zuraffa_auth_macos` | — | — | ✅ | — |
 | `zuraffa_auth_firebase` | ✅ | ✅ | ✅ | — |
 
-`zuraffa_auth` and `zuraffa_auth_platform` are pure Dart and run anywhere
+`zuraffa_auth` and `zuraffa_auth_platform_interface` are pure Dart and run anywhere
 Dart does; the adapters inject the platform channel, so shipping auth on a
 platform means adding that platform's adapter next to the app-facing
 package. `zuraffa_auth_firebase` is a Flutter package — its sign-in core is
@@ -67,7 +67,7 @@ or a CI runner — strip those two stanzas once before `pub get`, `analyze`,
 ```bash
 ./scripts/strip_fleet_overrides.sh
 # pure-Dart members resolve with the dart toolchain:
-for d in packages/zuraffa_auth packages/zuraffa_auth_platform \
+for d in packages/zuraffa_auth packages/zuraffa_auth_platform_interface \
          packages/zuraffa_auth_android packages/zuraffa_auth_ios \
          packages/zuraffa_auth_macos; do (cd "$d" && dart pub get --no-example); done
 # the Flutter member and the example app need the Flutter SDK:

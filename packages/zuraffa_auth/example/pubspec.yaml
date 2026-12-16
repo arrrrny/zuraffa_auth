@@ -2,6 +2,7 @@ name: zuraffa_auth_example
 description: "Demonstrates every zuraffa_auth operation end to end on android, ios and macos."
 publish_to: 'none'
 version: 8.0.0-dev.33
+resolution: workspace
 
 environment:
   sdk: ^3.13.2
@@ -12,6 +13,10 @@ dependencies:
   zuraffa_core: ^8.0.0-dev.33
   zuraffa_auth:
     path: ../
+  # The app-facing package depends on the platform contract; the example is
+  # outside the workspace, so it resolves that member by path too.
+  zuraffa_auth_platform_interface:
+    path: ../../zuraffa_auth_platform_interface
 
 dev_dependencies:
   flutter_test:
@@ -20,11 +25,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-# Fleet-wide xml policy: pin the override to the latest xml so graphs that
-# still transitively pull the abandoned minio (xml 6.x) resolve cleanly.
-dependency_overrides:
-  xml: 7.1.0
-
-
 

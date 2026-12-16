@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'android_auth_exception.dart';

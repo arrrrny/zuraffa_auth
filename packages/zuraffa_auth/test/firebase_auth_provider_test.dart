@@ -509,9 +509,9 @@ Map<String, Object?> _payload({
 }) => {
   'uid': uid,
   'idToken': idToken,
-  if (email != null) 'email': email,
-  if (displayName != null) 'displayName': displayName,
-  if (expiresAt != null) 'expiresAt': expiresAt,
+  'email': ?email,
+  'displayName': ?displayName,
+  'expiresAt': ?expiresAt,
 };
 
 AuthToken _token({required String accessToken}) =>

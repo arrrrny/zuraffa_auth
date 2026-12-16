@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:test/test.dart';
 
-import 'package:zuraffa_auth_platform/src/platform_auth_envelope.dart';
+import 'package:zuraffa_auth_platform_interface/src/platform_auth_envelope.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The android-style taxonomy table (a pure data set — FR-004).
@@ -24,7 +24,7 @@ PlatformAuthEnvelope _envelope({
   PlatformErrorMapper? mapNativeError,
   Duration timeout = const Duration(seconds: 30),
 }) => PlatformAuthEnvelope(
-  invoke: handler ?? (_, __) async => null,
+  invoke: handler ?? (_, _) async => null,
   provider: 'android',
   timeout: timeout,
   mapNativeError: mapNativeError ?? _androidMapper,

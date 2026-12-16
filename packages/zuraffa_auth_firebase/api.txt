@@ -2,7 +2,7 @@ environment:
   flutter: >=3.35.0
   sdk: ^3.11.0
 dependencies:
-  zuraffa_auth_platform: ^8.0.0-dev.33
+  zuraffa_auth_platform_interface: ^8.0.0-dev.33
 package:zuraffa_auth_firebase/zuraffa_auth_firebase.dart:
   CredentialStreamProvider (class extends Object, abstract):
     new (constructor: CredentialStreamProvider Function())
