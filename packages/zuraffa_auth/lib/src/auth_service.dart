@@ -46,6 +46,17 @@ class AuthService {
   /// a corrupt payload) that must not block sign-out. Null by default.
   final void Function(Object error, StackTrace stackTrace)? onBestEffortFailure;
 
+  /// Single-flight refresh per provider (zuraffa_core#346): concurrent
+  /// refreshes of one session join a single provider mint instead of rotating
+  /// the refresh token twice.
+  final Map<String, ZfaTokenRefresher> _refreshers = {};
+
+  /// The full bundle behind every access token this service saw - the
+  /// session's own, and each successful mint's. [ZfaTokenRefresher] shares
+  /// only the access-token string across joined callers, so this recovers the
+  /// bundle they all answer and hands the mint the exact stale token it names.
+  final Map<String, AuthToken> _knownTokens = {};
+
   AuthService({
     Iterable<AuthProvider> providers = const [],
     SessionStorePort? sessions,
@@ -195,12 +206,46 @@ class AuthService {
     if (provider == null) {
       return Err(AuthFailures.unknownProvider(providerId));
     }
-    final freshToken = await provider.refresh(session.token, context);
-    final token = freshToken.valueOrNull;
-    if (token == null) {
-      return Err(freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId));
+    final refresher = _refresherFor(session, context);
+    final minted = await refresher.refresh();
+    switch (minted) {
+      case Err<String, AppFailure>(:final failure):
+        return Err(failure);
+      case Ok<String, AppFailure>(:final value):
+        final token = _knownTokens[value];
+        if (token == null) return Err(AuthFailures.refreshFailed(providerId));
+        return Ok(session.copyWith(token: token, updatedAt: now()));
     }
-    return Ok(session.copyWith(token: token, updatedAt: now()));
+  }
+
+  /// The single-flight refresher for [session]'s provider, created on first
+  /// use and re-seeded whenever the held token is not the session's.
+  ZfaTokenRefresher _refresherFor(AuthSession session, ZfaContext context) {
+    final providerId = session.identity.id;
+    final provider = providers[providerId]!;
+    _knownTokens[session.token.accessToken] = session.token;
+    final existing = _refreshers[providerId];
+    if (existing != null) {
+      if (existing.currentToken != session.token.accessToken) {
+        existing.adopt(session.token.accessToken);
+      }
+      return existing;
+    }
+    return _refreshers[providerId] = ZfaTokenRefresher(
+      initialToken: session.token.accessToken,
+      mint: (staleToken) async {
+        final stale = _knownTokens[staleToken] ?? session.token;
+        final result = await provider.refresh(stale, context);
+        final token = result.valueOrNull;
+        if (token == null) {
+          return Err(
+            result.errorOrNull ?? AuthFailures.refreshFailed(providerId),
+          );
+        }
+        _knownTokens[token.accessToken] = token;
+        return Ok(token.accessToken);
+      },
+    );
   }
 
   Future<Result<AuthSession?, AppFailure>> _loadRaw(

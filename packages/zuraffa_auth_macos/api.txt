@@ -1,14 +1,14 @@
 environment:
   sdk: ^3.11.0
-dependencies:
-  zuraffa_auth_platform: ^8.0.0-dev.33
 package:zuraffa_auth_macos/zuraffa_auth_macos.dart:
-  MacosAuthChannel (class extends Object):
+  MacosAuthChannel (class extends Object implements AuthPlatformPort):
     recoverableCodes (static const getter: Set<String> = {'user_cancelled', 'interaction_not_allowed', 'timeout'})
+    registerWith (static method: void Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, Duration timeout = Duration(seconds: 30)}))
     new (const constructor: MacosAuthChannel Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, Duration timeout = Duration(seconds: 30)}))
     invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
     timeout (getter: Duration)
     call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+    dispose (method: Future<void> Function())
   MacosAuthContext (class extends Object):
     new (const constructor: MacosAuthContext Function({required String bundleId, required String teamId}))
     bundleId (getter: String)
@@ -41,6 +41,15 @@ package:zuraffa_auth_macos/zuraffa_auth_macos.dart:
     listAll (method: Future<List<SessionSnapshot>> Function({required ZfaContext ctx}))
     load (method: Future<SessionSnapshot?> Function(String, {required ZfaContext ctx}))
     save (method: Future<void> Function(SessionSnapshot, {required ZfaContext ctx}))
+  MacosSecureCredentialService (class extends Object implements SecureCredentialService):
+    servicePrefix (static const getter: String = 'zuraffa-auth.credential.')
+    new (const constructor: MacosSecureCredentialService Function({required MacosAuthChannel channel, MacosAuthContext context = MacosAuthContext(bundleId: 'unknown', teamId: 'unknown'), bool dataProtection = true}))
+    channel (getter: MacosAuthChannel)
+    context (getter: MacosAuthContext)
+    dataProtection (getter: bool)
+    delete (method: Future<Result<void, AppFailure>> Function(String))
+    read (method: Future<Result<String?, AppFailure>> Function(String))
+    write (method: Future<Result<void, AppFailure>> Function(String, String))
 dart:async:
   Future (referenced)
   FutureOr (referenced)
@@ -53,20 +62,24 @@ dart:core:
   Set (referenced)
   String (referenced)
   bool (referenced)
-package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.33):
+package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.44):
   AuthToken (referenced)
-package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.33):
+package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.44):
   AuthProviderKind (referenced)
-package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.33):
+package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.44):
   AuthCredentials (referenced)
   AuthProvider (referenced)
   AuthResult (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.33):
+package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.44):
+  AuthPlatformPort (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.44):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.44):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.44):
   Result (referenced)
+package:zuraffa_core/src/runtime/service/zfa_services.dart (^8.0.0-dev.44):
+  SecureCredentialService (referenced)
 package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.2):
   SessionSnapshot (referenced)
 package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.2):

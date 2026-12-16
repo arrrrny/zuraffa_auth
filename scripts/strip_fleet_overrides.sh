@@ -20,7 +20,7 @@
 #
 # Only stanzas whose path climbs at least three levels are removed; the
 # in-repo dev overrides (`path: ../zuraffa_auth`,
-# `path: ../zuraffa_auth_platform`) and the fleet `xml` pin stay — the
+# `path: ../zuraffa_auth_platform_interface`) and the fleet `xml` pin stay — the
 # per-member package-hygiene tests pin the in-repo paths, and pub drops
 # whatever overrides remain from the published graph anyway. Idempotent:
 # safe to run repeatedly, a no-op once the stanzas are gone.

@@ -6,4 +6,5 @@ export 'src/android_auth_channel.dart';
 export 'src/android_auth_context.dart';
 export 'src/android_auth_exception.dart';
 export 'src/android_credential_auth_provider.dart';
+export 'src/android_secure_credential_service.dart';
 export 'src/android_secure_session_store.dart';

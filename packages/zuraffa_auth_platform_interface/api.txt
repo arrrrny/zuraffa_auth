@@ -1,6 +1,9 @@
 environment:
   sdk: ^3.11.0
-package:zuraffa_auth_platform/zuraffa_auth_platform.dart:
+package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart:
+  authPlatform (static getter: ZfaPlatformPortRegistry<AuthPlatformPort>)
+  AuthPlatformPort (class extends Object implements ZfaPlatformPort, abstract, interface):
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
   PlatformAuthEnvelope (class extends Object):
     new (const constructor: PlatformAuthEnvelope Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, AppFailure? Function(String, String)? mapNativeError, required String provider, Duration timeout = Duration(seconds: 30)}))
     invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
@@ -8,6 +11,10 @@ package:zuraffa_auth_platform/zuraffa_auth_platform.dart:
     provider (getter: String)
     timeout (getter: Duration)
     call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+  UnimplementedAuthPlatform (class extends Object implements AuthPlatformPort, final):
+    new (const constructor: UnimplementedAuthPlatform Function())
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>))
+    dispose (method: Future<void> Function())
   ChannelInvoke (type alias for FutureOr<Object?> Function(String, Map<String, Object?>))
   ChannelListen (type alias for Stream<Object?> Function(String, Map<String, Object?>))
   PlatformErrorMapper (type alias for AppFailure? Function(String, String))
@@ -20,7 +27,10 @@ dart:core:
   Map (referenced)
   Object (referenced)
   String (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.44):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.33):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.44):
   Result (referenced)
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.44):
+  ZfaPlatformPort (referenced)
+  ZfaPlatformPortRegistry (referenced)

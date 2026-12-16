@@ -13,7 +13,7 @@ import 'package:test/test.dart';
 /// CI/dev-clone setup (PUBLISH.md, #22) is to strip ONLY those two stanzas
 /// with `scripts/strip_fleet_overrides.sh` before `pub get` / `analyze` /
 /// `test` / `publish --dry-run`; the in-repo dev overrides
-/// (`path: ../zuraffa_auth`, `path: ../zuraffa_auth_platform`) and the fleet
+/// (`path: ../zuraffa_auth`, `path: ../zuraffa_auth_platform_interface`) and the fleet
 /// `xml` pin stay — the per-member package-hygiene tests pin the in-repo
 /// paths.
 ///
@@ -126,7 +126,7 @@ void main() {
       pubspecRels,
       containsAll(<String>[
         'packages/zuraffa_auth/pubspec.yaml',
-        'packages/zuraffa_auth_platform/pubspec.yaml',
+        'packages/zuraffa_auth_platform_interface/pubspec.yaml',
         'packages/zuraffa_auth_android/pubspec.yaml',
         'packages/zuraffa_auth_ios/pubspec.yaml',
         'packages/zuraffa_auth_macos/pubspec.yaml',

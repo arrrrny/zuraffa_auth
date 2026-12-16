@@ -1,3 +1,7 @@
+## 8.0.0-dev.44 - 2026-12-16
+
+Federated workspace release (issue #32): the six packages are one Dart pub workspace (root `pubspec.yaml`, every member `resolution: workspace`) with no committed `dependency_overrides`, and `zuraffa_auth_platform` is renamed `zuraffa_auth_platform_interface`. Every member rides `zuraffa_core ^8.0.0-dev.44`. The platform interface now exposes `AuthPlatformPort` over `ZfaPlatformPort` with a `ZfaPlatformPortRegistry` slot, and each adapter channel registers itself into it. `AuthService` refreshes tokens single-flight through `ZfaTokenRefresher` (concurrent 401s share one mint), and the Android/iOS/macOS adapters implement `SecureCredentialService` over Keystore and Keychain.
+
 ## 8.0.0-dev.33 - 2026-12-13
 
 Zuraffa v8 migration (issue #28): every member builds on `zuraffa_core ^8.0.0-dev.33` and `zuraffa_session` v8, entities are regenerated from `zorphy 3.7.0` v3 archetypes, and `get_it` plus the v7 `package:zuraffa` dependency are gone. `AuthModule implements ZfaModule` (id `zuraffa_auth`, `dependsOn {'zuraffa_session'}`) replaces the per-adapter `register.dart` DI roots; every port returns `Result<T, AppFailure>` with a trailing `ZfaContext`, and adapters normalize their native errors into typed `AppFailure`s. The session surface is re-exported through a narrow v8 compatibility layer because the `zuraffa_session 8.0.0-dev.2` barrel still carries a v7 datasource and generated entities that do not compile against the current stack.

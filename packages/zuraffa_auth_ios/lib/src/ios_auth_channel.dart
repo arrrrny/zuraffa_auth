@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:zuraffa_auth_platform/zuraffa_auth_platform.dart';
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'ios_auth_exception.dart';
 
 /// The iOS channel: the shared [PlatformAuthEnvelope] machinery with the iOS
 /// taxonomy as a pure data set.
-class IosAuthChannel {
+class IosAuthChannel implements AuthPlatformPort {
   /// Native codes that map recoverable; everything else (including
   /// `keychain_unavailable` and unknown codes) is non-recoverable, preserved
   /// verbatim. `no_credentials` maps in the core to `invalid_credentials`.
@@ -25,6 +25,7 @@ class IosAuthChannel {
     this.timeout = const Duration(seconds: 30),
   });
 
+  @override
   Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
@@ -41,4 +42,15 @@ class IosAuthChannel {
         message,
         recoverable: recoverableCodes.contains(code),
       ).toFailure();
+
+  /// Installs this adapter as the process-wide [authPlatform] port.
+  static void registerWith({
+    required ChannelInvoke invoke,
+    Duration timeout = const Duration(seconds: 30),
+  }) {
+    authPlatform.register(IosAuthChannel(invoke: invoke, timeout: timeout));
+  }
+
+  @override
+  Future<void> dispose() async {}
 }
