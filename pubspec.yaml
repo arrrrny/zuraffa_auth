@@ -6,7 +6,7 @@ publish_to: none
 version: 8.0.0-dev.44
 
 environment:
-  sdk: ^3.14.0
+  sdk: ^3.13.0
 
 workspace:
   - packages/zuraffa_auth
