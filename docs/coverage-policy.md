@@ -7,8 +7,10 @@ package's own `lib/`, so there is nothing to measure from the workspace root.
 
 ## The rule
 
-- Every member under `packages/` has exactly one line in `coverage-floor.txt`:
-  a numeric floor, or `exempt` with a reason.
+- Every workspace member (the root `pubspec.yaml` `workspace:` list, nested
+  members included) has exactly one line in `coverage-floor.txt`: a numeric
+  floor, or `exempt` with a reason. Members are keyed by their path under
+  `packages/` (`zuraffa_auth`, `zuraffa_auth/example`).
 - A floor is the member's measured percentage **truncated** to two decimals.
   `zci coverage` compares hundredths by flooring both sides, so the truncated
   floor passes on the run that produced it.
@@ -31,6 +33,7 @@ Measured on linux_x64 with Dart 3.14.0 / Flutter 3.50.1, one
 | `zuraffa_auth_ios` | 128/142 = 90.14% | 90.14 |
 | `zuraffa_auth_macos` | 132/146 = 90.41% | 90.41 |
 | `zuraffa_auth_firebase` | not measurable by `zci coverage` | exempt |
+| `zuraffa_auth/example` | not measured (demo app) | exempt |
 
 ## Why the Flutter member is exempt
 
@@ -50,3 +53,12 @@ a bespoke lcov reader. Its suite still runs in the workspace `Test` step
 (`zci workspace test` runs `flutter test` for Flutter members), so the member
 is tested, just not coverage-gated. Lift the exemption when `zci coverage`
 gains a Flutter test runner.
+
+## Why the example app is exempt
+
+`packages/zuraffa_auth/example` is a `publish_to: none` Flutter demo, not a
+fleet member: `test.yml` excludes it from member CI (`pub get --no-example`,
+`analyze lib test`). It is still a workspace member (the root `workspace:` list
+includes it), so the gate accounts for it with an `exempt` line rather than
+leaving it silently ungated. Its widget test cannot run under `dart test`
+either (Flutter), so `zci coverage` could not measure it.

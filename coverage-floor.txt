@@ -14,3 +14,4 @@ zuraffa_auth_android 89.34
 zuraffa_auth_ios 90.14
 zuraffa_auth_macos 90.41
 zuraffa_auth_firebase exempt # Flutter member: `zci coverage` runs `dart test`, which cannot load dart:ui
+zuraffa_auth/example exempt # Flutter demo app (publish_to:none), not a fleet member; `dart test` cannot load dart:ui
