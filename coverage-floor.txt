@@ -1,0 +1,16 @@
+# Per-member line-coverage floors for the zuraffa_auth workspace.
+#
+# Policy and the measured record: docs/coverage-policy.md.
+# Format: <workspace member> <floor|exempt> [# reason]
+#
+# A floor is the member's measured percentage TRUNCATED to two decimals (zci
+# compares hundredths by flooring both sides), so it passes on the run that
+# produced it. A floor only ever moves UP: raise it from a fresh measurement on
+# the platform that enforces it (linux, as ubuntu-latest does in CI), never
+# lower it to make a red run green.
+zuraffa_auth_platform_interface 38.96
+zuraffa_auth 88.94
+zuraffa_auth_android 89.34
+zuraffa_auth_ios 90.14
+zuraffa_auth_macos 90.41
+zuraffa_auth_firebase exempt # Flutter member: `zci coverage` runs `dart test`, which cannot load dart:ui
