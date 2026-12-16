@@ -1,4 +1,3 @@
-import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'auth_service.dart';
@@ -67,10 +66,5 @@ class AuthModule extends ZfaModule {
   @override
   Future<void> stop() async {
     _service = null;
-    // The federated platform contract is a resource: release it with the
-    // module, exactly like the generated ZuraffaAuthModule does. Reset (not
-    // dispose-in-place) so the registry forgets the released port instead of
-    // serving a dead one to every later read.
-    await ZuraffaAuthPlatform.resetForTesting();
   }
 }

@@ -33,7 +33,7 @@ platform means adding that platform's adapter next to the app-facing
 package. `zuraffa_auth_firebase` is a Flutter package — its sign-in core is
 pure Dart, but it carries the plugin plumbing and runs where Firebase does.
 
-## Install (fleet 8.0.0-dev.33)
+## Install (fleet 8.0.0-dev.44)
 
 The zuraffa family ships mono-version: every member carries the same
 version number and in-family constraints move together on each fleet bump
@@ -42,14 +42,14 @@ never publish a member on its own.
 
 ```yaml
 dependencies:
-  zuraffa_auth: ^8.0.0-dev.33
+  zuraffa_auth: ^8.0.0-dev.44
   # add the adapter(s) for the platforms you ship:
-  zuraffa_auth_android: ^8.0.0-dev.33
-  zuraffa_auth_ios: ^8.0.0-dev.33
-  zuraffa_auth_macos: ^8.0.0-dev.33
+  zuraffa_auth_android: ^8.0.0-dev.44
+  zuraffa_auth_ios: ^8.0.0-dev.44
+  zuraffa_auth_macos: ^8.0.0-dev.44
   # or the Firebase adapter — it pulls firebase_auth/google_sign_in/
   # sign_in_with_apple so the app never imports them directly:
-  zuraffa_auth_firebase: ^8.0.0-dev.33
+  zuraffa_auth_firebase: ^8.0.0-dev.44
 ```
 
 The Firebase adapter's real-project setup (Firebase project, Google/Apple
@@ -58,18 +58,21 @@ plumbing, credential-stream wiring) is documented in its
 
 ## Developing from a fresh clone
 
-The repository is one Dart workspace: the root `pubspec.yaml` lists every
-member, so a fresh clone resolves the whole family in one step and no
-committed `dependency_overrides` remain (#30):
+The packages form one Dart pub workspace: the root `pubspec.yaml` lists every
+member and each member declares `resolution: workspace`, so the family
+resolves itself from this checkout with no committed
+`dependency_overrides` (#30, #32):
 
 ```bash
-dart pub get                       # the pure-Dart members
-(cd packages/zuraffa_auth_firebase && flutter pub get)
-(cd packages/zuraffa_auth/example && flutter pub get)
+dart pub get        # from the repo root: resolves every member at once
+# then run one member's slice, e.g.
+(cd packages/zuraffa_auth && dart test -j 2)
 ```
 
-`scripts/strip_fleet_overrides.sh` stays idempotent for older branches that
-still carry the two out-of-repo sibling stanzas; on this tree it is a no-op
+The Flutter SDK is required for the one Flutter member
+(`zuraffa_auth_firebase`) and the example app; `flutter pub get` at the root
+covers them. `scripts/strip_fleet_overrides.sh` is kept as a no-op guard for
+the fleet tooling that can re-add out-of-repo sibling stanzas
 ([PUBLISH.md](PUBLISH.md), [#22](https://github.com/arrrrny/zuraffa_auth/issues/22)).
 
 ## Adoption status

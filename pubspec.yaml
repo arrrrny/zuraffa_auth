@@ -1,7 +1,9 @@
 name: zuraffa_auth_workspace
-description: Federated Dart plugin zuraffa_auth with endorsed platform implementations.
+description: >-
+  Typed authentication for the Zuraffa ecosystem: one pure-Dart core, a
+  platform interface, and federated platform adapters.
 publish_to: none
-version: 8.0.0-dev.33
+version: 8.0.0-dev.44
 
 environment:
   sdk: ^3.14.0

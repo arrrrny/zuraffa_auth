@@ -2,31 +2,36 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'android_auth_channel.dart';
 
-/// The Android [SecureCredentialService]: secrets held by the Android
-/// Keystore-backed storage (the native embedder's encrypted store) through
-/// the injected [AndroidAuthChannel] (zuraffa_core#346).
+/// The Android Keystore-backed [SecureCredentialService]: one secret per
+/// [key], held in the platform's encrypted storage through the injected
+/// [AndroidAuthChannel].
 ///
-/// It is the credential half of the platform port the session store's
-/// encrypted storage already uses: every call is one `secure*` method, and a
-/// native or transport failure crosses back as a typed [AppFailure].
+/// Every call answers a typed [Result] instead of throwing across the
+/// protected-storage boundary (AGENTS.md rule 4): a missing entry is
+/// `Ok(null)`, a refused platform call is an `Err` carrying its
+/// [AppFailure].
 class AndroidSecureCredentialService implements SecureCredentialService {
-  /// The channel every credential call travels over.
+  /// The namespace this service owns in the shared secure store.
+  static const String keyPrefix = 'auth-credential:';
+
+  /// The channel the Keystore operations travel over.
   final AndroidAuthChannel channel;
 
   const AndroidSecureCredentialService({required this.channel});
 
   @override
   Future<Result<String?, AppFailure>> read(String key) async {
-    final result = await channel.call('secureRead', {'key': key});
-    if (result.isErr) return Err(result.errorOrNull!);
-    final value = result.valueOrNull?['value'];
-    return Ok(value is String ? value : null);
+    final result = await channel.call('secureRead', {'key': '$keyPrefix$key'});
+    return result.map((payload) {
+      final value = payload?['value'];
+      return value is String ? value : null;
+    });
   }
 
   @override
   Future<Result<void, AppFailure>> write(String key, String secret) async {
     final result = await channel.call('secureWrite', {
-      'key': key,
+      'key': '$keyPrefix$key',
       'value': secret,
     });
     if (result.isErr) return Err(result.errorOrNull!);
@@ -35,7 +40,9 @@ class AndroidSecureCredentialService implements SecureCredentialService {
 
   @override
   Future<Result<void, AppFailure>> delete(String key) async {
-    final result = await channel.call('secureDelete', {'key': key});
+    final result = await channel.call('secureDelete', {
+      'key': '$keyPrefix$key',
+    });
     if (result.isErr) return Err(result.errorOrNull!);
     return const Ok<void, AppFailure>(null);
   }

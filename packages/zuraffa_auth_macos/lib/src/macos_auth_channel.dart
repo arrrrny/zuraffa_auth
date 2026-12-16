@@ -7,7 +7,7 @@ import 'macos_auth_exception.dart';
 
 /// The macOS channel: the shared [PlatformAuthEnvelope] machinery with the
 /// macOS taxonomy as a pure data set.
-class MacosAuthChannel {
+class MacosAuthChannel implements AuthPlatformPort {
   /// Native codes that map recoverable; everything else (including
   /// `keychain_unavailable`, `entitlement_missing` and unknown codes) is
   /// non-recoverable, preserved verbatim. `no_credentials` maps in the core
@@ -26,6 +26,7 @@ class MacosAuthChannel {
     this.timeout = const Duration(seconds: 30),
   });
 
+  @override
   Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
@@ -42,4 +43,15 @@ class MacosAuthChannel {
         message,
         recoverable: recoverableCodes.contains(code),
       ).toFailure();
+
+  /// Installs this adapter as the process-wide [authPlatform] port.
+  static void registerWith({
+    required ChannelInvoke invoke,
+    Duration timeout = const Duration(seconds: 30),
+  }) {
+    authPlatform.register(MacosAuthChannel(invoke: invoke, timeout: timeout));
+  }
+
+  @override
+  Future<void> dispose() async {}
 }

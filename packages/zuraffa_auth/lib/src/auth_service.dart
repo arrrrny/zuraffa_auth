@@ -46,6 +46,17 @@ class AuthService {
   /// a corrupt payload) that must not block sign-out. Null by default.
   final void Function(Object error, StackTrace stackTrace)? onBestEffortFailure;
 
+  /// Single-flight refresh per provider (zuraffa_core#346): concurrent
+  /// refreshes of one session join a single provider mint instead of rotating
+  /// the refresh token twice.
+  final Map<String, ZfaTokenRefresher> _refreshers = {};
+
+  /// The full bundle behind every access token this service saw - the
+  /// session's own, and each successful mint's. [ZfaTokenRefresher] shares
+  /// only the access-token string across joined callers, so this recovers the
+  /// bundle they all answer and hands the mint the exact stale token it names.
+  final Map<String, AuthToken> _knownTokens = {};
+
   AuthService({
     Iterable<AuthProvider> providers = const [],
     SessionStorePort? sessions,
@@ -55,48 +66,6 @@ class AuthService {
   }) : providers = {for (final provider in providers) provider.id: provider},
        sessions = sessions ?? InMemorySessionStore(),
        now = now ?? _defaultClock;
-
-  // ── single-flight refresh (zuraffa_core#346) ────────────────────────
-
-  final Map<String, ZfaTokenRefresher> _refreshers = {};
-  final Map<String, ZfaContext> _refresherContexts = {};
-
-  /// The single-flight [ZfaTokenRefresher] for [providerId].
-  ///
-  /// Every refresh through the returned instance shares ONE in-flight mint,
-  /// so a burst of 401s refreshes the token once instead of stampeding the
-  /// refresh endpoint (and rotating the refresh token twice). Plug it into a
-  /// [TokenRefreshMiddleware] to retry an unauthenticated call once with the
-  /// fresh token; the latest [context] handed to this method is the one the
-  /// mint's session round-trip runs under.
-  ZfaTokenRefresher refresherFor(String providerId, ZfaContext context) {
-    _refresherContexts[providerId] = context;
-    return _refreshers.putIfAbsent(
-      providerId,
-      () => ZfaTokenRefresher(
-        mint: (String? staleToken) => _mintRefreshedToken(providerId),
-      ),
-    );
-  }
-
-  Future<Result<String, AppFailure>> _mintRefreshedToken(
-    String providerId,
-  ) async {
-    final context = _refresherContexts[providerId]!;
-    if (providers[providerId] == null) {
-      return Err(AuthFailures.unknownProvider(providerId));
-    }
-    final loaded = await _loadRaw(context);
-    if (loaded.isErr) return Err(loaded.errorOrNull!);
-    final session = loaded.valueOrNull;
-    if (session == null) return Err(AuthFailures.notSignedIn());
-    final refreshed = await _refresh(session, context);
-    final value = refreshed.valueOrNull;
-    if (value == null) return Err(refreshed.errorOrNull!);
-    final persisted = await _persist(value, context);
-    if (persisted.isErr) return Err(persisted.errorOrNull!);
-    return Ok(value.token.accessToken);
-  }
 
   // ── sign in / out ───────────────────────────────────────────────────
 
@@ -127,6 +96,7 @@ class AuthService {
     final loaded = await _loadRaw(context);
     final session = loaded.valueOrNull;
     if (session == null) {
+      _forgetTokens();
       // A failed load (corrupt payload or a store error) still leaves the
       // persisted payload behind: clear it best-effort so sign-out is not a
       // silent no-op.
@@ -149,6 +119,7 @@ class AuthService {
         onBestEffortFailure?.call(error, stackTrace);
       }
     }
+    _forgetTokens();
     try {
       await sessions.delete(sessionKey, ctx: context);
     } on Object catch (e) {
@@ -237,14 +208,70 @@ class AuthService {
     if (provider == null) {
       return Err(AuthFailures.unknownProvider(providerId));
     }
-    final freshToken = await provider.refresh(session.token, context);
-    final token = freshToken.valueOrNull;
-    if (token == null) {
-      return Err(
-        freshToken.errorOrNull ?? AuthFailures.refreshFailed(providerId),
-      );
+    final refresher = _refresherFor(session, context);
+    final minted = await refresher.refresh();
+    _pruneKnownTokens();
+    switch (minted) {
+      case Err<String, AppFailure>(:final failure):
+        return Err(failure);
+      case Ok<String, AppFailure>(:final value):
+        final token = _knownTokens[value];
+        if (token == null) return Err(AuthFailures.refreshFailed(providerId));
+        return Ok(session.copyWith(token: token, updatedAt: now()));
     }
-    return Ok(session.copyWith(token: token, updatedAt: now()));
+  }
+
+  /// The single-flight refresher for [session]'s provider, created on first
+  /// use and re-seeded whenever the held token is not the session's.
+  ZfaTokenRefresher _refresherFor(AuthSession session, ZfaContext context) {
+    final providerId = session.identity.id;
+    final provider = providers[providerId]!;
+    _knownTokens[session.token.accessToken] = session.token;
+    final existing = _refreshers[providerId];
+    if (existing != null) {
+      if (existing.currentToken != session.token.accessToken) {
+        existing.adopt(session.token.accessToken);
+      }
+      return existing;
+    }
+    return _refreshers[providerId] = ZfaTokenRefresher(
+      initialToken: session.token.accessToken,
+      mint: (staleToken) async {
+        // The refresher can outlive the session it was created from: on a
+        // cache miss read the session currently persisted, not the captured
+        // one, so the provider never sees a superseded token bundle.
+        final stale =
+            _knownTokens[staleToken] ??
+            (await _loadRaw(context)).valueOrNull?.token ??
+            session.token;
+        final result = await provider.refresh(stale, context);
+        final token = result.valueOrNull;
+        if (token == null) {
+          return Err(
+            result.errorOrNull ?? AuthFailures.refreshFailed(providerId),
+          );
+        }
+        _knownTokens[token.accessToken] = token;
+        return Ok(token.accessToken);
+      },
+    );
+  }
+
+  /// Keeps [_knownTokens] to the bundles the refreshers still hold: a
+  /// superseded mint is dropped as soon as its replacement settles.
+  void _pruneKnownTokens() {
+    final live = _refreshers.values
+        .map((refresher) => refresher.currentToken)
+        .whereType<String>()
+        .toSet();
+    _knownTokens.removeWhere((accessToken, _) => !live.contains(accessToken));
+  }
+
+  /// Drops every in-memory token bundle: sign-out must not leave refresh
+  /// tokens behind for the service's lifetime.
+  void _forgetTokens() {
+    _refreshers.clear();
+    _knownTokens.clear();
   }
 
   Future<Result<AuthSession?, AppFailure>> _loadRaw(ZfaContext context) async {

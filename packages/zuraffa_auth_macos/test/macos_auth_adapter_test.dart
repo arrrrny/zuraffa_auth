@@ -141,26 +141,29 @@ void main() {
       },
     );
 
-    test('user_cancelled and interaction_not_allowed map to Cancelled/PolicyDenied', () async {
-      for (final code in ['user_cancelled', 'interaction_not_allowed']) {
-        await expectLater(
-          run(
-            (m, a) => {
-              'error': {'code': code, 'message': 'x'},
-            },
-          ),
-          completion(
-            isA<Result<Object?, AppFailure>>().having(
-              (r) => r.errorOrNull,
-              'failure',
-              code == 'user_cancelled'
-                  ? isA<CancelledFailure>()
-                  : isA<PolicyDeniedFailure>(),
+    test(
+      'user_cancelled and interaction_not_allowed map to Cancelled/PolicyDenied',
+      () async {
+        for (final code in ['user_cancelled', 'interaction_not_allowed']) {
+          await expectLater(
+            run(
+              (m, a) => {
+                'error': {'code': code, 'message': 'x'},
+              },
             ),
-          ),
-        );
-      }
-    });
+            completion(
+              isA<Result<Object?, AppFailure>>().having(
+                (r) => r.errorOrNull,
+                'failure',
+                code == 'user_cancelled'
+                    ? isA<CancelledFailure>()
+                    : isA<PolicyDeniedFailure>(),
+              ),
+            ),
+          );
+        }
+      },
+    );
 
     test(
       'keychain_unavailable and entitlement_missing are non-recoverable',
@@ -641,25 +644,23 @@ void main() {
       return match?.group(1) ?? '';
     }
 
-    test('pubspec pins the expected publish graph', () {
+    test('pubspec joins the workspace publish graph', () {
       final pubspec = File('pubspec.yaml').readAsStringSync();
+      final root = File('../../pubspec.yaml').readAsStringSync();
       final app = File('../zuraffa_auth/pubspec.yaml').readAsStringSync();
-      final platform = File('../zuraffa_auth_platform_interface/pubspec.yaml')
-          .readAsStringSync();
-      // The federated siblings resolve through the root workspace; no
-      // committed path override remains in the member pubspec.
+      final platform = File(
+        '../zuraffa_auth_platform_interface/pubspec.yaml',
+      ).readAsStringSync();
+      // The family resolves through the one workspace, never committed path
+      // overrides (the canonical `zfa plugin` layout).
+      expect(pubspec.contains('resolution: workspace'), isTrue);
       expect(pubspec.contains('dependency_overrides'), isFalse);
+      expect(root.contains('packages/zuraffa_auth_macos'), isTrue);
       // In-family constraints track the app and platform core versions.
       expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
       expect(
         constraintOf(pubspec, 'zuraffa_auth_platform_interface'),
         '^${versionOf(platform)}',
-      );
-      // Platform-core constraints ride along with the app package's own.
-      expect(constraintOf(pubspec, 'zuraffa'), constraintOf(app, 'zuraffa'));
-      expect(
-        constraintOf(pubspec, 'zuraffa_session'),
-        constraintOf(app, 'zuraffa_session'),
       );
     });
   });

@@ -6,7 +6,7 @@
 
 - **Type**: `pub.dev`
 - **Packages** (in publish order — the platform interface first, then the app
-  package that depends on it, then the federated adapters):
+  package, then the federated adapters that depend on both):
 1. `zuraffa_auth_platform_interface`
 2. `zuraffa_auth`
 3. `zuraffa_auth_android`
@@ -19,7 +19,7 @@
 - **Pre-publish**: `./scripts/prepare_for_publish.sh <version>` — creates `publish-<version>` branch, bumps all package versions + in-family constraints, propagates the root CHANGELOG entry into each package, commits
 - **Publish**: `./scripts/publish.sh` — dry-run + publish per package in order, waits for pub.dev propagation (needs flutter/dart on PATH)
 - **Post-publish**: `./scripts/push_to_master.sh -f` — merges the publish branch to master, tags, pushes, deletes the branch
-- **Restore dev**: not needed — `dependency_overrides` are stripped by pub on publish; nothing to convert back
+- **Restore dev**: not needed — the workspace resolves every member from this checkout; pub ignores the workspace when publishing a member
 
 ## Workflow
 
@@ -31,14 +31,20 @@
 
 ## Fresh clone / CI setup (#22)
 
-The repository is one Dart workspace: the root `pubspec.yaml` lists every
-member, so a fresh clone resolves with `dart pub get` at the root (plus
-`flutter pub get` in `packages/zuraffa_auth_firebase` and
-`packages/zuraffa_auth/example`) and no committed `dependency_overrides`
-remain (#30). `scripts/strip_fleet_overrides.sh` stays idempotent for older
-branches that still carry the two out-of-repo sibling stanzas
-(`../../../zuraffa`, `../../../zuraffa_session`); on this tree it is a no-op.
-The fresh-clone hygiene test in
+The packages are one Dart pub workspace: the root `pubspec.yaml` lists every
+member and each member declares `resolution: workspace`, so a fresh clone
+resolves the family from its own checkout with no committed
+`dependency_overrides`:
+
+```bash
+dart pub get     # from the repo root (flutter pub get covers the Flutter members + example)
+```
+
+`scripts/strip_fleet_overrides.sh` is kept as a no-op guard: the fleet tooling
+(`../zuraffa/scripts/update_fleet.sh`) can regenerate out-of-repo sibling
+stanzas on a maintainer machine, and the strip removes only those before
+`pub get` / `analyze` / `test` / `publish --dry-run`. `.github/workflows/test.yml`
+runs it before every member job, and the fresh-clone hygiene test in
 `packages/zuraffa_auth_platform_interface` pins its behavior.
 
 ## Notes

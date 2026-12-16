@@ -35,19 +35,17 @@ void main() {
 }
 
 /// Paths scoped by the mutation gate's `<file>` entries.
-Set<String> _scoped(String path) =>
-    RegExp(r'<file>\s*([^<]+?)\s*</file>')
-        .allMatches(File(path).readAsStringSync())
-        .map((match) => match.group(1)!)
-        .toSet();
+Set<String> _scoped(String path) => RegExp(r'<file>\s*([^<]+?)\s*</file>')
+    .allMatches(File(path).readAsStringSync())
+    .map((match) => match.group(1)!)
+    .toSet();
 
 /// Paths the backlog records as known gaps (one per line, `#` comments).
-Set<String> _backlog(String path) =>
-    File(path)
-        .readAsLinesSync()
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty && !line.startsWith('#'))
-        .toSet();
+Set<String> _backlog(String path) => File(path)
+    .readAsLinesSync()
+    .map((line) => line.trim())
+    .where((line) => line.isNotEmpty && !line.startsWith('#'))
+    .toSet();
 
 /// Zorphy output carries no hand-written behavior to mutate.
 bool _generated(File file) =>

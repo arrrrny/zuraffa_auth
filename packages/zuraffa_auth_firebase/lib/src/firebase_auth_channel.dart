@@ -8,7 +8,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 /// request/response seam plus the typed event envelope for the
 /// credential-change stream, with the Firebase taxonomy as a pure data set
 /// (spec 007 FR-008).
-class FirebaseAuthChannel implements FirebaseAuthGateway {
+class FirebaseAuthChannel implements FirebaseAuthGateway, AuthPlatformPort {
   final ChannelInvoke invoke;
   final ChannelListen listen;
   final Duration timeout;
@@ -19,6 +19,7 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
     this.timeout = const Duration(seconds: 30),
   });
 
+  @override
   @override
   Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
@@ -82,4 +83,18 @@ class FirebaseAuthChannel implements FirebaseAuthGateway {
     final message = (error['message'] as String?) ?? '';
     return FirebaseAuthException(code, message).toFailure();
   }
+
+  /// Installs this adapter as the process-wide [authPlatform] port.
+  static void registerWith({
+    required ChannelInvoke invoke,
+    required ChannelListen listen,
+    Duration timeout = const Duration(seconds: 30),
+  }) {
+    authPlatform.register(
+      FirebaseAuthChannel(invoke: invoke, listen: listen, timeout: timeout),
+    );
+  }
+
+  @override
+  Future<void> dispose() async {}
 }

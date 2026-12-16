@@ -224,24 +224,27 @@ void main() {
       },
     );
 
-    test('a malformed (non-map) event surfaces typed via onError, not as a zone error', () async {
-      final provider = providerOf(FirebaseSignInMethod.anonymous);
-      Object? error;
-      final sub = provider.credentialStream.listen(
-        (_) {},
-        onError: (Object e) => error = e,
-      );
-      await _pump();
+    test(
+      'a malformed (non-map) event surfaces typed via onError, not as a zone error',
+      () async {
+        final provider = providerOf(FirebaseSignInMethod.anonymous);
+        Object? error;
+        final sub = provider.credentialStream.listen(
+          (_) {},
+          onError: (Object e) => error = e,
+        );
+        await _pump();
 
-      gateway.emit('not-a-map');
-      await _pump();
+        gateway.emit('not-a-map');
+        await _pump();
 
-      expect(
-        error,
-        isA<AppFailure>().having((e) => e.code, 'code', 'malformed_response'),
-      );
-      await sub.cancel();
-    });
+        expect(
+          error,
+          isA<AppFailure>().having((e) => e.code, 'code', 'malformed_response'),
+        );
+        await sub.cancel();
+      },
+    );
 
     test('stream errors surface typed, not swallowed', () async {
       final provider = providerOf(FirebaseSignInMethod.anonymous);

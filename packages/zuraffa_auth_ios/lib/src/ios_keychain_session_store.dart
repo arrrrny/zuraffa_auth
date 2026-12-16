@@ -13,11 +13,7 @@ import 'ios_keychain_policy.dart';
 /// zuraffa_session v8 [SessionStorePort] contract.
 class IosKeychainSessionStore implements SessionStorePort {
   static const String servicePrefix = 'zuraffa-auth.session.';
-  static const Set<String> knownPolicies = {
-    'whenUnlocked',
-    'afterFirstUnlock',
-    'always',
-  };
+  static const Set<String> knownPolicies = IosKeychainPolicy.knownValues;
 
   final IosAuthChannel channel;
   final IosKeychainPolicy policy;

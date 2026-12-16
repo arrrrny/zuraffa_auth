@@ -586,16 +586,18 @@ final class AuthSessionPatch implements ZorphyPatch<AuthSession> {
           );
           return map == null
               ? null
-              : AuthIdentity.fromWire(map)
-                    .fold<AuthIdentity?>((decoded) => decoded, (error) {
-                      violations.addAll(
-                        ZorphyPatchWire.prefix(
-                          error.violations,
-                          '$prefix/identity',
-                        ),
-                      );
-                      return null;
-                    });
+              : AuthIdentity.fromWire(map).fold<AuthIdentity?>(
+                  (decoded) => decoded,
+                  (error) {
+                    violations.addAll(
+                      ZorphyPatchWire.prefix(
+                        error.violations,
+                        '$prefix/identity',
+                      ),
+                    );
+                    return null;
+                  },
+                );
         })();
         return identityDecoded == null
             ? null

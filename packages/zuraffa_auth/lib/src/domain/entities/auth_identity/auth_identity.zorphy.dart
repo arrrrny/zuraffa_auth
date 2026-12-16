@@ -445,15 +445,14 @@ abstract final class AuthIdentityFields {
         set: _setSubject,
       );
 
-  static final List<ZorphyField<AuthIdentity, Object?>> all = List.unmodifiable(
-    [
-      id.asObject,
-      provider.asObject,
-      displayName.asObject,
-      email.asObject,
-      subject.asObject,
-    ],
-  );
+  static final List<ZorphyField<AuthIdentity, Object?>> all =
+      List.unmodifiable([
+        id.asObject,
+        provider.asObject,
+        displayName.asObject,
+        email.asObject,
+        subject.asObject,
+      ]);
 
   static String _getId(AuthIdentity root) => root.id;
 

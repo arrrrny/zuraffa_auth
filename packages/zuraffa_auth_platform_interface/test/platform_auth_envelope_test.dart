@@ -116,8 +116,9 @@ void main() {
     });
 
     test('a non-map payload becomes malformed_response', () async {
-      final result = await _envelope(handler: (m, a) => 'not a map')
-          .call('ping', {});
+      final result = await _envelope(
+        handler: (m, a) => 'not a map',
+      ).call('ping', {});
       final failure = result.errorOrNull!;
       expect(failure.code, 'malformed_response');
       expect(failure.isRetryable, isFalse);
@@ -151,8 +152,9 @@ void main() {
         code: 'invalid_credentials',
         provider: 'kimi',
       );
-      final result = await _envelope(handler: (m, a) => throw typed)
-          .call('ping', {});
+      final result = await _envelope(
+        handler: (m, a) => throw typed,
+      ).call('ping', {});
       expect(result.errorOrNull, same(typed));
     });
   });

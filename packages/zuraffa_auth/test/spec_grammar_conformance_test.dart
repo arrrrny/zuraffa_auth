@@ -143,8 +143,9 @@ void main() {
   group('U8: one named violation per defect (FR-008)', () {
     late final String fixture;
     setUpAll(() {
-      fixture = File('test/fixtures/conformant_spec_fixture.md')
-          .readAsStringSync();
+      fixture = File(
+        'test/fixtures/conformant_spec_fixture.md',
+      ).readAsStringSync();
     });
 
     test('a two-defect spec yields exactly two violations, each naming its '
@@ -175,8 +176,9 @@ void main() {
     late final String fixture;
 
     setUpAll(() {
-      fixture = File('test/fixtures/conformant_spec_fixture.md')
-          .readAsStringSync();
+      fixture = File(
+        'test/fixtures/conformant_spec_fixture.md',
+      ).readAsStringSync();
     });
 
     test('a conformant spec reports ok with an empty violation list', () {

@@ -3,14 +3,20 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'ios_auth_channel.dart';
 import 'ios_keychain_policy.dart';
 
-/// The iOS [SecureCredentialService]: secrets held by the Keychain through
-/// the injected [IosAuthChannel], every write carrying the declared
-/// accessibility [policy] (zuraffa_core#346).
+/// The iOS Keychain-backed [SecureCredentialService]: one secret per [key],
+/// every write carrying the declared accessibility [policy].
+///
+/// Every call answers a typed [Result] instead of throwing across the
+/// Keychain boundary (AGENTS.md rule 4): a missing entry is `Ok(null)`, a
+/// refused Keychain call is an `Err` carrying its [AppFailure].
 class IosSecureCredentialService implements SecureCredentialService {
-  /// The channel every credential call travels over.
+  /// The namespace this service owns in the shared Keychain.
+  static const String servicePrefix = 'zuraffa-auth.credential.';
+
+  /// The channel the Keychain operations travel over.
   final IosAuthChannel channel;
 
-  /// The Keychain accessibility attached to every write.
+  /// The accessibility policy attached to every write.
   final IosKeychainPolicy policy;
 
   const IosSecureCredentialService({
@@ -20,16 +26,29 @@ class IosSecureCredentialService implements SecureCredentialService {
 
   @override
   Future<Result<String?, AppFailure>> read(String key) async {
-    final result = await channel.call('secureRead', {'key': key});
-    if (result.isErr) return Err(result.errorOrNull!);
-    final value = result.valueOrNull?['value'];
-    return Ok(value is String ? value : null);
+    final result = await channel.call('secureRead', {
+      'key': '$servicePrefix$key',
+    });
+    return result.map((payload) {
+      final value = payload?['value'];
+      return value is String ? value : null;
+    });
   }
 
   @override
   Future<Result<void, AppFailure>> write(String key, String secret) async {
+    if (!policy.isKnown) {
+      return Err(
+        AppFailure.storage(
+          message:
+              '"${policy.value}" is not a known accessibility policy '
+              '(known: ${IosKeychainPolicy.knownValues.join(", ")})',
+          code: 'invalid_policy',
+        ),
+      );
+    }
     final result = await channel.call('secureWrite', {
-      'key': key,
+      'key': '$servicePrefix$key',
       'value': secret,
       'accessibility': policy.value,
     });
@@ -39,7 +58,9 @@ class IosSecureCredentialService implements SecureCredentialService {
 
   @override
   Future<Result<void, AppFailure>> delete(String key) async {
-    final result = await channel.call('secureDelete', {'key': key});
+    final result = await channel.call('secureDelete', {
+      'key': '$servicePrefix$key',
+    });
     if (result.isErr) return Err(result.errorOrNull!);
     return const Ok<void, AppFailure>(null);
   }

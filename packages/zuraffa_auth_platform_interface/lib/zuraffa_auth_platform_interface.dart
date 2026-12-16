@@ -1,6 +1,5 @@
-/// The platform contract of the zuraffa_auth federated plugin.
+/// Shared channel-envelope core for the zuraffa_auth platform adapters.
 library;
 
+export 'src/auth_platform_port.dart';
 export 'src/platform_auth_envelope.dart';
-export 'src/zuraffa_auth_platform.dart';
-export 'testing.dart';
