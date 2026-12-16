@@ -68,7 +68,9 @@ class AuthModule extends ZfaModule {
   Future<void> stop() async {
     _service = null;
     // The federated platform contract is a resource: release it with the
-    // module, exactly like the generated ZuraffaAuthModule does.
-    await ZuraffaAuthPlatform.instance.dispose();
+    // module, exactly like the generated ZuraffaAuthModule does. Reset (not
+    // dispose-in-place) so the registry forgets the released port instead of
+    // serving a dead one to every later read.
+    await ZuraffaAuthPlatform.resetForTesting();
   }
 }

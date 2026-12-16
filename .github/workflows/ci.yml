@@ -14,17 +14,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      # The workspace includes Flutter members (packages/zuraffa_auth/example,
+      # packages/zuraffa_auth_firebase), so resolution needs the Flutter SDK.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
         with:
-          sdk: stable
+          channel: stable
       - name: Resolve
-        run: dart pub get
+        run: flutter pub get
       - name: Format
         run: dart format --set-exit-if-changed .
       - name: Analyze
         run: dart analyze --fatal-infos
       - name: Test
-        run: dart test -j 2 packages
+        # Per-package runner: `flutter test` for Flutter members, `dart test`
+        # otherwise (the example app's widget test cannot load under `dart test`).
+        run: dart run zuraffa_ci:zci workspace test --packages "packages/*" --test-concurrency 2
       - name: Manifest
         run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
       - name: Coverage
@@ -32,13 +36,13 @@ jobs:
       - name: Mutation gate
         run: dart run mutation_test --run mutation-scope.xml
       - name: API golden
-        run: dart run tool/api_summary.dart --check
+        run: bash scripts/check_api.sh
   native:
     name: Native ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: ['ubuntu-latest', 'macos-latest', 'macos-latest']
+        os: ['ubuntu-latest', 'macos-latest']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

@@ -8,6 +8,6 @@ verify: zfa plugin verify
 manifest: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
 coverage: dart run zuraffa_ci:zci coverage
 mutation: dart run mutation_test --run mutation-scope.xml
-api: dart run tool/api_summary.dart --check
+api: bash scripts/check_api.sh
 hooks: dart run hooksman register
 ci: dart run zuraffa_ci:zci workspace all --packages "packages/*"

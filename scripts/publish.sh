@@ -1,12 +1,12 @@
 #!/bin/bash
 set -e
-# Publishes all packages in dependency order (app package first: the
-# federated adapters declare it as a hosted dependency).
+# Publishes all packages in dependency order (platform interface first: the
+# app package depends on it, and the federated adapters depend on both).
 # Needs flutter/dart on PATH.
 
 GREEN='\033[0;32m'; BLUE='\033[0;34m'; RED='\033[0;31m'; NC='\033[0m'
 
-PACKAGES_IN_ORDER=("zuraffa_auth" "zuraffa_auth_platform_interface" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos" "zuraffa_auth_firebase")
+PACKAGES_IN_ORDER=("zuraffa_auth_platform_interface" "zuraffa_auth" "zuraffa_auth_android" "zuraffa_auth_ios" "zuraffa_auth_macos" "zuraffa_auth_firebase")
 ROOT_DIR="$(cd "$(dirname "$0")/.." >/dev/null 2>&1; pwd -P)"
 
 for pkg in "${PACKAGES_IN_ORDER[@]}"; do
