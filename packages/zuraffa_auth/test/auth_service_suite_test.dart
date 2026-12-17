@@ -43,7 +43,7 @@ void main() {
         expect(fresh.token.accessToken, 'access-2');
         expect(provider.refreshCalls, 1);
         // The refreshed session was persisted back over the stale one.
-        final stored = (await store.listAll(ctx: context)).single;
+        final stored = (await store.listAll(context)).valueOrNull!.single;
         final json =
             jsonDecode(stored.credentials['authJson']!) as Map<String, dynamic>;
         expect(
@@ -156,7 +156,7 @@ void main() {
     test('U6c: after a refresh, a stale persisted session mints from its own '
         'token, not the refresher\'s stale held one', () async {
       _value(await auth.signIn('kimi', _creds(), context));
-      final stale = (await store.listAll(ctx: context)).single;
+      final stale = (await store.listAll(context)).valueOrNull!.single;
 
       final lateAuth = AuthService(
         providers: [provider],
@@ -167,7 +167,7 @@ void main() {
       _value(await lateAuth.currentSession(context));
 
       // The store is rewound to the older session (a stale profile copy).
-      await store.save(stale, ctx: context);
+      await store.save(stale, context);
       provider.refreshedToken = _token('access-3', 1_600_000);
       _value(await lateAuth.currentSession(context));
 
@@ -195,7 +195,7 @@ void main() {
       final result = await refresh;
 
       expect(result.isErr, isTrue);
-      expect(await store.listAll(ctx: context), isEmpty);
+      expect((await store.listAll(context)).valueOrNull, isEmpty);
     });
   });
 
@@ -207,7 +207,7 @@ void main() {
 
       _value(await auth.signOut(context));
 
-      expect(await store.listAll(ctx: context), isEmpty);
+      expect((await store.listAll(context)).valueOrNull, isEmpty);
       expect(_value(await auth.restore(context)), isNull);
     });
 
@@ -220,7 +220,7 @@ void main() {
       _value(await revived.signOut(context));
 
       expect(provider.revokeCalls, isEmpty);
-      expect(await store.listAll(ctx: context), isEmpty);
+      expect((await store.listAll(context)).valueOrNull, isEmpty);
     });
 
     test('U8b: a throwing revoke is reported through onBestEffortFailure '
@@ -238,13 +238,13 @@ void main() {
       _value(await observed.signOut(context));
 
       expect(failures.single, isA<StateError>());
-      expect(await store.listAll(ctx: context), isEmpty);
+      expect((await store.listAll(context)).valueOrNull, isEmpty);
     });
 
     test('U8c: a store delete failure while clearing a corrupt payload is '
         'reported through onBestEffortFailure', () async {
       final corrupt = ThrowingDeleteSessions();
-      await corrupt.save(_sessionWithPayload('not-json'), ctx: context);
+      await corrupt.save(_sessionWithPayload('not-json'), context);
       final failures = <Object>[];
       final observed = AuthService(
         sessions: corrupt,
@@ -293,7 +293,7 @@ void main() {
       );
       _value(await auth.signIn('kimi', _creds(), context));
 
-      final stored = await store.listAll(ctx: context);
+      final stored = (await store.listAll(context)).valueOrNull!;
       expect(stored, hasLength(1));
       final json =
           jsonDecode(stored.single.credentials['authJson']!)
@@ -303,14 +303,14 @@ void main() {
 
     test('U12: a stored session whose payload lacks the authJson entry reads '
         'as signed out', () async {
-      await store.save(_sessionWithoutAuthJson(), ctx: context);
+      await store.save(_sessionWithoutAuthJson(), context);
 
       expect(_value(await auth.restore(context)), isNull);
     });
 
     test('U13: a corrupted authJson payload surfaces a typed boundary failure '
         'instead of silently reading signed-out', () async {
-      await store.save(_sessionWithPayload('{"broken"'), ctx: context);
+      await store.save(_sessionWithPayload('{"broken"'), context);
 
       final result = await auth.restore(context);
 
@@ -595,27 +595,37 @@ class MemorySessions implements SessionStorePort {
   final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(
-    SessionSnapshot snapshot, {
-    required ZfaContext ctx,
-  }) async => _sessions[snapshot.metadata.id] = snapshot;
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext context,
+  ) async {
+    _sessions[snapshot.metadata.id] = snapshot;
+    return const Ok<void, AppFailure>(null);
+  }
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>
-      _sessions[id];
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext context,
+  ) async => Ok<SessionSnapshot?, AppFailure>(_sessions[id]);
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async =>
-      _sessions.values.toList(growable: false);
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext context,
+  ) async => Ok<List<SessionSnapshot>, AppFailure>(
+    _sessions.values.toList(growable: false),
+  );
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async =>
-      _sessions.remove(id) != null;
+  Future<Result<bool, AppFailure>> delete(
+    String id,
+    ZfaContext context,
+  ) async => Ok<bool, AppFailure>(_sessions.remove(id) != null);
 }
 
 /// A store whose deletes fail, so the best-effort cleanup path is exercised.
 class ThrowingDeleteSessions extends MemorySessions {
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async =>
+  Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) async =>
       throw StateError('store delete down');
 }

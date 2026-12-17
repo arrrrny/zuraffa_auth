@@ -36,7 +36,7 @@ void main() {
       expect(session.identity.email, 'ada@example.com');
       expect(session.token.accessToken, 'access-1');
       // Persisted through the session port.
-      expect(await sessionStore.listAll(ctx: context), hasLength(1));
+      expect(_value(await sessionStore.listAll(context)), hasLength(1));
     });
 
     test('invalid credentials are a typed, recoverable error', () async {
@@ -49,7 +49,7 @@ void main() {
       expect(result.errorOrNull!.code, 'invalid_credentials');
       expect(result.errorOrNull!.isRetryable, isFalse);
       expect(
-        await sessionStore.listAll(ctx: context),
+        _value(await sessionStore.listAll(context)),
         isEmpty,
         reason: 'failed sign-ins persist nothing',
       );
@@ -161,7 +161,7 @@ void main() {
       _value(await auth.signOut(context));
 
       expect(provider.revokeCalls, hasLength(1));
-      expect(await sessionStore.listAll(ctx: context), isEmpty);
+      expect(_value(await sessionStore.listAll(context)), isEmpty);
       expect(_value(await auth.restore(context)), isNull);
     });
 
@@ -181,7 +181,7 @@ void main() {
           context,
         );
 
-        final stored = (await sessionStore.listAll(ctx: context)).single;
+        final stored = (_value(await sessionStore.listAll(context))).single;
         final decoded =
             jsonDecode(stored.credentials['authJson']!) as Map<String, dynamic>;
         expect(

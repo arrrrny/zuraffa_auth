@@ -102,7 +102,10 @@ class AuthService {
       // silent no-op.
       if (loaded.isErr) {
         try {
-          await sessions.delete(sessionKey, ctx: context);
+          final cleared = await sessions.delete(sessionKey, context);
+          if (cleared.isErr) {
+            onBestEffortFailure?.call(cleared.errorOrNull!, StackTrace.current);
+          }
         } on Object catch (error, stackTrace) {
           onBestEffortFailure?.call(error, stackTrace);
         }
@@ -121,7 +124,8 @@ class AuthService {
     }
     _forgetTokens();
     try {
-      await sessions.delete(sessionKey, ctx: context);
+      final cleared = await sessions.delete(sessionKey, context);
+      if (cleared.isErr) return Err(cleared.errorOrNull!);
     } on Object catch (e) {
       return Err(_storageFailure(e));
     }
@@ -276,7 +280,9 @@ class AuthService {
 
   Future<Result<AuthSession?, AppFailure>> _loadRaw(ZfaContext context) async {
     try {
-      final snapshot = await sessions.load(sessionKey, ctx: context);
+      final loaded = await sessions.load(sessionKey, context);
+      if (loaded.isErr) return Err(loaded.errorOrNull!);
+      final snapshot = loaded.valueOrNull;
       if (snapshot == null) return const Ok<AuthSession?, AppFailure>(null);
       final raw = snapshot.credentials[_kAuthJson];
       if (raw == null) return const Ok<AuthSession?, AppFailure>(null);
@@ -302,13 +308,6 @@ class AuthService {
           code: 'auth_session_corrupt',
         ),
       );
-    } on SessionFailure catch (e) {
-      return Err(
-        AppFailure.storage(
-          message: 'The auth session store failed: ${e.message}',
-          code: e.code,
-        ),
-      );
     } on Object catch (e) {
       return Err(_storageFailure(e));
     }
@@ -319,7 +318,7 @@ class AuthService {
     ZfaContext context,
   ) async {
     try {
-      await sessions.save(
+      final saved = await sessions.save(
         SessionSnapshot(
           metadata: SessionMeta(
             id: sessionKey,
@@ -333,16 +332,10 @@ class AuthService {
           partitions: const [],
           credentials: {_kAuthJson: jsonEncode(session.toJson())},
         ),
-        ctx: context,
+        context,
       );
+      if (saved.isErr) return Err(saved.errorOrNull!);
       return const Ok<void, AppFailure>(null);
-    } on SessionFailure catch (e) {
-      return Err(
-        AppFailure.storage(
-          message: 'The auth session store failed: ${e.message}',
-          code: e.code,
-        ),
-      );
     } on Object catch (e) {
       return Err(_storageFailure(e));
     }

@@ -359,8 +359,8 @@ void main() {
           channel: IosAuthChannel(invoke: scripted.invoke),
           policy: const IosKeychainPolicy.afterFirstUnlock(),
         );
-        await store.save(_session('s1'), ctx: _ctx);
-        final restored = await store.load('s1', ctx: _ctx);
+        await store.save(_session('s1'), _ctx);
+        final restored = (await store.load('s1', _ctx)).valueOrNull;
         expect(restored!.metadata.id, 's1');
         expect(scripted.argsLog[0]['key'], 'zuraffa-auth.session.s1');
         expect(scripted.argsLog[0]['accessibility'], 'afterFirstUnlock');
@@ -387,12 +387,8 @@ void main() {
           channel: IosAuthChannel(invoke: scripted.invoke),
           policy: const IosKeychainPolicy.custom('forever'),
         );
-        await expectLater(
-          store.save(_session('s1'), ctx: _ctx),
-          throwsA(
-            isA<AppFailure>().having((e) => e.code, 'code', 'invalid_policy'),
-          ),
-        );
+        final saved = await store.save(_session('s1'), _ctx);
+        expect(saved.errorOrNull?.code, 'invalid_policy');
         expect(scripted.calls, isEmpty, reason: 'refused before the transport');
       },
     );
@@ -400,17 +396,15 @@ void main() {
 
   group('U9: SessionPort contract compliance (FR-009)', () {
     test(
-      'a corrupted stored payload reads as signed-out, never throws',
+      'a corrupted stored payload is a typed corrupt failure, never a throw',
       () async {
         final scripted = _ScriptedChannel(
           handler: (m, a) => {'value': '{not-json'},
         );
-        expect(
-          await IosKeychainSessionStore(
-            channel: IosAuthChannel(invoke: scripted.invoke),
-          ).load('s1', ctx: _ctx),
-          isNull,
-        );
+        final loaded = await IosKeychainSessionStore(
+          channel: IosAuthChannel(invoke: scripted.invoke),
+        ).load('s1', _ctx);
+        expect(loaded.errorOrNull?.code, 'session.corrupt');
       },
     );
 
@@ -435,9 +429,9 @@ void main() {
           throw StateError('unexpected $m');
         },
       );
-      final sessions = await IosKeychainSessionStore(
+      final sessions = (await IosKeychainSessionStore(
         channel: IosAuthChannel(invoke: scripted.invoke),
-      ).listAll(ctx: _ctx);
+      ).listAll(_ctx)).valueOrNull!;
       expect(sessions.single.metadata.id, 'good');
     });
 
@@ -446,9 +440,9 @@ void main() {
         handler: (m, a) => m == 'secureDelete' ? {'deleted': true} : null,
       );
       expect(
-        await IosKeychainSessionStore(
+        (await IosKeychainSessionStore(
           channel: IosAuthChannel(invoke: scripted.invoke),
-        ).delete('s1', ctx: _ctx),
+        ).delete('s1', _ctx)).valueOrNull,
         isTrue,
       );
     });

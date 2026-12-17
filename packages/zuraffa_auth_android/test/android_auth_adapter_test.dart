@@ -386,8 +386,8 @@ void main() {
           },
         );
         final store = _store(scripted);
-        await store.save(_session('s1'), ctx: _ctx);
-        final restored = await store.load('s1', ctx: _ctx);
+        await store.save(_session('s1'), _ctx);
+        final restored = (await store.load('s1', _ctx)).valueOrNull;
         expect(restored, isNotNull);
         expect(restored!.metadata.id, 's1');
         expect(restored.metadata.type, 'auth');
@@ -406,18 +406,19 @@ void main() {
 
   group('U8: SessionPort contract compliance (FR-008)', () {
     test(
-      'a corrupted stored payload reads as signed-out, never throws',
+      'a corrupted stored payload is a typed corrupt failure, never a throw',
       () async {
         final scripted = _ScriptedChannel(
           handler: (m, a) => {'value': '{not-json'},
         );
-        expect(await _store(scripted).load('s1', ctx: _ctx), isNull);
+        final loaded = await _store(scripted).load('s1', _ctx);
+        expect(loaded.errorOrNull?.code, 'session.corrupt');
       },
     );
 
     test('a missing stored payload reads as signed-out', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => null);
-      expect(await _store(scripted).load('gone', ctx: _ctx), isNull);
+      expect((await _store(scripted).load('gone', _ctx)).valueOrNull, isNull);
     });
 
     test('list skips unreadable entries and keeps the rest', () async {
@@ -441,7 +442,7 @@ void main() {
           throw StateError('unexpected $m');
         },
       );
-      final sessions = await _store(scripted).listAll(ctx: _ctx);
+      final sessions = (await _store(scripted).listAll(_ctx)).valueOrNull!;
       expect(sessions.single.metadata.id, 'good');
     });
 
@@ -449,11 +450,11 @@ void main() {
       final scripted = _ScriptedChannel(
         handler: (m, a) => m == 'secureDelete' ? {'deleted': true} : null,
       );
-      expect(await _store(scripted).delete('s1', ctx: _ctx), isTrue);
+      expect((await _store(scripted).delete('s1', _ctx)).valueOrNull, isTrue);
       final scriptedMiss = _ScriptedChannel(
         handler: (m, a) => m == 'secureDelete' ? {'deleted': false} : null,
       );
-      expect(await _store(scriptedMiss).delete('gone', ctx: _ctx), isFalse);
+      expect((await _store(scriptedMiss).delete('gone', _ctx)).valueOrNull, isFalse);
     });
   });
 

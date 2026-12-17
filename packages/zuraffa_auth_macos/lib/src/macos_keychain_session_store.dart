@@ -28,7 +28,10 @@ class MacosKeychainSessionStore implements SessionStorePort {
   });
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext zfaContext,
+  ) => _guard(zfaContext, () async {
     final result = await channel.call('secureWrite', {
       'key': '$servicePrefix${snapshot.metadata.id}',
       'value': jsonEncode(snapshot.toSecureJson()),
@@ -36,10 +39,13 @@ class MacosKeychainSessionStore implements SessionStorePort {
       'partitions': [context.bundleId],
     });
     if (result.isErr) throw result.errorOrNull!;
-  }
+  });
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async {
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext zfaContext,
+  ) => _guard<SessionSnapshot?>(zfaContext, () async {
     final result = await channel.call('secureRead', {
       'key': '$servicePrefix$id',
       ..._flavorArgs,
@@ -49,18 +55,23 @@ class MacosKeychainSessionStore implements SessionStorePort {
     if (result.isErr) throw result.errorOrNull!;
     final value = result.valueOrNull?['value'];
     if (value is! String) return null;
+    final SessionSnapshot snapshot;
     try {
-      return SessionSnapshot.fromSecureJson(
+      snapshot = SessionSnapshot.fromSecureJson(
         jsonDecode(value) as Map<String, dynamic>,
       );
     } on Object {
-      // An unreadable persisted session reports as not-found, never crashes.
-      return null;
+      // A present but unreadable entry is a typed failure, never a crash.
+      throw SessionFailures.corrupt(id);
     }
-  }
+    // Lazy expiry: an expired session reads as not-found.
+    return snapshot.metadata.isExpired() ? null : snapshot;
+  });
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext zfaContext,
+  ) => _guard(zfaContext, () async {
     final result = await channel.call('secureKeys', {
       'prefix': servicePrefix,
       ..._flavorArgs,
@@ -71,25 +82,43 @@ class MacosKeychainSessionStore implements SessionStorePort {
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
-      final session = await load(
-        name.substring(servicePrefix.length),
-        ctx: ctx,
-      );
+      // Expired and corrupt entries are skipped, never fatal for the listing.
+      final session =
+          (await load(name.substring(servicePrefix.length), zfaContext))
+              .valueOrNull;
       if (session != null) sessions.add(session);
     }
     return sessions;
-  }
+  });
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async {
-    final result = await channel.call('secureDelete', {
-      'key': '$servicePrefix$id',
-      ..._flavorArgs,
-    });
-    if (result.isErr) throw result.errorOrNull!;
-    return result.valueOrNull?['deleted'] == true;
-  }
+  Future<Result<bool, AppFailure>> delete(String id, ZfaContext zfaContext) =>
+      _guard(zfaContext, () async {
+        final result = await channel.call('secureDelete', {
+          'key': '$servicePrefix$id',
+          ..._flavorArgs,
+        });
+        if (result.isErr) throw result.errorOrNull!;
+        return result.valueOrNull?['deleted'] == true;
+      });
 
   /// FR-008: the declared keychain flavor travels on every call.
   Map<String, Object?> get _flavorArgs => {'dataProtection': dataProtection};
+}
+
+/// Runs [body] under a cooperative cancellation checkpoint and normalizes the
+/// outcome into a [Result] (the zuraffa_session v8 store contract): a
+/// cancelled context or a typed [AppFailure] raised inside is an `Err`.
+Future<Result<T, AppFailure>> _guard<T>(
+  ZfaContext context,
+  Future<T> Function() body,
+) async {
+  try {
+    context.throwIfCancelled();
+    return Ok<T, AppFailure>(await body());
+  } on ZfaContextAbortedException catch (aborted) {
+    return Err<T, AppFailure>(aborted.failure);
+  } on AppFailure catch (failure) {
+    return Err<T, AppFailure>(failure);
+  }
 }

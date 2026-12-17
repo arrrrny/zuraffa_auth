@@ -485,22 +485,32 @@ class _SharedSessions implements SessionStorePort {
   final Map<String, SessionSnapshot> _sessions = {};
 
   @override
-  Future<void> save(
-    SessionSnapshot snapshot, {
-    required ZfaContext ctx,
-  }) async => _sessions[snapshot.metadata.id] = snapshot;
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext context,
+  ) async {
+    _sessions[snapshot.metadata.id] = snapshot;
+    return const Ok<void, AppFailure>(null);
+  }
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async =>
-      _sessions[id];
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext context,
+  ) async => Ok<SessionSnapshot?, AppFailure>(_sessions[id]);
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async =>
-      _sessions.values.toList(growable: false);
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext context,
+  ) async => Ok<List<SessionSnapshot>, AppFailure>(
+    _sessions.values.toList(growable: false),
+  );
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async =>
-      _sessions.remove(id) != null;
+  Future<Result<bool, AppFailure>> delete(
+    String id,
+    ZfaContext context,
+  ) async => Ok<bool, AppFailure>(_sessions.remove(id) != null);
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────

@@ -371,8 +371,8 @@ void main() {
         },
       );
       final store = _store(scripted);
-      await store.save(_session('s1'), ctx: _ctx);
-      final restored = await store.load('s1', ctx: _ctx);
+      await store.save(_session('s1'), _ctx);
+      final restored = (await store.load('s1', _ctx)).valueOrNull;
       expect(restored!.metadata.id, 's1');
       expect(restored.metadata.type, 'auth');
       expect(scripted.argsLog[0]['key'], 'zuraffa-auth.session.s1');
@@ -390,15 +390,15 @@ void main() {
         },
       );
       final store = _store(scripted, dataProtection: true);
-      await store.save(_session('s1'), ctx: _ctx);
-      await store.load('s1', ctx: _ctx);
+      await store.save(_session('s1'), _ctx);
+      await store.load('s1', _ctx);
       expect(scripted.argsLog[0]['dataProtection'], isTrue);
       expect(scripted.argsLog[1]['dataProtection'], isTrue);
     });
 
     test('writes carry the bundleId partition owner', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
-      await _store(scripted).save(_session('s1'), ctx: _ctx);
+      await _store(scripted).save(_session('s1'), _ctx);
       expect(scripted.argsLog.single['partitions'], ['com.example.app']);
     });
 
@@ -407,19 +407,20 @@ void main() {
       await _store(
         scripted,
         dataProtection: false,
-      ).save(_session('s1'), ctx: _ctx);
+      ).save(_session('s1'), _ctx);
       expect(scripted.argsLog.single['dataProtection'], isFalse);
     });
   });
 
   group('U9: SessionPort contract compliance (FR-009)', () {
     test(
-      'a corrupted stored payload reads as signed-out, never throws',
+      'a corrupted stored payload is a typed corrupt failure, never a throw',
       () async {
         final scripted = _ScriptedChannel(
           handler: (m, a) => {'value': '{not-json'},
         );
-        expect(await _store(scripted).load('s1', ctx: _ctx), isNull);
+        final loaded = await _store(scripted).load('s1', _ctx);
+        expect(loaded.errorOrNull?.code, 'session.corrupt');
       },
     );
 
@@ -444,7 +445,7 @@ void main() {
           throw StateError('unexpected $m');
         },
       );
-      final sessions = await _store(scripted).listAll(ctx: _ctx);
+      final sessions = (await _store(scripted).listAll(_ctx)).valueOrNull!;
       expect(sessions.single.metadata.id, 'good');
     });
 
@@ -452,7 +453,7 @@ void main() {
       final scripted = _ScriptedChannel(
         handler: (m, a) => m == 'secureDelete' ? {'deleted': true} : null,
       );
-      expect(await _store(scripted).delete('s1', ctx: _ctx), isTrue);
+      expect((await _store(scripted).delete('s1', _ctx)).valueOrNull, isTrue);
     });
   });
 

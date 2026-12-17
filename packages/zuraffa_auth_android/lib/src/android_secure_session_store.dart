@@ -8,8 +8,10 @@ import 'android_auth_channel.dart';
 /// The encrypted session store: `SessionSnapshot` JSON envelopes held in
 /// platform-encrypted storage (EncryptedSharedPreferences-shaped) through
 /// the injected [AndroidAuthChannel]. Satisfies the zuraffa_session v8
-/// [SessionStorePort] contract — an unreadable payload reads as signed-out,
-/// while a channel/storage error is surfaced (never silently "signed out").
+/// [SessionStorePort] contract: a channel/storage error is surfaced as an
+/// `Err` (never silently "signed out"), an absent or expired session reads as
+/// `Ok(null)`, and a present-but-unreadable one is a typed
+/// `session.corrupt` failure.
 class AndroidSecureSessionStore implements SessionStorePort {
   static const String keyPrefix = 'auth-session:';
 
@@ -18,34 +20,45 @@ class AndroidSecureSessionStore implements SessionStorePort {
   const AndroidSecureSessionStore({required this.channel});
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext context,
+  ) => _guard(context, () async {
     final result = await channel.call('secureWrite', {
       'key': '$keyPrefix${snapshot.metadata.id}',
       'value': jsonEncode(snapshot.toSecureJson()),
     });
     if (result.isErr) throw result.errorOrNull!;
-  }
+  });
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async {
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext context,
+  ) => _guard<SessionSnapshot?>(context, () async {
     final result = await channel.call('secureRead', {'key': '$keyPrefix$id'});
     // A transport/storage denial is not "signed out": surface it instead of
     // letting the caller mistake it for an absent session.
     if (result.isErr) throw result.errorOrNull!;
     final value = result.valueOrNull?['value'];
     if (value is! String) return null;
+    final SessionSnapshot snapshot;
     try {
-      return SessionSnapshot.fromSecureJson(
+      snapshot = SessionSnapshot.fromSecureJson(
         jsonDecode(value) as Map<String, dynamic>,
       );
     } on Object {
-      // An unreadable persisted session reports as not-found, never crashes.
-      return null;
+      // A present but unreadable entry is a typed failure, never a crash.
+      throw SessionFailures.corrupt(id);
     }
-  }
+    // Lazy expiry: an expired session reads as not-found.
+    return snapshot.metadata.isExpired() ? null : snapshot;
+  });
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext context,
+  ) => _guard(context, () async {
     final result = await channel.call('secureKeys', {'prefix': keyPrefix});
     if (result.isErr) throw result.errorOrNull!;
     final keys = (result.valueOrNull?['keys'] as List?) ?? const [];
@@ -53,16 +66,38 @@ class AndroidSecureSessionStore implements SessionStorePort {
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(keyPrefix)) continue;
-      final session = await load(name.substring(keyPrefix.length), ctx: ctx);
+      // Expired and corrupt entries are skipped, never fatal for the listing.
+      final session =
+          (await load(name.substring(keyPrefix.length), context)).valueOrNull;
       if (session != null) sessions.add(session);
     }
     return sessions;
-  }
+  });
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async {
-    final result = await channel.call('secureDelete', {'key': '$keyPrefix$id'});
-    if (result.isErr) throw result.errorOrNull!;
-    return result.valueOrNull?['deleted'] == true;
+  Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) =>
+      _guard(context, () async {
+        final result = await channel.call('secureDelete', {
+          'key': '$keyPrefix$id',
+        });
+        if (result.isErr) throw result.errorOrNull!;
+        return result.valueOrNull?['deleted'] == true;
+      });
+}
+
+/// Runs [body] under a cooperative cancellation checkpoint and normalizes the
+/// outcome into a [Result] (the zuraffa_session v8 store contract): a
+/// cancelled context or a typed [AppFailure] raised inside is an `Err`.
+Future<Result<T, AppFailure>> _guard<T>(
+  ZfaContext context,
+  Future<T> Function() body,
+) async {
+  try {
+    context.throwIfCancelled();
+    return Ok<T, AppFailure>(await body());
+  } on ZfaContextAbortedException catch (aborted) {
+    return Err<T, AppFailure>(aborted.failure);
+  } on AppFailure catch (failure) {
+    return Err<T, AppFailure>(failure);
   }
 }

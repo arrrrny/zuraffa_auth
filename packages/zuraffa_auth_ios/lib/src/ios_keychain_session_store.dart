@@ -24,7 +24,10 @@ class IosKeychainSessionStore implements SessionStorePort {
   });
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext context,
+  ) => _guard(context, () async {
     _requireKnownPolicy();
     final result = await channel.call('secureWrite', {
       'key': '$servicePrefix${snapshot.metadata.id}',
@@ -32,10 +35,13 @@ class IosKeychainSessionStore implements SessionStorePort {
       'accessibility': policy.value,
     });
     if (result.isErr) throw result.errorOrNull!;
-  }
+  });
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async {
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext context,
+  ) => _guard<SessionSnapshot?>(context, () async {
     final result = await channel.call('secureRead', {
       'key': '$servicePrefix$id',
     });
@@ -44,18 +50,23 @@ class IosKeychainSessionStore implements SessionStorePort {
     if (result.isErr) throw result.errorOrNull!;
     final value = result.valueOrNull?['value'];
     if (value is! String) return null;
+    final SessionSnapshot snapshot;
     try {
-      return SessionSnapshot.fromSecureJson(
+      snapshot = SessionSnapshot.fromSecureJson(
         jsonDecode(value) as Map<String, dynamic>,
       );
     } on Object {
-      // An unreadable persisted session reports as not-found, never crashes.
-      return null;
+      // A present but unreadable entry is a typed failure, never a crash.
+      throw SessionFailures.corrupt(id);
     }
-  }
+    // Lazy expiry: an expired session reads as not-found.
+    return snapshot.metadata.isExpired() ? null : snapshot;
+  });
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext context,
+  ) => _guard(context, () async {
     final result = await channel.call('secureKeys', {'prefix': servicePrefix});
     if (result.isErr) throw result.errorOrNull!;
     final keys = (result.valueOrNull?['keys'] as List?) ?? const [];
@@ -63,23 +74,24 @@ class IosKeychainSessionStore implements SessionStorePort {
     for (final key in keys) {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
-      final session = await load(
-        name.substring(servicePrefix.length),
-        ctx: ctx,
-      );
+      // Expired and corrupt entries are skipped, never fatal for the listing.
+      final session =
+          (await load(name.substring(servicePrefix.length), context))
+              .valueOrNull;
       if (session != null) sessions.add(session);
     }
     return sessions;
-  }
+  });
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async {
-    final result = await channel.call('secureDelete', {
-      'key': '$servicePrefix$id',
-    });
-    if (result.isErr) throw result.errorOrNull!;
-    return result.valueOrNull?['deleted'] == true;
-  }
+  Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) =>
+      _guard(context, () async {
+        final result = await channel.call('secureDelete', {
+          'key': '$servicePrefix$id',
+        });
+        if (result.isErr) throw result.errorOrNull!;
+        return result.valueOrNull?['deleted'] == true;
+      });
 
   /// FR-008: an unknown policy value surfaces as a typed non-recoverable
   /// `invalid_policy` at the first write — never silently coerced.
@@ -92,5 +104,22 @@ class IosKeychainSessionStore implements SessionStorePort {
         recoverable: false,
       ).toFailure();
     }
+  }
+}
+
+/// Runs [body] under a cooperative cancellation checkpoint and normalizes the
+/// outcome into a [Result] (the zuraffa_session v8 store contract): a
+/// cancelled context or a typed [AppFailure] raised inside is an `Err`.
+Future<Result<T, AppFailure>> _guard<T>(
+  ZfaContext context,
+  Future<T> Function() body,
+) async {
+  try {
+    context.throwIfCancelled();
+    return Ok<T, AppFailure>(await body());
+  } on ZfaContextAbortedException catch (aborted) {
+    return Err<T, AppFailure>(aborted.failure);
+  } on AppFailure catch (failure) {
+    return Err<T, AppFailure>(failure);
   }
 }
