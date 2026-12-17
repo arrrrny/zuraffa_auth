@@ -42,7 +42,7 @@ never publish a member on its own.
 
 ```yaml
 dependencies:
-  zuraffa_auth: ^8.0.0-dev.44
+  zuraffa_auth: ^8.0.0-dev.47
   # add the adapter(s) for the platforms you ship:
   zuraffa_auth_android: ^8.0.0-dev.44
   zuraffa_auth_ios: ^8.0.0-dev.44
