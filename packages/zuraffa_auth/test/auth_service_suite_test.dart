@@ -626,6 +626,8 @@ class MemorySessions implements SessionStorePort {
 /// A store whose deletes fail, so the best-effort cleanup path is exercised.
 class ThrowingDeleteSessions extends MemorySessions {
   @override
-  Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) async =>
-      throw StateError('store delete down');
+  Future<Result<bool, AppFailure>> delete(
+    String id,
+    ZfaContext context,
+  ) async => throw StateError('store delete down');
 }
