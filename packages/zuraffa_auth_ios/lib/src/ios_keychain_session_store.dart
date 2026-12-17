@@ -75,9 +75,10 @@ class IosKeychainSessionStore implements SessionStorePort {
       final name = key as String;
       if (!name.startsWith(servicePrefix)) continue;
       // Expired and corrupt entries are skipped, never fatal for the listing.
-      final session =
-          (await load(name.substring(servicePrefix.length), context))
-              .valueOrNull;
+      final session = (await load(
+        name.substring(servicePrefix.length),
+        context,
+      )).valueOrNull;
       if (session != null) sessions.add(session);
     }
     return sessions;

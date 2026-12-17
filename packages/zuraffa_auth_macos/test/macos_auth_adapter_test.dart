@@ -404,10 +404,7 @@ void main() {
 
     test('the legacy flavor travels as dataProtection: false', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
-      await _store(
-        scripted,
-        dataProtection: false,
-      ).save(_session('s1'), _ctx);
+      await _store(scripted, dataProtection: false).save(_session('s1'), _ctx);
       expect(scripted.argsLog.single['dataProtection'], isFalse);
     });
   });
