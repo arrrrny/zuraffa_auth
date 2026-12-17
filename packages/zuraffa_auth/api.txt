@@ -32,7 +32,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     notSignedIn (static method: AppFailure Function())
     refreshFailed (static method: AppFailure Function(String))
     unknownProvider (static method: AppFailure Function(String))
-  AuthIdentity (class extends Object implements ZorphyValueBase, final):
+  AuthIdentity (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     displayNamePointer (static const getter: String = '/displayName')
     emailPointer (static const getter: String = '/email')
     idPointer (static const getter: String = '/id')
@@ -119,7 +119,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     restore (method: Future<Result<AuthSession?, AppFailure>> Function(ZfaContext))
     signIn (method: Future<Result<AuthSession, AppFailure>> Function(String, AuthCredentials, ZfaContext))
     signOut (method: Future<Result<void, AppFailure>> Function(ZfaContext))
-  AuthSession (class extends Object implements ZorphyEntityBase<String>, final):
+  AuthSession (class extends Object implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable, final):
     createdAtPointer (static const getter: String = '/createdAt')
     descriptor (static const getter: ZorphySingleKeyDescriptor<AuthSession>)
     idPointer (static const getter: String = '/id')
@@ -189,7 +189,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
   AuthSessionWireFixtures (class extends Object):
     corruptMaps (static method: List<Map<String, Object?>> Function())
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
-  AuthToken (class extends Object implements ZorphyValueBase, final):
+  AuthToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     accessTokenPointer (static const getter: String = '/accessToken')
     expiresAtPointer (static const getter: String = '/expiresAt')
     lenses (static const getter: AuthTokenLenses = AuthTokenLenses())
@@ -273,20 +273,23 @@ package:zuraffa_auth/zuraffa_auth.dart:
   InMemorySessionStore (class extends Object implements SessionStorePort):
     new (constructor: InMemorySessionStore Function())
     corrupt (method: void Function(String))
-    delete (method: Future<bool> Function(String, {required ZfaContext ctx}))
-    listAll (method: Future<List<SessionSnapshot>> Function({required ZfaContext ctx}))
-    load (method: Future<SessionSnapshot?> Function(String, {required ZfaContext ctx}))
-    save (method: Future<void> Function(SessionSnapshot, {required ZfaContext ctx}))
-  SessionFailure (class extends Object implements Exception):
-    new (const constructor: SessionFailure Function(String, String))
-    backend (constructor: SessionFailure Function(String))
-    corrupt (constructor: SessionFailure Function(String, {String? detail}))
-    malformed (constructor: SessionFailure Function(String))
-    notFound (constructor: SessionFailure Function(String))
-    unsupported (constructor: SessionFailure Function(String))
-    code (getter: String)
-    message (getter: String)
-    toString (method: String Function())
+    delete (method: Future<Result<bool, AppFailure>> Function(String, ZfaContext))
+    listAll (method: Future<Result<List<SessionSnapshot>, AppFailure>> Function(ZfaContext))
+    load (method: Future<Result<SessionSnapshot?, AppFailure>> Function(String, ZfaContext))
+    save (method: Future<Result<void, AppFailure>> Function(SessionSnapshot, ZfaContext))
+  SessionFailures (class extends Object, abstract, final):
+    backendCode (static const getter: String = 'session.backend')
+    corruptCode (static const getter: String = 'session.corrupt')
+    malformedCode (static const getter: String = 'session.malformed')
+    notFoundCode (static const getter: String = 'session.not_found')
+    unsupportedCode (static const getter: String = 'session.unsupported')
+    backend (static method: AppFailure Function())
+    corrupt (static method: AppFailure Function(String))
+    malformed (static method: AppFailure Function(String))
+    network (static method: AppFailure Function({required String message, NetworkFailureReason? reason, String? vendorCode}))
+    notFound (static method: AppFailure Function(String))
+    unauthenticated (static method: AppFailure Function({String? provider, String? renewalHint}))
+    unsupported (static method: AppFailure Function())
   SessionMeta (class extends Object):
     new (const constructor: SessionMeta Function({required int createdAt, int? expiresAt, required String id, required String origin, required String profileId, required String type, required int updatedAt}))
     fromJson (constructor: SessionMeta Function(Map<String, dynamic>))
@@ -302,10 +305,10 @@ package:zuraffa_auth/zuraffa_auth.dart:
     toJson (method: Map<String, dynamic> Function())
   SessionService (class extends Object):
     new (constructor: SessionService Function({required SessionStorePort store}))
-    list (method: Future<List<SessionMeta>> Function({required ZfaContext ctx, String? profile}))
-    load (method: Future<SessionSnapshot?> Function(String, {required ZfaContext ctx}))
-    logout (method: Future<void> Function(String, {required ZfaContext ctx}))
-    save (method: Future<void> Function(SessionSnapshot, {required ZfaContext ctx}))
+    list (method: Future<Result<List<SessionMeta>, AppFailure>> Function(ZfaContext, {String? profile}))
+    load (method: Future<Result<SessionSnapshot?, AppFailure>> Function(String, ZfaContext))
+    logout (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
+    save (method: Future<Result<void, AppFailure>> Function(SessionSnapshot, ZfaContext))
   SessionSnapshot (class extends Object):
     new (const constructor: SessionSnapshot Function({required List<CookieRecord> cookies, required Map<String, String> credentials, required SessionMeta metadata, required List<StoragePartition> partitions}))
     fromSecureJson (constructor: SessionSnapshot Function(Map<String, dynamic>))
@@ -318,10 +321,10 @@ package:zuraffa_auth/zuraffa_auth.dart:
     toSecureJson (method: Map<String, dynamic> Function())
   SessionStorePort (class extends Object, abstract):
     new (constructor: SessionStorePort Function())
-    delete (method: Future<bool> Function(String, {required ZfaContext ctx}))
-    listAll (method: Future<List<SessionSnapshot>> Function({required ZfaContext ctx}))
-    load (method: Future<SessionSnapshot?> Function(String, {required ZfaContext ctx}))
-    save (method: Future<void> Function(SessionSnapshot, {required ZfaContext ctx}))
+    delete (method: Future<Result<bool, AppFailure>> Function(String, ZfaContext))
+    listAll (method: Future<Result<List<SessionSnapshot>, AppFailure>> Function(ZfaContext))
+    load (method: Future<Result<SessionSnapshot?, AppFailure>> Function(String, ZfaContext))
+    save (method: Future<Result<void, AppFailure>> Function(SessionSnapshot, ZfaContext))
   StoragePartition (class extends Object):
     new (const constructor: StoragePartition Function({required String area, required List<StorageRecord> entries, required String origin}))
     fromJson (constructor: StoragePartition Function(Map<String, dynamic>))
@@ -349,46 +352,49 @@ dart:core:
   String (referenced)
   bool (referenced)
   int (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.9.1):
+package:zorphy_annotation/src/archetype_bases.dart (^3.9.6):
+  ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.9.1):
+package:zorphy_annotation/src/boundary.dart (^3.9.6):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.9.1):
+package:zorphy_annotation/src/lens.dart (^3.9.6):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.9.1):
+package:zorphy_annotation/src/patch.dart (^3.9.6):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.9.1):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.9.6):
   ZorphySingleKeyDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.9.1):
+package:zorphy_annotation/src/zorphy_field.dart (^3.9.6):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.1):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.6):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.47):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.47):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.47):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.47):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.47):
+  NetworkFailureReason (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.47):
   Result (referenced)
-package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.2):
+package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.47):
   InMemorySessionStore (see above)
-package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.2):
-  SessionFailure (see above)
-package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.2):
+package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.47):
+  SessionFailures (see above)
+package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.47):
   CookieRecord (see above)
   StoragePartition (see above)
   StorageRecord (see above)
-package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.2):
+package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.47):
   SessionMeta (see above)
-package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.2):
+package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.47):
   SessionService (see above)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.2):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.47):
   SessionSnapshot (see above)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.2):
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.47):
   SessionStorePort (see above)

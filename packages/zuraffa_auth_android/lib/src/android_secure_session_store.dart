@@ -67,8 +67,10 @@ class AndroidSecureSessionStore implements SessionStorePort {
       final name = key as String;
       if (!name.startsWith(keyPrefix)) continue;
       // Expired and corrupt entries are skipped, never fatal for the listing.
-      final session =
-          (await load(name.substring(keyPrefix.length), context)).valueOrNull;
+      final session = (await load(
+        name.substring(keyPrefix.length),
+        context,
+      )).valueOrNull;
       if (session != null) sessions.add(session);
     }
     return sessions;

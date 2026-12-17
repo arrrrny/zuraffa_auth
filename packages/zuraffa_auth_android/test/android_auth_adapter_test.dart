@@ -454,7 +454,10 @@ void main() {
       final scriptedMiss = _ScriptedChannel(
         handler: (m, a) => m == 'secureDelete' ? {'deleted': false} : null,
       );
-      expect((await _store(scriptedMiss).delete('gone', _ctx)).valueOrNull, isFalse);
+      expect(
+        (await _store(scriptedMiss).delete('gone', _ctx)).valueOrNull,
+        isFalse,
+      );
     });
   });
 
