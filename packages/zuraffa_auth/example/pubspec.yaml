@@ -1,7 +1,7 @@
 name: zuraffa_auth_example
 description: "Demonstrates every zuraffa_auth operation end to end on android, ios and macos."
 publish_to: 'none'
-version: 8.0.0-dev.46
+version: 8.0.0-dev.45
 resolution: workspace
 
 environment:
@@ -29,9 +29,7 @@ flutter:
 # Fleet dev policy: xml pinned to the latest release; sibling fleet
 # checkouts resolve not-yet-published constraints locally.
 
-# Fleet dev policy: xml pinned to the latest release; sibling fleet
-# checkouts resolve not-yet-published constraints locally.
-# dependency_overrides are stripped on publish.
-dependency_overrides:
-  xml: 7.1.0
+
+
+
 
