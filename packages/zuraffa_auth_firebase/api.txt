@@ -1,6 +1,6 @@
 environment:
-  flutter: >=3.35.0
-  sdk: ^3.11.0
+  flutter: >=3.44.0
+  sdk: ^3.12.0
 package:zuraffa_auth_firebase/zuraffa_auth_firebase.dart:
   CredentialStreamProvider (class extends Object, abstract):
     new (constructor: CredentialStreamProvider Function())
@@ -58,7 +58,7 @@ dart:core:
   Map (referenced)
   Object (referenced)
   String (referenced)
-package:firebase_auth/firebase_auth.dart (^6.7.0):
+package:firebase_auth/firebase_auth.dart (^7.2.0):
   FirebaseAuth (referenced)
 package:google_sign_in/google_sign_in.dart (^7.2.0):
   GoogleSignIn (referenced)
