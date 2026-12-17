@@ -34,3 +34,4 @@ flutter:
 # dependency_overrides are stripped on publish.
 dependency_overrides:
   xml: 7.1.0
+
