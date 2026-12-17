@@ -4,8 +4,8 @@ version: 8.0.0-dev.47
 homepage: https://zuraffa.com
 
 environment:
-  sdk: ^3.11.0
-  flutter: '>=3.35.0'
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
 resolution: workspace
 
 dependencies:
