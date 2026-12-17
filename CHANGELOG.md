@@ -1,3 +1,7 @@
+## 8.0.0-dev.45 - 2026-12-17
+
+Zuraffa 8.0.0-dev.45: zorphy ^3.9.5, zuraffa_core ^8.0.0-dev.45
+
 ## 8.0.0-dev.44 - 2026-12-16
 
 Federated workspace release (issue #32): the six packages are one Dart pub workspace (root `pubspec.yaml`, every member `resolution: workspace`) with no committed `dependency_overrides`, and `zuraffa_auth_platform` is renamed `zuraffa_auth_platform_interface`. Every member rides `zuraffa_core ^8.0.0-dev.44`. The platform interface now exposes `AuthPlatformPort` over `ZfaPlatformPort` with a `ZfaPlatformPortRegistry` slot, and each adapter channel registers itself into it. `AuthService` refreshes tokens single-flight through `ZfaTokenRefresher` (concurrent 401s share one mint), and the Android/iOS/macOS adapters implement `SecureCredentialService` over Keystore and Keychain.
