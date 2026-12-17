@@ -27,10 +27,10 @@ dart:core:
   Map (referenced)
   Object (referenced)
   String (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.45):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.45):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.44):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.45):
   ZfaPlatformPort (referenced)
   ZfaPlatformPortRegistry (referenced)
