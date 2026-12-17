@@ -1,9 +1,9 @@
 // dart format width=80
 part of 'auth_session.dart';
 
-// ignore_for_file: UNNECESSARY_CAST
 // ignore_for_file: type=lint
-final class AuthSession implements ZorphyEntityBase<String> {
+final class AuthSession
+    implements ZorphyEntityBase<String>, ZorphyBoundedWireEncodable {
   const AuthSession.fromTrusted({
     required this.id,
     required this.identity,
@@ -236,7 +236,7 @@ final class AuthSession implements ZorphyEntityBase<String> {
         return ZorphyLens<AuthSession, AuthIdentity>(
           path: identityPointer,
           get: (root) => root.identity,
-          set: (root, value) => root.copyWith(identity: value as AuthIdentity),
+          set: (root, value) => root.copyWith(identity: value),
         ).then(nested);
       }
       if (pointer.startsWith('/token/')) {
@@ -245,7 +245,7 @@ final class AuthSession implements ZorphyEntityBase<String> {
         return ZorphyLens<AuthSession, AuthToken>(
           path: tokenPointer,
           get: (root) => root.token,
-          set: (root, value) => root.copyWith(token: value as AuthToken),
+          set: (root, value) => root.copyWith(token: value),
         ).then(nested);
       }
     }
@@ -586,18 +586,16 @@ final class AuthSessionPatch implements ZorphyPatch<AuthSession> {
           );
           return map == null
               ? null
-              : AuthIdentity.fromWire(map).fold<AuthIdentity?>(
-                  (decoded) => decoded,
-                  (error) {
-                    violations.addAll(
-                      ZorphyPatchWire.prefix(
-                        error.violations,
-                        '$prefix/identity',
-                      ),
-                    );
-                    return null;
-                  },
-                );
+              : AuthIdentity.fromWire(map)
+                    .fold<AuthIdentity?>((decoded) => decoded, (error) {
+                      violations.addAll(
+                        ZorphyPatchWire.prefix(
+                          error.violations,
+                          '$prefix/identity',
+                        ),
+                      );
+                      return null;
+                    });
         })();
         return identityDecoded == null
             ? null
@@ -750,7 +748,9 @@ class AuthSessionWireFixtures {
 }
 
 String _boundaryDescribe(Object? value) {
-  if (value == null) return 'null';
+  if (value == null) {
+    return 'null';
+  }
   final text = value.toString();
   final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
   return '${value.runtimeType} ("$clipped")';
@@ -773,7 +773,9 @@ List<FieldViolation> _boundaryPrefix(
 }
 
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
-  if (value is T) return value;
+  if (value is T) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,
@@ -789,7 +791,9 @@ Map<String, Object?>? _boundaryObject(
   String path,
   List<FieldViolation> violations,
 ) {
-  if (value is Map<String, Object?>) return value;
+  if (value is Map<String, Object?>) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,

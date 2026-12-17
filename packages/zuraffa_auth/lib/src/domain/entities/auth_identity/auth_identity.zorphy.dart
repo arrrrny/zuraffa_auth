@@ -1,7 +1,6 @@
 // dart format width=80
 part of 'auth_identity.dart';
 
-// ignore_for_file: UNNECESSARY_CAST
 // ignore_for_file: type=lint
 final class _ZorphyCopyWithSentinel {
   const _ZorphyCopyWithSentinel();
@@ -12,7 +11,8 @@ bool _zorphyCopyWithIdentical(Object? a, Object? b) {
   return identical(a, b);
 }
 
-final class AuthIdentity implements ZorphyValueBase {
+final class AuthIdentity
+    implements ZorphyValueBase, ZorphyBoundedWireEncodable {
   const AuthIdentity.fromTrusted({
     required this.id,
     required this.provider,
@@ -306,14 +306,18 @@ class AuthIdentityMockData {
 }
 
 String _boundaryDescribe(Object? value) {
-  if (value == null) return 'null';
+  if (value == null) {
+    return 'null';
+  }
   final text = value.toString();
   final clipped = text.length > 60 ? '${text.substring(0, 60)}…' : text;
   return '${value.runtimeType} ("$clipped")';
 }
 
 T? _boundaryAs<T>(Object? value, String path, List<FieldViolation> violations) {
-  if (value is T) return value;
+  if (value is T) {
+    return value;
+  }
   violations.add(
     FieldViolation(
       path: path,
@@ -445,14 +449,15 @@ abstract final class AuthIdentityFields {
         set: _setSubject,
       );
 
-  static final List<ZorphyField<AuthIdentity, Object?>> all =
-      List.unmodifiable([
-        id.asObject,
-        provider.asObject,
-        displayName.asObject,
-        email.asObject,
-        subject.asObject,
-      ]);
+  static final List<ZorphyField<AuthIdentity, Object?>> all = List.unmodifiable(
+    [
+      id.asObject,
+      provider.asObject,
+      displayName.asObject,
+      email.asObject,
+      subject.asObject,
+    ],
+  );
 
   static String _getId(AuthIdentity root) => root.id;
 
