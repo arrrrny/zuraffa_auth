@@ -3,7 +3,7 @@ description: >-
   Typed authentication for the Zuraffa ecosystem: pluggable providers
   behind a pure-Dart port, token auto-refresh, and session persistence
   via zuraffa_session.
-version: 8.0.0-dev.45
+version: 8.0.0-dev.46
 homepage: https://zuraffa.com
 
 environment:
@@ -13,7 +13,7 @@ resolution: workspace
 dependencies:
   zorphy_annotation: ^3.9.5
   zuraffa_core: ^8.0.0-dev.45
-  zuraffa_session: ^8.0.0-dev.45
+  zuraffa_session: ^8.0.0-dev.46
 
 dev_dependencies:
   api_summary: ^1.3.1
