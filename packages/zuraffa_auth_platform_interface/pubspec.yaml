@@ -3,7 +3,7 @@ description: >-
   Shared channel-envelope core for the zuraffa_auth platform adapters:
   decode, typed-error plumbing, and timeout policy over an injected
   platform channel.
-version: 8.0.0-dev.47
+version: 8.0.0-dev.49
 homepage: https://zuraffa.com
 
 environment:
