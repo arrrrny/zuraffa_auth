@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.44
+  zuraffa_core: ^8.0.0-dev.51
   zuraffa_auth:
     path: ../
   # The app-facing package depends on the platform contract; the example is
