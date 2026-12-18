@@ -1,6 +1,6 @@
 name: zuraffa_auth_firebase
 description: Firebase Auth adapter for zuraffa_auth - phone, email/password, and OAuth sign-in bridging Firebase Auth with encrypted sessions.
-version: 8.0.0-dev.49
+version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 
 environment:
