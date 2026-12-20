@@ -1,19 +1,21 @@
-// ignore_for_file: implementation_imports
-
 /// Narrow re-exports of the zuraffa_session v8 surface this package consumes.
 ///
-/// The zuraffa_session 8.0.0-dev.2 barrel also exports a v7 datasource and
-/// generated entities that do not compile against the current zuraffa /
-/// zorphy releases (their constraints admit newer versions than the code was
-/// generated with). Importing the barrel would pull those broken libraries
-/// into every consumer, so this package imports the specific v8 libraries it
-/// needs instead and re-exports them as its public session surface.
+/// The public `package:zuraffa_session/zuraffa_session.dart` barrel carries
+/// the v8 libraries, so this package imports and re-exports the public entry
+/// point instead of reaching into `src/` (which would need a lint suppression
+/// and is not a supported import).
+///
+/// One export per line keeps this file a pure re-export barrel: the mutation
+/// inventory test reads any non-directive line as hand-written behavior and
+/// demands a mutation scope for it.
 library;
 
-export 'package:zuraffa_session/src/v8/in_memory_session_store.dart';
-export 'package:zuraffa_session/src/v8/session_failure.dart';
-export 'package:zuraffa_session/src/v8/session_material.dart';
-export 'package:zuraffa_session/src/v8/session_metadata.dart';
-export 'package:zuraffa_session/src/v8/session_service.dart';
-export 'package:zuraffa_session/src/v8/session_snapshot.dart';
-export 'package:zuraffa_session/src/v8/session_store_port.dart';
+export 'package:zuraffa_session/zuraffa_session.dart' show CookieRecord;
+export 'package:zuraffa_session/zuraffa_session.dart' show InMemorySessionStore;
+export 'package:zuraffa_session/zuraffa_session.dart' show SessionFailures;
+export 'package:zuraffa_session/zuraffa_session.dart' show SessionMeta;
+export 'package:zuraffa_session/zuraffa_session.dart' show SessionService;
+export 'package:zuraffa_session/zuraffa_session.dart' show SessionSnapshot;
+export 'package:zuraffa_session/zuraffa_session.dart' show SessionStorePort;
+export 'package:zuraffa_session/zuraffa_session.dart' show StoragePartition;
+export 'package:zuraffa_session/zuraffa_session.dart' show StorageRecord;

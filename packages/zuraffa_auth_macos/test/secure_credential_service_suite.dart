@@ -8,13 +8,13 @@ MacosAuthChannel _channel(
 ) => MacosAuthChannel(invoke: invoke);
 
 void main() {
-  group('MacosSecureCredentialService (data-protection Keychain)', () {
+  group('MacosSecureCredentialProvider (data-protection Keychain)', () {
     late List<Map<String, Object?>> calls;
-    late MacosSecureCredentialService service;
+    late MacosSecureCredentialProvider service;
 
     setUp(() {
       calls = [];
-      service = MacosSecureCredentialService(
+      service = MacosSecureCredentialProvider(
         channel: _channel((method, args) {
           calls.add({'method': method, ...args});
           return {'ok': true};
@@ -40,7 +40,7 @@ void main() {
     });
 
     test('read carries the keychain flavor', () async {
-      service = MacosSecureCredentialService(
+      service = MacosSecureCredentialProvider(
         channel: _channel((method, args) {
           calls.add({'method': method, ...args});
           return {'value': 's3cret'};
@@ -56,7 +56,7 @@ void main() {
     });
 
     test('read answers null for an absent key', () async {
-      service = MacosSecureCredentialService(
+      service = MacosSecureCredentialProvider(
         channel: _channel((method, args) => <String, Object?>{}),
       );
 
@@ -77,7 +77,7 @@ void main() {
     });
 
     test('a native failure is surfaced as its typed failure', () async {
-      service = MacosSecureCredentialService(
+      service = MacosSecureCredentialProvider(
         channel: _channel(
           (method, args) => {
             'error': {

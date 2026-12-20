@@ -314,51 +314,89 @@ class _JsonFileSessionStore implements SessionStorePort {
   Directory get _dir => Directory('${root.path}/demo-sessions');
   File _fileFor(String id) => File('${_dir.path}/$id.json');
 
+  /// The one typed failure for an IO error: the port promises a [Result],
+  /// so no raw [FileSystemException] crosses this boundary.
+  AppFailure _ioFailure(Object error) => AppFailure.storage(
+    message: 'The demo session store could not reach its files: $error',
+    code: SessionFailures.backendCode,
+  );
+
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
-    await _dir.create(recursive: true);
-    await _fileFor(snapshot.metadata.id)
-        .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext context,
+  ) async {
+    context.cancellation.throwIfCancelled();
+    try {
+      await _dir.create(recursive: true);
+      await _fileFor(snapshot.metadata.id)
+          .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+      return const Ok<void, AppFailure>(null);
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
+    }
   }
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
-    final file = _fileFor(id);
-    if (!await file.exists()) return null;
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext context,
+  ) async {
+    context.cancellation.throwIfCancelled();
     try {
-      return SessionSnapshot.fromSecureJson(
-        jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+      final file = _fileFor(id);
+      if (!await file.exists()) {
+        return const Ok<SessionSnapshot?, AppFailure>(null);
+      }
+      return Ok<SessionSnapshot?, AppFailure>(
+        SessionSnapshot.fromSecureJson(
+          jsonDecode(await file.readAsString()) as Map<String, Object?>,
+        ),
       );
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
     } catch (_) {
       // A malformed payload can fail as a cast/type error as well as a
       // FormatException: the store's contract is one typed corrupt failure.
-      throw SessionFailure.corrupt(id);
+      return Err(SessionFailures.corrupt(id));
     }
   }
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
-    final file = _fileFor(id);
-    if (!await file.exists()) return false;
-    await file.delete();
-    return true;
+  Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) async {
+    context.cancellation.throwIfCancelled();
+    try {
+      final file = _fileFor(id);
+      if (!await file.exists()) return const Ok<bool, AppFailure>(false);
+      await file.delete();
+      return const Ok<bool, AppFailure>(true);
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
+    }
   }
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
-    if (!await _dir.exists()) return const [];
-    final snapshots = <SessionSnapshot>[];
-    await for (final entry in _dir.list()) {
-      if (entry is! File || !entry.path.endsWith('.json')) continue;
-      final name = entry.uri.pathSegments.last;
-      final id = name.substring(0, name.length - '.json'.length);
-      final loaded = await load(id, ctx: ctx);
-      if (loaded != null) snapshots.add(loaded);
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext context,
+  ) async {
+    context.cancellation.throwIfCancelled();
+    try {
+      if (!await _dir.exists()) {
+        return const Ok<List<SessionSnapshot>, AppFailure>([]);
+      }
+      final snapshots = <SessionSnapshot>[];
+      await for (final entry in _dir.list()) {
+        if (entry is! File || !entry.path.endsWith('.json')) continue;
+        final name = entry.uri.pathSegments.last;
+        final id = name.substring(0, name.length - '.json'.length);
+        final loaded = await load(id, context);
+        if (loaded.isErr) return Err(loaded.errorOrNull!);
+        final snapshot = loaded.valueOrNull;
+        if (snapshot != null) snapshots.add(snapshot);
+      }
+      return Ok<List<SessionSnapshot>, AppFailure>(snapshots);
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
     }
-    return snapshots;
   }
 }

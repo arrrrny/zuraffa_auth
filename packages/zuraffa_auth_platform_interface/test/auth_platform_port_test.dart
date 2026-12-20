@@ -20,6 +20,38 @@ final class _RecordingPort implements AuthPlatformPort {
   Future<void> dispose() async => disposeCount++;
 }
 
+/// A port whose `verifyToken` answer is scripted, for the extension's decode.
+final class _ScriptedVerifyPort implements AuthPlatformPort {
+  _ScriptedVerifyPort(this.answer) : failure = null;
+
+  /// A port whose `verifyToken` call fails with [failure].
+  _ScriptedVerifyPort.failing(this.failure) : answer = null;
+
+  final Map<String, Object?>? answer;
+  final AppFailure? failure;
+
+  @override
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
+    String method,
+    Map<String, Object?> args,
+  ) async {
+    if (method != 'verifyToken') {
+      return Err(
+        AppFailure.unexpected(
+          message: 'unexpected $method',
+          code: 'unexpected',
+        ),
+      );
+    }
+    final failure = this.failure;
+    if (failure != null) return Err(failure);
+    return Ok(answer);
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
 void main() {
   group('U1: the process-wide port is a resettable registry', () {
     tearDown(() async {
@@ -78,5 +110,44 @@ void main() {
         expect(registry.port, same(second));
       },
     );
+  });
+
+  group('U3: verifyToken keeps the platform answer typed', () {
+    test('a boolean valid field is the answer', () async {
+      final result = await _ScriptedVerifyPort({
+        'valid': true,
+      }).verifyToken('token');
+      expect(result.valueOrNull, isTrue);
+    });
+
+    test('a rejected token answers false, not a failure', () async {
+      final result = await _ScriptedVerifyPort({
+        'valid': false,
+      }).verifyToken('token');
+      expect(result.valueOrNull, isFalse);
+    });
+
+    test('a payload without a boolean valid is a boundary failure', () async {
+      final result = await _ScriptedVerifyPort({
+        'sub': 'x',
+      }).verifyToken('token');
+      expect(result.errorOrNull?.code, 'auth_platform_malformed');
+    });
+
+    test('a null payload is a boundary failure', () async {
+      final result = await _ScriptedVerifyPort(null).verifyToken('token');
+      expect(result.errorOrNull?.code, 'auth_platform_malformed');
+    });
+
+    test('a platform failure is preserved, not decoded', () async {
+      final failure = AppFailure.unexpected(
+        message: 'the channel is down',
+        code: 'platform_down',
+      );
+      final result = await _ScriptedVerifyPort.failing(
+        failure,
+      ).verifyToken('token');
+      expect(result.errorOrNull, same(failure));
+    });
   });
 }

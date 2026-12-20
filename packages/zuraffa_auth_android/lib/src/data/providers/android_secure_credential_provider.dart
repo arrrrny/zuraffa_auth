@@ -1,6 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'android_auth_channel.dart';
+import '../../android_auth_channel.dart';
 
 /// The Android Keystore-backed [SecureCredentialService]: one secret per
 /// [key], held in the platform's encrypted storage through the injected
@@ -10,14 +10,14 @@ import 'android_auth_channel.dart';
 /// protected-storage boundary (AGENTS.md rule 4): a missing entry is
 /// `Ok(null)`, a refused platform call is an `Err` carrying its
 /// [AppFailure].
-class AndroidSecureCredentialService implements SecureCredentialService {
+class AndroidSecureCredentialProvider implements SecureCredentialService {
   /// The namespace this service owns in the shared secure store.
   static const String keyPrefix = 'auth-credential:';
 
   /// The channel the Keystore operations travel over.
   final AndroidAuthChannel channel;
 
-  const AndroidSecureCredentialService({required this.channel});
+  const AndroidSecureCredentialProvider({required this.channel});
 
   @override
   Future<Result<String?, AppFailure>> read(String key) async {

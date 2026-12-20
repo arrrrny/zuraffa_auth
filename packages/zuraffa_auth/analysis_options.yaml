@@ -1,2 +1,5 @@
 # The app-facing package inherits the fleet baseline at the repo root.
+analyzer:
+  exclude:
+    - build/**
 include: ../../analysis_options.yaml

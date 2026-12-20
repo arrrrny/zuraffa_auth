@@ -1,51 +1,93 @@
 name: CI
+
+# Hardened launch CI (ZFA019): a least-privilege, SHA-pinned caller of the
+# fleet's reusable gates. The federated-plugin gate proves the manifest
+# contract (endorsements, lockstep, kernel-only platform interface, API
+# goldens, conformance suite) and the workspace; the mutation gate grades the
+# diff from its dedicated mutation.yml caller; the proof job records the ZFA
+# proof and TDD evidence.
+#
+# The reusable workflows are pinned to a commit, never a branch: a moving
+# ref would let a gate change under a merged PR.
+
 on:
   push:
     branches: [master, main]
   pull_request:
+
 permissions:
   contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
-  workspace:
-    name: Workspace gate
+  federated:
+    name: Federated plugin gate
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@1526f2dce32b7d796953df1b388d9a11b2a83244
+    with:
+      test-concurrency: 2
+
+  proof:
+    name: Proof and TDD evidence
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      # The workspace includes Flutter members (packages/zuraffa_auth/example,
-      # packages/zuraffa_auth_firebase), so resolution needs the Flutter SDK.
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # `zfa tdd verify --branch --base origin/$BASE` resolves the base
+          # ref with `git rev-parse`; the default depth-1 checkout has no
+          # origin/$BASE, so the full history must be fetched here.
+          fetch-depth: 0
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
         with:
           channel: stable
       - name: Resolve
         run: flutter pub get
-      - name: Format
-        run: dart format --set-exit-if-changed .
-      - name: Analyze
-        run: dart analyze --fatal-infos
-      - name: Test
-        # Only what coverage cannot run: the Coverage step below runs every
-        # floor member's suite (`zci coverage` per member), and the native job
-        # runs the whole workspace suite on both platforms. The Flutter member
-        # is exempt from coverage (`dart test` cannot load dart:ui), so its
-        # `flutter test` runs here.
-        run: dart run zuraffa_ci:zci workspace test --packages "packages/zuraffa_auth_firebase" --test-concurrency 2
-      - name: Manifest
-        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
+      - name: Activate the proof toolchain
+        run: |
+          dart pub global activate zuraffa_codegen '^8.0.0-dev.51'
+          echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
+      - name: Proof (workspace root)
+        run: zfa proof check
+      - name: Proof (every member)
+        run: |
+          for member in packages/*/; do
+            [ -f "$member/pubspec.yaml" ] || continue
+            (cd "$member" && zfa proof check)
+          done
+      - name: TDD evidence
+        # Per member: the audit pairs each package's lib/ with its test/ and
+        # reads the package prefix from the working directory, so one run at
+        # the workspace root would grade nothing.
+        run: |
+          BASE="${{ github.base_ref }}"
+          for member in packages/*/; do
+            [ -f "$member/pubspec.yaml" ] || continue
+            if [ -n "$BASE" ]; then
+              (cd "$member" && zfa tdd verify --branch --base "origin/$BASE" --no-tasks)
+            else
+              (cd "$member" && zfa tdd verify --branch --no-tasks)
+            fi
+          done
+
+  quality:
+    name: Coverage and API goldens
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
+      - name: Resolve
+        run: flutter pub get
       - name: Coverage
-        # Per-member floors (scripts/check_coverage.sh reads
-        # coverage-floor.txt): `zci coverage` measures ONE package's lib/, and
-        # the workspace root has none. Policy: docs/coverage-policy.md.
+        # Per-member floors (scripts/check_coverage.sh reads coverage-floor.txt).
+        # Policy and the measured record: docs/coverage-policy.md.
         run: bash scripts/check_coverage.sh
-      # Mutation is graded by test.yml's mutation-gate job (mutation_test over
-      # mutation-scope.xml, then zuraffa_mutation_gate --require-cover). A
-      # second, ungraded sweep here was a broken duplicate: `--run` is a
-      # zuraffa_mutation_gate option, not a mutation_test one, and the root
-      # sweep's `dart test packages` command trips the Flutter member.
       - name: API golden
         run: bash scripts/check_api.sh
+
   native:
     name: Native ${{ matrix.os }}
     strategy:
@@ -54,8 +96,8 @@ jobs:
         os: ['ubuntu-latest', 'macos-latest']
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
         with:
           channel: stable
       - name: Resolve

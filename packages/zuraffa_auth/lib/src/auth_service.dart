@@ -141,9 +141,9 @@ class AuthService {
 
   /// The current session, refreshed when its token is expired or about
   /// to expire within [refreshWindowMs]. Answers `null` when signed out.
-  Future<Result<AuthSession?, AppFailure>> currentSession(
-    ZfaContext context, {
+  Future<Result<AuthSession?, AppFailure>> currentSession({
     int refreshWindowMs = 60000,
+    required ZfaContext context,
   }) async {
     final loaded = await _loadRaw(context);
     final session = loaded.valueOrNull;
@@ -286,8 +286,8 @@ class AuthService {
       if (snapshot == null) return const Ok<AuthSession?, AppFailure>(null);
       final raw = snapshot.credentials[_kAuthJson];
       if (raw == null) return const Ok<AuthSession?, AppFailure>(null);
-      final decoded = AuthSession.fromJson(
-        jsonDecode(raw) as Map<String, dynamic>,
+      final decoded = AuthSession.fromWire(
+        jsonDecode(raw) as Map<String, Object?>,
       );
       return decoded.fold<Result<AuthSession?, AppFailure>>(
         (session) => Ok(session),
@@ -330,7 +330,7 @@ class AuthService {
           ),
           cookies: const [],
           partitions: const [],
-          credentials: {_kAuthJson: jsonEncode(session.toJson())},
+          credentials: {_kAuthJson: jsonEncode(session.toWire())},
         ),
         context,
       );

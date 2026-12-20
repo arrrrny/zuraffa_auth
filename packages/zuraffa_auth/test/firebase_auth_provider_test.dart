@@ -399,7 +399,7 @@ void main() {
         ),
       );
 
-      final current = _value(await auth.currentSession(context));
+      final current = _value(await auth.currentSession(context: context));
 
       expect(current!.token.accessToken, 'id-2');
       expect(gateway.calls.map((c) => c.method), [

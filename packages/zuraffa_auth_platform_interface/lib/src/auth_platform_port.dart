@@ -49,3 +49,32 @@ final class UnimplementedAuthPlatform implements AuthPlatformPort {
   @override
   Future<void> dispose() async {}
 }
+
+/// Token verification over the registered [AuthPlatformPort].
+///
+/// The adapter answers the `verifyToken` channel call with a payload carrying
+/// a boolean `valid` field. This extension keeps the decode typed: a payload
+/// without that field is a boundary failure, never a raw cast error.
+extension AuthPlatformVerifyToken on AuthPlatformPort {
+  /// Proves [token] against the platform's credential verifier.
+  ///
+  /// Answers `true` when the platform confirms the token, `false` when it
+  /// rejects it, and a typed [AppFailure] when the adapter fails or answers a
+  /// malformed payload.
+  Future<Result<bool, AppFailure>> verifyToken(String token) async {
+    final result = await call('verifyToken', <String, Object?>{'token': token});
+    return result.fold((payload) {
+      final valid = payload?['valid'];
+      if (valid is bool) return Ok<bool, AppFailure>(valid);
+      return Err(
+        AppFailure.boundaryViolation(
+          message:
+              'The platform verifyToken answer carries no boolean valid '
+              'field.',
+          violations: const [],
+          code: 'auth_platform_malformed',
+        ),
+      );
+    }, (failure) => Err<bool, AppFailure>(failure));
+  }
+}

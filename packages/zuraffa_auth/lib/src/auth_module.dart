@@ -1,3 +1,4 @@
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'auth_service.dart';
@@ -24,6 +25,15 @@ class AuthModule extends ZfaModule {
   /// revocation, or clearing a corrupt payload) that must not block sign-out.
   final void Function(Object error, StackTrace stackTrace)? onBestEffortFailure;
 
+  /// The platform registry this module owns, released by [stop].
+  ///
+  /// It is injected by the creator that registered the port (an app, or a
+  /// conformance test). A registry is never closed implicitly: the
+  /// process-wide `authPlatform` is shared by every consumer in the isolate
+  /// and [ZfaPlatformPortRegistry.dispose] is terminal, so a module that did
+  /// not receive one leaves it untouched.
+  final ZfaPlatformPortRegistry<AuthPlatformPort>? platform;
+
   AuthService? _service;
 
   AuthModule({
@@ -31,6 +41,7 @@ class AuthModule extends ZfaModule {
     this.sessions,
     this.sessionKey = 'auth',
     this.onBestEffortFailure,
+    this.platform,
   });
 
   /// The service this module started, or `null` before [start].
@@ -66,5 +77,12 @@ class AuthModule extends ZfaModule {
   @override
   Future<void> stop() async {
     _service = null;
+    // Releases only the registry this module was given (ZFA019). The
+    // process-wide `authPlatform` is shared by every consumer in the isolate
+    // and `dispose()` is terminal (it closes the slot for good: `port`,
+    // `register` and `resetForTesting` all throw afterwards), so it is never
+    // closed here. A caller that wants teardown to release a port injects the
+    // registry it owns as [platform].
+    await platform?.dispose();
   }
 }

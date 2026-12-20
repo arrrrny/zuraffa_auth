@@ -75,7 +75,7 @@ MacosKeychainSessionStore _store(
   dataProtection: dataProtection,
 );
 
-void main() {
+void adapterGroups() {
   group('U1: channel envelope decodes success payloads (FR-001)', () {
     test('a success payload passes through as the returned map', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'ok': true});
@@ -359,56 +359,6 @@ void main() {
     });
   });
 
-  group('U7: store persists the JSON envelope (FR-007)', () {
-    test('save writes under the service prefix; load round-trips', () async {
-      final scripted = _ScriptedChannel(
-        handler: (m, a) {
-          if (m == 'secureWrite') return {'written': true};
-          if (m == 'secureRead') {
-            return {'value': jsonEncode(_session('s1').toSecureJson())};
-          }
-          throw StateError('unexpected $m');
-        },
-      );
-      final store = _store(scripted);
-      await store.save(_session('s1'), _ctx);
-      final restored = (await store.load('s1', _ctx)).valueOrNull;
-      expect(restored!.metadata.id, 's1');
-      expect(restored.metadata.type, 'auth');
-      expect(scripted.argsLog[0]['key'], 'zuraffa-auth.session.s1');
-      expect(scripted.argsLog[1]['key'], 'zuraffa-auth.session.s1');
-    });
-  });
-
-  group('U8: declared keychain flavor (FR-008)', () {
-    test('every store call carries the dataProtection flag', () async {
-      final scripted = _ScriptedChannel(
-        handler: (m, a) {
-          if (m == 'secureWrite') return {'written': true};
-          if (m == 'secureRead') return null;
-          throw StateError('unexpected $m');
-        },
-      );
-      final store = _store(scripted, dataProtection: true);
-      await store.save(_session('s1'), _ctx);
-      await store.load('s1', _ctx);
-      expect(scripted.argsLog[0]['dataProtection'], isTrue);
-      expect(scripted.argsLog[1]['dataProtection'], isTrue);
-    });
-
-    test('writes carry the bundleId partition owner', () async {
-      final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
-      await _store(scripted).save(_session('s1'), _ctx);
-      expect(scripted.argsLog.single['partitions'], ['com.example.app']);
-    });
-
-    test('the legacy flavor travels as dataProtection: false', () async {
-      final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
-      await _store(scripted, dataProtection: false).save(_session('s1'), _ctx);
-      expect(scripted.argsLog.single['dataProtection'], isFalse);
-    });
-  });
-
   group('U9: SessionPort contract compliance (FR-009)', () {
     test(
       'a corrupted stored payload is a typed corrupt failure, never a throw',
@@ -660,6 +610,58 @@ void main() {
         constraintOf(pubspec, 'zuraffa_auth_platform_interface'),
         '^${versionOf(platform)}',
       );
+    });
+  });
+}
+
+void storeGroups() {
+  group('U7: store persists the JSON envelope (FR-007)', () {
+    test('save writes under the service prefix; load round-trips', () async {
+      final scripted = _ScriptedChannel(
+        handler: (m, a) {
+          if (m == 'secureWrite') return {'written': true};
+          if (m == 'secureRead') {
+            return {'value': jsonEncode(_session('s1').toSecureJson())};
+          }
+          throw StateError('unexpected $m');
+        },
+      );
+      final store = _store(scripted);
+      await store.save(_session('s1'), _ctx);
+      final restored = (await store.load('s1', _ctx)).valueOrNull;
+      expect(restored!.metadata.id, 's1');
+      expect(restored.metadata.type, 'auth');
+      expect(scripted.argsLog[0]['key'], 'zuraffa-auth.session.s1');
+      expect(scripted.argsLog[1]['key'], 'zuraffa-auth.session.s1');
+    });
+  });
+
+  group('U8: declared keychain flavor (FR-008)', () {
+    test('every store call carries the dataProtection flag', () async {
+      final scripted = _ScriptedChannel(
+        handler: (m, a) {
+          if (m == 'secureWrite') return {'written': true};
+          if (m == 'secureRead') return null;
+          throw StateError('unexpected $m');
+        },
+      );
+      final store = _store(scripted, dataProtection: true);
+      await store.save(_session('s1'), _ctx);
+      await store.load('s1', _ctx);
+      expect(scripted.argsLog[0]['dataProtection'], isTrue);
+      expect(scripted.argsLog[1]['dataProtection'], isTrue);
+    });
+
+    test('writes carry the bundleId partition owner', () async {
+      final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
+      await _store(scripted).save(_session('s1'), _ctx);
+      expect(scripted.argsLog.single['partitions'], ['com.example.app']);
+    });
+
+    test('the legacy flavor travels as dataProtection: false', () async {
+      final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
+      await _store(scripted, dataProtection: false).save(_session('s1'), _ctx);
+      expect(scripted.argsLog.single['dataProtection'], isFalse);
     });
   });
 }
