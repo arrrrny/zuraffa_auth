@@ -114,7 +114,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     providers (getter: Map<String, AuthProvider>)
     sessionKey (getter: String)
     sessions (getter: SessionStorePort)
-    currentSession (method: Future<Result<AuthSession?, AppFailure>> Function(ZfaContext, {int refreshWindowMs = 60000}))
+    currentSession (method: Future<Result<AuthSession?, AppFailure>> Function({required ZfaContext context, int refreshWindowMs = 60000}))
     refreshNow (method: Future<Result<AuthSession, AppFailure>> Function(ZfaContext))
     restore (method: Future<Result<AuthSession?, AppFailure>> Function(ZfaContext))
     signIn (method: Future<Result<AuthSession, AppFailure>> Function(String, AuthCredentials, ZfaContext))
@@ -369,32 +369,32 @@ package:zorphy_annotation/src/zorphy_field.dart (^3.9.6):
   ZorphyField (referenced)
 package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.6):
   ZorphyWireMode (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.51):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.51):
   NetworkFailureReason (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
-package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.51):
   InMemorySessionStore (see above)
-package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.51):
   SessionFailures (see above)
-package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.51):
   CookieRecord (see above)
   StoragePartition (see above)
   StorageRecord (see above)
-package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.51):
   SessionMeta (see above)
-package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.51):
   SessionService (see above)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.51):
   SessionSnapshot (see above)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.51):
   SessionStorePort (see above)

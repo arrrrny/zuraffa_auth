@@ -1,0 +1,7 @@
+/// The paired entry point for
+/// `lib/src/data/providers/macos_secure_credential_provider.dart`.
+library;
+
+import '../../secure_credential_service_test.dart' as suite;
+
+void main() => suite.main();

@@ -1,3 +1,4 @@
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'auth_service.dart';
@@ -66,5 +67,10 @@ class AuthModule extends ZfaModule {
   @override
   Future<void> stop() async {
     _service = null;
+    // Releases the platform contract this module drove (ZFA019): the
+    // registered port is disposed and the registry is closed. stop() is the
+    // module's terminal teardown; a restart needs a fresh registry (tests use
+    // the platform package's `resetForTesting` to keep the slot open).
+    await authPlatform.dispose();
   }
 }

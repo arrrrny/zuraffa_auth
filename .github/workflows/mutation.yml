@@ -1,0 +1,23 @@
+name: Mutation
+
+# The mutation gate (ZFA019): the fleet's one reusable sweep, called with the
+# federated tier's settings. `mode: diff` grades only the changed slice of a
+# PR; the weekly full sweep is the sharded mode. Pinned to a commit.
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutation gate
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@dc053b07798d06e69983e57ddba59877a86eeeb0
+    with:
+      mode: diff
+      auto-scope: true
+      auto-workspace: true
+      min-kill-rate: 100

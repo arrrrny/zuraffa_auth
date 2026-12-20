@@ -30,9 +30,9 @@ package:zuraffa_auth_android/zuraffa_auth_android.dart:
     refresh (method: Future<Result<AuthToken, AppFailure>> Function(AuthToken, ZfaContext))
     signIn (method: Future<Result<AuthResult, AppFailure>> Function(AuthCredentials, ZfaContext))
     signOut (method: Future<Result<void, AppFailure>> Function(AuthToken, ZfaContext))
-  AndroidSecureCredentialService (class extends Object implements SecureCredentialService):
+  AndroidSecureCredentialProvider (class extends Object implements SecureCredentialService):
     keyPrefix (static const getter: String = 'auth-credential:')
-    new (const constructor: AndroidSecureCredentialService Function({required AndroidAuthChannel channel}))
+    new (const constructor: AndroidSecureCredentialProvider Function({required AndroidAuthChannel channel}))
     channel (getter: AndroidAuthChannel)
     delete (method: Future<Result<void, AppFailure>> Function(String))
     read (method: Future<Result<String?, AppFailure>> Function(String))
@@ -57,25 +57,25 @@ dart:core:
   Set (referenced)
   String (referenced)
   bool (referenced)
-package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.47):
+package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.51):
   AuthToken (referenced)
-package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.47):
+package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.51):
   AuthProviderKind (referenced)
-package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.47):
+package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.51):
   AuthCredentials (referenced)
   AuthProvider (referenced)
   AuthResult (referenced)
-package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.47):
+package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.51):
   AuthPlatformPort (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.51):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.51):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
-package:zuraffa_core/src/runtime/service/zfa_services.dart (^8.0.0-dev.47):
+package:zuraffa_core/src/runtime/service/zfa_services.dart (^8.0.0-dev.51):
   SecureCredentialService (referenced)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.51):
   SessionSnapshot (referenced)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.47):
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.51):
   SessionStorePort (referenced)

@@ -8,13 +8,13 @@ AndroidAuthChannel _channel(
 ) => AndroidAuthChannel(invoke: invoke);
 
 void main() {
-  group('AndroidSecureCredentialService (Keystore-backed)', () {
+  group('AndroidSecureCredentialProvider (Keystore-backed)', () {
     late List<Map<String, Object?>> calls;
-    late AndroidSecureCredentialService service;
+    late AndroidSecureCredentialProvider service;
 
     setUp(() {
       calls = [];
-      service = AndroidSecureCredentialService(
+      service = AndroidSecureCredentialProvider(
         channel: _channel((method, args) {
           calls.add({'method': method, ...args});
           return {'ok': true};
@@ -34,7 +34,7 @@ void main() {
     });
 
     test('read answers the stored secret', () async {
-      service = AndroidSecureCredentialService(
+      service = AndroidSecureCredentialProvider(
         channel: _channel((method, args) => {'value': 's3cret'}),
       );
 
@@ -42,7 +42,7 @@ void main() {
     });
 
     test('read answers null for an absent key', () async {
-      service = AndroidSecureCredentialService(
+      service = AndroidSecureCredentialProvider(
         channel: _channel((method, args) => <String, Object?>{}),
       );
 
@@ -62,7 +62,7 @@ void main() {
     });
 
     test('a native failure is surfaced as its typed failure', () async {
-      service = AndroidSecureCredentialService(
+      service = AndroidSecureCredentialProvider(
         channel: _channel(
           (method, args) => {
             'error': {'code': 'crypto_failed', 'message': 'keystore refused'},
@@ -75,7 +75,7 @@ void main() {
     });
 
     test('a channel transport failure is surfaced, never thrown', () async {
-      service = AndroidSecureCredentialService(
+      service = AndroidSecureCredentialProvider(
         channel: _channel((method, args) => throw StateError('channel down')),
       );
 

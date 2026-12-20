@@ -1,7 +1,7 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'macos_auth_channel.dart';
-import 'macos_auth_context.dart';
+import '../../macos_auth_channel.dart';
+import '../../macos_auth_context.dart';
 
 /// The macOS data-protection Keychain [SecureCredentialService]: one secret
 /// per [key], every call carrying the declared [dataProtection] flavor and
@@ -10,7 +10,7 @@ import 'macos_auth_context.dart';
 /// Every call answers a typed [Result] instead of throwing across the
 /// Keychain boundary (AGENTS.md rule 4): a missing entry is `Ok(null)`, a
 /// refused Keychain call is an `Err` carrying its [AppFailure].
-class MacosSecureCredentialService implements SecureCredentialService {
+class MacosSecureCredentialProvider implements SecureCredentialService {
   /// The namespace this service owns in the shared Keychain.
   static const String servicePrefix = 'zuraffa-auth.credential.';
 
@@ -23,7 +23,7 @@ class MacosSecureCredentialService implements SecureCredentialService {
   /// Whether the call uses the data-protection Keychain flavor.
   final bool dataProtection;
 
-  const MacosSecureCredentialService({
+  const MacosSecureCredentialProvider({
     required this.channel,
     this.context = const MacosAuthContext(
       bundleId: 'unknown',

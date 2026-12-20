@@ -65,7 +65,10 @@ void main() {
         now: () => 1_040_000,
       );
       final current = _value(
-        await boundary.currentSession(context, refreshWindowMs: 10_000),
+        await boundary.currentSession(
+          context: context,
+          refreshWindowMs: 10_000,
+        ),
       );
 
       expect(current!.token.accessToken, 'access-2');
@@ -81,7 +84,10 @@ void main() {
       _value(await auth.signIn('kimi', _creds(), context));
 
       final current = _value(
-        await auth.currentSession(context, refreshWindowMs: 1000000000),
+        await auth.currentSession(
+          context: context,
+          refreshWindowMs: 1000000000,
+        ),
       );
 
       expect(current!.token.accessToken, 'access-1');
@@ -98,7 +104,7 @@ void main() {
         now: () => 1_100_000,
       );
 
-      final result = await lateAuth.currentSession(context);
+      final result = await lateAuth.currentSession(context: context);
       expect(result.errorOrNull!.code, 'refresh_failed');
     });
 
@@ -122,7 +128,7 @@ void main() {
         now: () => 1_100_000,
       );
 
-      final result = await revived.currentSession(context);
+      final result = await revived.currentSession(context: context);
       expect(result.errorOrNull!.code, 'unknown_provider');
     });
 
@@ -142,7 +148,7 @@ void main() {
         // Two callers hit the 401 path at the same time: the second must join
         // the first's mint instead of rotating the refresh token twice.
         final results = await Future.wait([
-          lateAuth.currentSession(context),
+          lateAuth.currentSession(context: context),
           lateAuth.refreshNow(context),
         ]);
 
@@ -164,12 +170,12 @@ void main() {
         now: () => 1_100_000,
       );
       provider.refreshedToken = _token('access-2', 1_500_000);
-      _value(await lateAuth.currentSession(context));
+      _value(await lateAuth.currentSession(context: context));
 
       // The store is rewound to the older session (a stale profile copy).
       await store.save(stale, context);
       provider.refreshedToken = _token('access-3', 1_600_000);
-      _value(await lateAuth.currentSession(context));
+      _value(await lateAuth.currentSession(context: context));
 
       // The refresher adopted the session's token instead of minting from
       // the token it held from the previous refresh.

@@ -1,0 +1,82 @@
+import 'package:test/test.dart';
+
+import 'package:zuraffa_auth/zuraffa_auth.dart';
+import 'package:zuraffa_auth_platform_interface/zuraffa_auth_platform_interface.dart';
+import 'package:zuraffa_core/testing.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
+
+/// A port that records its release: the conformance suite proves
+/// `AuthModule.stop()` disposes the platform contract it drove.
+final class _RecordingPort implements AuthPlatformPort {
+  int disposeCount = 0;
+
+  @override
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
+    String method,
+    Map<String, Object?> args,
+  ) async => Ok(<String, Object?>{'method': method});
+
+  @override
+  Future<void> dispose() async => disposeCount++;
+}
+
+/// The zuraffa_auth adapter contract, driven by the kernel's suite
+/// (zuraffa_core#362): the real module owns the platform lifecycle.
+final class _AuthSubject implements ZfaPlatformConformanceSubject {
+  _AuthSubject() : _module = AuthModule();
+
+  final AuthModule _module;
+  final _RecordingPort _port = _RecordingPort();
+
+  @override
+  String get name => 'zuraffa_auth';
+
+  @override
+  ZfaModule get module => _module;
+
+  @override
+  ZfaContext liveContext() => ZfaContext.root();
+
+  @override
+  ZfaContext cancelledContext() {
+    final context = ZfaContext.root();
+    context.cancellation.cancel('cancelled by the conformance suite');
+    return context;
+  }
+
+  @override
+  Future<Result<Object?, AppFailure>> invoke(ZfaContext context) async {
+    // An adapter entry point checks the context before it touches the
+    // platform, so a cancelled call never reaches the channel.
+    final abort = context.abortFailure;
+    if (abort != null) return Err<Object?, AppFailure>(abort);
+    final result = await authPlatform.port.call(
+      'ping',
+      const <String, Object?>{},
+    );
+    return result.map<Object?>((payload) => payload);
+  }
+
+  @override
+  Map<Object, String> get platformErrors => const <Object, String>{};
+
+  @override
+  ZfaPlatformPort? registerWith() {
+    authPlatform.register(_port);
+    return authPlatform.port;
+  }
+
+  @override
+  int get liveResourceCount => 0;
+}
+
+void main() {
+  const harness = ZfaConformanceHarness(
+    group: group,
+    test: test,
+    expectEqual: expect,
+    fail: fail,
+    addTearDown: addTearDown,
+  );
+  ZfaPlatformConformanceSuite(harness: harness, subject: _AuthSubject()).run();
+}

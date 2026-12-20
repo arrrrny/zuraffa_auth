@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('session-card')), findsOneWidget);
     expect(find.textContaining('ada@example.dev'), findsWidgets);
-    final before = (await auth.currentSession(ctx))
+    final before = (await auth.currentSession(context: ctx))
         .valueOrNull!
         .token
         .accessToken;
@@ -38,7 +38,7 @@ void main() {
     // refreshNow rotates the access token.
     await tester.tap(find.byKey(const Key('refresh-now')));
     await tester.pumpAndSettle();
-    final after = (await auth.currentSession(ctx))
+    final after = (await auth.currentSession(context: ctx))
         .valueOrNull!
         .token
         .accessToken;

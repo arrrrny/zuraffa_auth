@@ -53,7 +53,7 @@ class IosKeychainSessionStore implements SessionStorePort {
     final SessionSnapshot snapshot;
     try {
       snapshot = SessionSnapshot.fromSecureJson(
-        jsonDecode(value) as Map<String, dynamic>,
+        jsonDecode(value) as Map<String, Object?>,
       );
     } on Object {
       // A present but unreadable entry is a typed failure, never a crash.

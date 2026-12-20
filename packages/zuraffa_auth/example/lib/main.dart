@@ -315,50 +315,66 @@ class _JsonFileSessionStore implements SessionStorePort {
   File _fileFor(String id) => File('${_dir.path}/$id.json');
 
   @override
-  Future<void> save(SessionSnapshot snapshot, {required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
+  Future<Result<void, AppFailure>> save(
+    SessionSnapshot snapshot,
+    ZfaContext context,
+  ) async {
+    context.cancellation.throwIfCancelled();
     await _dir.create(recursive: true);
     await _fileFor(snapshot.metadata.id)
         .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+    return const Ok<void, AppFailure>(null);
   }
 
   @override
-  Future<SessionSnapshot?> load(String id, {required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
+  Future<Result<SessionSnapshot?, AppFailure>> load(
+    String id,
+    ZfaContext context,
+  ) async {
+    context.cancellation.throwIfCancelled();
     final file = _fileFor(id);
-    if (!await file.exists()) return null;
+    if (!await file.exists())
+      return const Ok<SessionSnapshot?, AppFailure>(null);
     try {
-      return SessionSnapshot.fromSecureJson(
-        jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+      return Ok<SessionSnapshot?, AppFailure>(
+        SessionSnapshot.fromSecureJson(
+          jsonDecode(await file.readAsString()) as Map<String, Object?>,
+        ),
       );
     } catch (_) {
       // A malformed payload can fail as a cast/type error as well as a
       // FormatException: the store's contract is one typed corrupt failure.
-      throw SessionFailure.corrupt(id);
+      return Err(SessionFailures.corrupt(id));
     }
   }
 
   @override
-  Future<bool> delete(String id, {required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
+  Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) async {
+    context.cancellation.throwIfCancelled();
     final file = _fileFor(id);
-    if (!await file.exists()) return false;
+    if (!await file.exists()) return const Ok<bool, AppFailure>(false);
     await file.delete();
-    return true;
+    return const Ok<bool, AppFailure>(true);
   }
 
   @override
-  Future<List<SessionSnapshot>> listAll({required ZfaContext ctx}) async {
-    ctx.cancellation.throwIfCancelled();
-    if (!await _dir.exists()) return const [];
+  Future<Result<List<SessionSnapshot>, AppFailure>> listAll(
+    ZfaContext context,
+  ) async {
+    context.cancellation.throwIfCancelled();
+    if (!await _dir.exists()) {
+      return const Ok<List<SessionSnapshot>, AppFailure>([]);
+    }
     final snapshots = <SessionSnapshot>[];
     await for (final entry in _dir.list()) {
       if (entry is! File || !entry.path.endsWith('.json')) continue;
       final name = entry.uri.pathSegments.last;
       final id = name.substring(0, name.length - '.json'.length);
-      final loaded = await load(id, ctx: ctx);
-      if (loaded != null) snapshots.add(loaded);
+      final loaded = await load(id, context);
+      if (loaded.isErr) return Err(loaded.errorOrNull!);
+      final snapshot = loaded.valueOrNull;
+      if (snapshot != null) snapshots.add(snapshot);
     }
-    return snapshots;
+    return Ok<List<SessionSnapshot>, AppFailure>(snapshots);
   }
 }

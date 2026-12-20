@@ -91,7 +91,7 @@ void main() {
 
     test('no persisted session restores as null', () async {
       expect(_value(await auth.restore(context)), isNull);
-      expect(_value(await auth.currentSession(context)), isNull);
+      expect(_value(await auth.currentSession(context: context)), isNull);
     });
   });
 
@@ -109,7 +109,7 @@ void main() {
         now: () => 1_100_000,
       );
 
-      final current = _value(await lateAuth.currentSession(context));
+      final current = _value(await lateAuth.currentSession(context: context));
 
       expect(current, isNotNull);
       expect(
@@ -137,7 +137,7 @@ void main() {
       );
       // clock 1_000_000 + 10s window (1_010_000) < expiresAt 1_050_000.
       final current = _value(
-        await auth.currentSession(context, refreshWindowMs: 10000),
+        await auth.currentSession(context: context, refreshWindowMs: 10000),
       );
 
       expect(current!.token.accessToken, 'access-1');

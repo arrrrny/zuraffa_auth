@@ -8,13 +8,13 @@ IosAuthChannel _channel(
 ) => IosAuthChannel(invoke: invoke);
 
 void main() {
-  group('IosSecureCredentialService (Keychain-backed)', () {
+  group('IosSecureCredentialProvider (Keychain-backed)', () {
     late List<Map<String, Object?>> calls;
-    late IosSecureCredentialService service;
+    late IosSecureCredentialProvider service;
 
     setUp(() {
       calls = [];
-      service = IosSecureCredentialService(
+      service = IosSecureCredentialProvider(
         channel: _channel((method, args) {
           calls.add({'method': method, ...args});
           return {'ok': true};
@@ -35,7 +35,7 @@ void main() {
     });
 
     test('read answers the stored secret', () async {
-      service = IosSecureCredentialService(
+      service = IosSecureCredentialProvider(
         channel: _channel((method, args) => {'value': 's3cret'}),
       );
 
@@ -43,7 +43,7 @@ void main() {
     });
 
     test('read answers null for an absent key', () async {
-      service = IosSecureCredentialService(
+      service = IosSecureCredentialProvider(
         channel: _channel((method, args) => <String, Object?>{}),
       );
 
@@ -63,7 +63,7 @@ void main() {
     });
 
     test('an unknown accessibility policy is a typed invalid_policy', () async {
-      service = IosSecureCredentialService(
+      service = IosSecureCredentialProvider(
         channel: _channel((method, args) => {'ok': true}),
         policy: const IosKeychainPolicy.custom('bogus'),
       );
@@ -74,7 +74,7 @@ void main() {
     });
 
     test('a native failure is surfaced as its typed failure', () async {
-      service = IosSecureCredentialService(
+      service = IosSecureCredentialProvider(
         channel: _channel(
           (method, args) => {
             'error': {'code': 'keychain_unavailable', 'message': 'no keychain'},

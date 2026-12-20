@@ -11,7 +11,10 @@ environment:
 resolution: workspace
 
 dependencies:
+  flutter:
+    sdk: flutter
   zorphy_annotation: ^3.9.6
+  zuraffa_auth_platform_interface: ^8.0.0-dev.51
   zuraffa_core: ^8.0.0-dev.51
   zuraffa_session: ^8.0.0-dev.51
 
@@ -36,3 +39,16 @@ topics:
   - clean-architecture
   - zuraffa
 
+# The federated blueprint (ZFA019): the app-facing package endorses every
+# platform implementation, so a consumer depends on this package alone instead
+# of wiring each adapter by hand. `zuraffa_auth_firebase` is not listed: it is
+# an auth gateway, not a Flutter platform.
+flutter:
+  plugin:
+    platforms:
+      android:
+        default_package: zuraffa_auth_android
+      ios:
+        default_package: zuraffa_auth_ios
+      macos:
+        default_package: zuraffa_auth_macos
