@@ -23,9 +23,13 @@ final class _RecordingPort implements AuthPlatformPort {
 /// The zuraffa_auth adapter contract, driven by the kernel's suite
 /// (zuraffa_core#362): the real module owns the platform lifecycle.
 final class _AuthSubject implements ZfaPlatformConformanceSubject {
-  _AuthSubject() : _module = AuthModule();
+  _AuthSubject() {
+    _module = AuthModule(platform: _registry);
+  }
 
-  final AuthModule _module;
+  final ZfaPlatformPortRegistry<AuthPlatformPort> _registry =
+      ZfaPlatformPortRegistry<AuthPlatformPort>(UnimplementedAuthPlatform.new);
+  late final AuthModule _module;
   final _RecordingPort _port = _RecordingPort();
 
   @override
@@ -50,10 +54,7 @@ final class _AuthSubject implements ZfaPlatformConformanceSubject {
     // platform, so a cancelled call never reaches the channel.
     final abort = context.abortFailure;
     if (abort != null) return Err<Object?, AppFailure>(abort);
-    final result = await authPlatform.port.call(
-      'ping',
-      const <String, Object?>{},
-    );
+    final result = await _registry.port.call('ping', const <String, Object?>{});
     return result.map<Object?>((payload) => payload);
   }
 
@@ -62,12 +63,12 @@ final class _AuthSubject implements ZfaPlatformConformanceSubject {
 
   @override
   ZfaPlatformPort? registerWith() {
-    authPlatform.register(_port);
-    return authPlatform.port;
+    _registry.register(_port);
+    return _registry.port;
   }
 
   @override
-  int get liveResourceCount => 0;
+  int get liveResourceCount => _port.disposeCount == 0 ? 1 : 0;
 }
 
 void main() {

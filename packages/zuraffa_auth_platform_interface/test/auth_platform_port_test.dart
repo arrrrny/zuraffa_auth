@@ -22,9 +22,13 @@ final class _RecordingPort implements AuthPlatformPort {
 
 /// A port whose `verifyToken` answer is scripted, for the extension's decode.
 final class _ScriptedVerifyPort implements AuthPlatformPort {
-  _ScriptedVerifyPort(this.answer);
+  _ScriptedVerifyPort(this.answer) : failure = null;
+
+  /// A port whose `verifyToken` call fails with [failure].
+  _ScriptedVerifyPort.failing(this.failure) : answer = null;
 
   final Map<String, Object?>? answer;
+  final AppFailure? failure;
 
   @override
   Future<Result<Map<String, Object?>?, AppFailure>> call(
@@ -39,6 +43,8 @@ final class _ScriptedVerifyPort implements AuthPlatformPort {
         ),
       );
     }
+    final failure = this.failure;
+    if (failure != null) return Err(failure);
     return Ok(answer);
   }
 
@@ -126,6 +132,22 @@ void main() {
         'sub': 'x',
       }).verifyToken('token');
       expect(result.errorOrNull?.code, 'auth_platform_malformed');
+    });
+
+    test('a null payload is a boundary failure', () async {
+      final result = await _ScriptedVerifyPort(null).verifyToken('token');
+      expect(result.errorOrNull?.code, 'auth_platform_malformed');
+    });
+
+    test('a platform failure is preserved, not decoded', () async {
+      final failure = AppFailure.unexpected(
+        message: 'the channel is down',
+        code: 'platform_down',
+      );
+      final result = await _ScriptedVerifyPort.failing(
+        failure,
+      ).verifyToken('token');
+      expect(result.errorOrNull, same(failure));
     });
   });
 }

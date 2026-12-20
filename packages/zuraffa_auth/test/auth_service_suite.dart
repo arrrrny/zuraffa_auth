@@ -9,7 +9,7 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 /// forced + failed refresh, best-effort sign-out, persistence + default-store
 /// semantics, canonical identity mapping, entity contracts, and the module
 /// composition root.
-void main() {
+void serviceGroups() {
   late FakeAuthProvider provider;
   late MemorySessions store;
   late AuthService auth;
@@ -403,6 +403,23 @@ void main() {
         isTrue,
       );
     });
+  });
+}
+
+void moduleGroups() {
+  late FakeAuthProvider provider;
+  late MemorySessions store;
+  final context = ZfaContext.root();
+
+  setUp(() {
+    provider = FakeAuthProvider(
+      signedIn: AuthResult(
+        token: _token('access-1', 1_050_000),
+        subject: 'user-ada',
+        email: 'ada@example.com',
+      ),
+    );
+    store = MemorySessions();
   });
 
   group('AuthModule composition root (FR-008)', () {

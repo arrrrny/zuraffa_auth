@@ -2,6 +2,6 @@
 /// `lib/src/data/providers/macos_secure_credential_provider.dart`.
 library;
 
-import '../../secure_credential_service_test.dart' as suite;
+import '../../secure_credential_service_suite.dart' as suite;
 
 void main() => suite.main();

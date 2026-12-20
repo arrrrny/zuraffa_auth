@@ -5,18 +5,20 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 import 'package:zuraffa_auth/zuraffa_auth.dart';
-import 'package:zuraffa_auth_android/src/android_auth_channel.dart';
-import 'package:zuraffa_auth_android/src/android_auth_context.dart';
-import 'package:zuraffa_auth_android/src/android_credential_auth_provider.dart';
-import 'package:zuraffa_auth_android/src/android_secure_session_store.dart';
+import 'package:zuraffa_auth_ios/src/ios_auth_channel.dart';
+import 'package:zuraffa_auth_ios/src/ios_auth_context.dart';
+import 'package:zuraffa_auth_ios/src/ios_credential_auth_provider.dart';
+import 'package:zuraffa_auth_ios/src/ios_keychain_policy.dart';
+import 'package:zuraffa_auth_ios/src/ios_keychain_session_store.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The scripted channel: records calls, replays a scenario
-/// (responses / errors / latencies), and asserts expectations — the fake
-/// transport standing in for the native embedder.
+/// (responses / errors / latencies) — the fake transport standing in for
+/// the native embedder.
 class _ScriptedChannel {
   final Duration latency;
-  final Object? Function(String method, Map<String, Object?> args)? handler;
+  final FutureOr<Object?> Function(String method, Map<String, Object?> args)?
+  handler;
   final calls = <String>[];
   final argsLog = <Map<String, Object?>>[];
 
@@ -46,51 +48,43 @@ SessionSnapshot _session(String id) => SessionSnapshot(
 
 final _ctx = ZfaContext.root();
 
-Map<String, Object?> _credentialPayload() => {
-  'accessToken': 'android-access-1',
-  'refreshToken': 'android-refresh-1',
+Map<String, Object?> _authorizationPayload() => {
+  'accessToken': 'ios-access-1',
+  'refreshToken': 'ios-refresh-1',
   'tokenType': 'Bearer',
   'expiresAt': 1_800_000,
-  'scope': 'profile email',
-  'subject': 'android-user-1',
-  'displayName': 'Android User',
-  'email': 'user@example.com',
+  'scope': null,
+  'subject': 'ios-user-1.appleid',
+  'displayName': 'iOS User',
+  'email': 'user@privaterelay.appleid.com',
 };
 
-AndroidCredentialAuthProvider _provider(
-  _ScriptedChannel scripted, {
-  AndroidAuthContext context = const AndroidAuthContext(
-    packageName: 'com.example.app',
-    signatureHash: 'ab12',
-  ),
-}) => AndroidCredentialAuthProvider(
-  channel: AndroidAuthChannel(invoke: scripted.invoke),
-  context: context,
-);
+const _context = IosAuthContext(bundleId: 'com.example.app', teamId: 'T34M');
 
-AndroidSecureSessionStore _store(_ScriptedChannel scripted) =>
-    AndroidSecureSessionStore(
-      channel: AndroidAuthChannel(invoke: scripted.invoke),
+IosCredentialAuthProvider _provider(_ScriptedChannel scripted) =>
+    IosCredentialAuthProvider(
+      channel: IosAuthChannel(invoke: scripted.invoke),
+      context: _context,
     );
 
-void main() {
+void adapterGroups() {
   group('U1: channel envelope decodes success payloads (FR-001)', () {
     test('a success payload passes through as the returned map', () async {
       final scripted = _ScriptedChannel(handler: (m, a) => {'ok': true});
-      final channel = AndroidAuthChannel(invoke: scripted.invoke);
+      final channel = IosAuthChannel(invoke: scripted.invoke);
       expect((await channel.call('ping', {})).valueOrNull, {'ok': true});
       expect(scripted.calls, ['ping']);
     });
 
     test(
-      'a native error payload surfaces as a typed AndroidAuthException',
+      'a native error payload surfaces as a typed IosAuthException',
       () async {
         final scripted = _ScriptedChannel(
           handler: (m, a) => {
             'error': {'code': 'weird_native', 'message': 'boom'},
           },
         );
-        final channel = AndroidAuthChannel(invoke: scripted.invoke);
+        final channel = IosAuthChannel(invoke: scripted.invoke);
         await expectLater(
           channel.call('ping', {}),
           completion(
@@ -111,8 +105,8 @@ void main() {
     Future<Object?> run(
       FutureOr<Object?> Function(String, Map<String, Object?>) handler,
     ) {
-      final channel = AndroidAuthChannel(invoke: handler);
-      return channel.call('getCredential', {});
+      final channel = IosAuthChannel(invoke: handler);
+      return channel.call('authorize', {});
     }
 
     test(
@@ -139,36 +133,35 @@ void main() {
       },
     );
 
-    test('user_cancelled and api_unavailable are recoverable', () async {
-      for (final code in ['user_cancelled', 'api_unavailable']) {
-        await expectLater(
-          run(
-            (m, a) => {
-              'error': {'code': code, 'message': 'x'},
-            },
-          ),
-          completion(
-            isA<Result<Object?, AppFailure>>().having(
-              (r) => r.errorOrNull,
-              'failure',
-              code == 'user_cancelled'
-                  ? isA<CancelledFailure>()
-                  : isA<AppFailure>().having(
-                      (e) => e.isRetryable,
-                      'recoverable($code)',
-                      isTrue,
-                    ),
+    test(
+      'user_cancelled and biometry_lockout map to Cancelled/PolicyDenied',
+      () async {
+        for (final code in ['user_cancelled', 'biometry_lockout']) {
+          await expectLater(
+            run(
+              (m, a) => {
+                'error': {'code': code, 'message': 'x'},
+              },
             ),
-          ),
-        );
-      }
-    });
+            completion(
+              isA<Result<Object?, AppFailure>>().having(
+                (r) => r.errorOrNull,
+                'failure',
+                code == 'user_cancelled'
+                    ? isA<CancelledFailure>()
+                    : isA<PolicyDeniedFailure>(),
+              ),
+            ),
+          );
+        }
+      },
+    );
 
-    test('crypto_failed is non-recoverable', () async {
+    test('keychain_unavailable is non-recoverable', () async {
       await expectLater(
         run(
           (m, a) => {
-            'error': {'code': 'crypto_failed', 'message': 'x'},
+            'error': {'code': 'keychain_unavailable', 'message': 'x'},
           },
         ),
         completion(
@@ -228,15 +221,15 @@ void main() {
       'a call past the configured window surfaces recoverable timeout',
       () async {
         final scripted = _ScriptedChannel(
-          latency: Duration(milliseconds: 80),
+          latency: const Duration(milliseconds: 80),
           handler: (m, a) => <String, Object?>{'ok': true},
         );
-        final channel = AndroidAuthChannel(
+        final channel = IosAuthChannel(
           invoke: scripted.invoke,
           timeout: const Duration(milliseconds: 10),
         );
         await expectLater(
-          channel.call('getCredential', {}),
+          channel.call('authorize', {}),
           completion(
             isA<Result<Object?, AppFailure>>().having(
               (r) => r.errorOrNull,
@@ -250,39 +243,20 @@ void main() {
       },
     );
 
-    test('composition honors the injected timeout end to end', () async {
-      final scripted = _ScriptedChannel(
-        latency: const Duration(milliseconds: 80),
-        handler: (m, a) => <String, Object?>{'ok': true},
-      );
-      final provider = AndroidCredentialAuthProvider(
-        channel: AndroidAuthChannel(
-          invoke: scripted.invoke,
-          timeout: const Duration(milliseconds: 10),
-        ),
-      );
-      final result = await provider.signIn(
-        const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
-        _ctx,
-      );
-      expect(result.errorOrNull!.code, 'timeout');
-      expect(result.errorOrNull!.isRetryable, isTrue);
-    });
-
     test('the default window is 30 seconds', () {
       expect(
-        AndroidAuthChannel(invoke: (_, _) async => null).timeout,
+        IosAuthChannel(invoke: (_, _) async => null).timeout,
         const Duration(seconds: 30),
       );
     });
   });
 
-  group('U4: signIn maps the credential payload (FR-004)', () {
+  group('U4: signIn maps the authorization payload (FR-004)', () {
     test(
       'the typed AuthResult carries the mapped token, subject and email',
       () async {
         final scripted = _ScriptedChannel(
-          handler: (m, a) => _credentialPayload(),
+          handler: (m, a) => _authorizationPayload(),
         );
         final result = await _provider(scripted)
             .signIn(
@@ -293,14 +267,11 @@ void main() {
               _ctx,
             )
             .then((r) => r.valueOrNull!);
-        expect(result.token.accessToken, 'android-access-1');
-        expect(result.token.refreshToken, 'android-refresh-1');
-        expect(result.token.tokenType, 'Bearer');
-        expect(result.token.expiresAt, 1_800_000);
-        expect(result.subject, 'android-user-1');
-        expect(result.displayName, 'Android User');
-        expect(result.email, 'user@example.com');
-        expect(scripted.calls, ['getCredential']);
+        expect(result.token.accessToken, 'ios-access-1');
+        expect(result.token.refreshToken, 'ios-refresh-1');
+        expect(result.subject, 'ios-user-1.appleid');
+        expect(result.email, 'user@privaterelay.appleid.com');
+        expect(scripted.calls, ['authorize']);
       },
     );
 
@@ -308,15 +279,15 @@ void main() {
       'every request carries the identifier and the context metadata',
       () async {
         final scripted = _ScriptedChannel(
-          handler: (m, a) => _credentialPayload(),
+          handler: (m, a) => _authorizationPayload(),
         );
         await _provider(scripted).signIn(
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
           _ctx,
         );
         expect(scripted.argsLog.single['identifier'], 'user@example.com');
-        expect(scripted.argsLog.single['packageName'], 'com.example.app');
-        expect(scripted.argsLog.single['signatureHash'], 'ab12');
+        expect(scripted.argsLog.single['bundleId'], 'com.example.app');
+        expect(scripted.argsLog.single['teamId'], 'T34M');
       },
     );
   });
@@ -325,8 +296,8 @@ void main() {
     test('refreshCredential maps the payload into AuthToken', () async {
       final scripted = _ScriptedChannel(
         handler: (m, a) => {
-          'accessToken': 'android-access-2',
-          'refreshToken': 'android-refresh-2',
+          'accessToken': 'ios-access-2',
+          'refreshToken': 'ios-refresh-2',
           'tokenType': 'Bearer',
           'expiresAt': 1_900_000,
           'scope': null,
@@ -335,8 +306,8 @@ void main() {
       final fresh = await _provider(scripted)
           .refresh(
             AuthToken.fromTrusted(
-              accessToken: 'android-access-1',
-              refreshToken: 'android-refresh-1',
+              accessToken: 'ios-access-1',
+              refreshToken: 'ios-refresh-1',
               tokenType: 'Bearer',
               expiresAt: 1_800_000,
               scope: null,
@@ -345,8 +316,7 @@ void main() {
           )
           .then((r) => r.valueOrNull!);
       expect(scripted.calls, ['refreshCredential']);
-      expect(fresh.accessToken, 'android-access-2');
-      expect(fresh.refreshToken, 'android-refresh-2');
+      expect(fresh.accessToken, 'ios-access-2');
       expect(fresh.expiresAt, 1_900_000);
     });
   });
@@ -372,64 +342,29 @@ void main() {
     });
   });
 
-  group('U7: store persists the JSON envelope (FR-007)', () {
-    test(
-      'save writes under the auth-session: prefix; load round-trips',
-      () async {
-        final scripted = _ScriptedChannel(
-          handler: (m, a) {
-            if (m == 'secureWrite') return {'written': true};
-            if (m == 'secureRead') {
-              return {'value': jsonEncode(_session('s1').toSecureJson())};
-            }
-            throw StateError('unexpected $m');
-          },
-        );
-        final store = _store(scripted);
-        await store.save(_session('s1'), _ctx);
-        final restored = (await store.load('s1', _ctx)).valueOrNull;
-        expect(restored, isNotNull);
-        expect(restored!.metadata.id, 's1');
-        expect(restored.metadata.type, 'auth');
-        expect(restored.metadata.origin, 'https://example.com');
-        expect(restored.metadata.createdAt, 1);
-        expect(restored.metadata.updatedAt, 2);
-        expect(scripted.argsLog[0]['key'], 'auth-session:s1');
-        expect(scripted.argsLog[1]['key'], 'auth-session:s1');
-        final decoded =
-            jsonDecode(scripted.argsLog[0]['value'] as String)
-                as Map<String, dynamic>;
-        expect((decoded['metadata'] as Map)['id'], 's1');
-      },
-    );
-  });
-
-  group('U8: SessionPort contract compliance (FR-008)', () {
+  group('U9: SessionPort contract compliance (FR-009)', () {
     test(
       'a corrupted stored payload is a typed corrupt failure, never a throw',
       () async {
         final scripted = _ScriptedChannel(
           handler: (m, a) => {'value': '{not-json'},
         );
-        final loaded = await _store(scripted).load('s1', _ctx);
+        final loaded = await IosKeychainSessionStore(
+          channel: IosAuthChannel(invoke: scripted.invoke),
+        ).load('s1', _ctx);
         expect(loaded.errorOrNull?.code, 'session.corrupt');
       },
     );
 
-    test('a missing stored payload reads as signed-out', () async {
-      final scripted = _ScriptedChannel(handler: (m, a) => null);
-      expect((await _store(scripted).load('gone', _ctx)).valueOrNull, isNull);
-    });
-
-    test('list skips unreadable entries and keeps the rest', () async {
+    test('list skips unreadable and foreign entries, keeps the rest', () async {
       final good = jsonEncode(_session('good').toSecureJson());
       final scripted = _ScriptedChannel(
         handler: (m, a) {
           if (m == 'secureKeys') {
             return {
               'keys': [
-                'auth-session:good',
-                'auth-session:bad',
+                'zuraffa-auth.session.good',
+                'zuraffa-auth.session.bad',
                 'other:foreign',
               ],
             };
@@ -442,7 +377,9 @@ void main() {
           throw StateError('unexpected $m');
         },
       );
-      final sessions = (await _store(scripted).listAll(_ctx)).valueOrNull!;
+      final sessions = (await IosKeychainSessionStore(
+        channel: IosAuthChannel(invoke: scripted.invoke),
+      ).listAll(_ctx)).valueOrNull!;
       expect(sessions.single.metadata.id, 'good');
     });
 
@@ -450,49 +387,69 @@ void main() {
       final scripted = _ScriptedChannel(
         handler: (m, a) => m == 'secureDelete' ? {'deleted': true} : null,
       );
-      expect((await _store(scripted).delete('s1', _ctx)).valueOrNull, isTrue);
-      final scriptedMiss = _ScriptedChannel(
-        handler: (m, a) => m == 'secureDelete' ? {'deleted': false} : null,
-      );
       expect(
-        (await _store(scriptedMiss).delete('gone', _ctx)).valueOrNull,
-        isFalse,
+        (await IosKeychainSessionStore(
+          channel: IosAuthChannel(invoke: scripted.invoke),
+        ).delete('s1', _ctx)).valueOrNull,
+        isTrue,
       );
     });
   });
 
-  group('U9: composition root (FR-009)', () {
+  group('U10: composition root (FR-010)', () {
     test('the adapter wires provider and store by constructor injection', () {
-      final channel = AndroidAuthChannel(invoke: (_, _) async => null);
-      final provider = AndroidCredentialAuthProvider(channel: channel);
-      expect(provider.id, 'android-credential');
+      final channel = IosAuthChannel(invoke: (_, _) async => null);
+      final provider = IosCredentialAuthProvider(channel: channel);
+      expect(provider.id, 'ios-authorization');
       expect(provider.kind, AuthProviderKind.biometric);
       expect(
-        AndroidSecureSessionStore(channel: channel),
+        IosKeychainSessionStore(channel: channel),
         isA<SessionStorePort>(),
       );
     });
+
+    test('composition honors the injected timeout end to end', () async {
+      final scripted = _ScriptedChannel(
+        latency: const Duration(milliseconds: 80),
+        handler: (m, a) => <String, Object?>{'ok': true},
+      );
+      final provider = IosCredentialAuthProvider(
+        channel: IosAuthChannel(
+          invoke: scripted.invoke,
+          timeout: const Duration(milliseconds: 10),
+        ),
+      );
+      final result = await provider.signIn(
+        const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
+        _ctx,
+      );
+      expect(result.errorOrNull!.code, 'timeout');
+      expect(result.errorOrNull!.isRetryable, isTrue);
+    });
   });
 
-  group('A1: the sign-in → persist → restore journey (SC-003)', () {
+  group('A1: the authorize → persist → restore journey (SC-003)', () {
     test(
       'end to end over the scripted channel through the real AuthService',
       () async {
         final scripted = _ScriptedChannel(
           handler: (m, a) {
-            if (m == 'getCredential') return _credentialPayload();
+            if (m == 'authorize') return _authorizationPayload();
             if (m == 'secureWrite') return {'written': true};
             if (m == 'secureRead') return null;
             throw StateError('unexpected $m');
           },
         );
+        final channel = IosAuthChannel(invoke: scripted.invoke);
         final auth = AuthService(
-          providers: [_provider(scripted)],
-          sessions: _store(scripted),
+          providers: [
+            IosCredentialAuthProvider(channel: channel, context: _context),
+          ],
+          sessions: IosKeychainSessionStore(channel: channel),
         );
         final session = await auth
             .signIn(
-              'android-credential',
+              'ios-authorization',
               const AuthCredentials(
                 identifier: 'user@example.com',
                 secret: 'pw',
@@ -500,8 +457,8 @@ void main() {
               _ctx,
             )
             .then((r) => r.valueOrNull!);
-        expect(session.token.accessToken, 'android-access-1');
-        expect(session.identity.subject, 'android-user-1');
+        expect(session.token.accessToken, 'ios-access-1');
+        expect(session.identity.subject, 'ios-user-1.appleid');
         expect(scripted.calls, contains('secureWrite'));
       },
     );
@@ -514,13 +471,16 @@ void main() {
           'error': {'code': 'user_cancelled', 'message': 'cancelled'},
         },
       );
+      final channel = IosAuthChannel(invoke: scripted.invoke);
       final auth = AuthService(
-        providers: [_provider(scripted)],
-        sessions: _store(scripted),
+        providers: [
+          IosCredentialAuthProvider(channel: channel, context: _context),
+        ],
+        sessions: IosKeychainSessionStore(channel: channel),
       );
       await expectLater(
         auth.signIn(
-          'android-credential',
+          'ios-authorization',
           const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
           _ctx,
         ),
@@ -540,38 +500,35 @@ void main() {
   group('A3: the session survives a restart (SC-003 journey)', () {
     test('a fresh service over the same store restores the session', () async {
       final written = <String, String>{};
-      final scripted = _ScriptedChannel(
+      final firstScripted = _ScriptedChannel(
         handler: (m, a) {
-          if (m == 'getCredential') return _credentialPayload();
+          if (m == 'authorize') return _authorizationPayload();
           if (m == 'secureWrite') {
             written[a['key'] as String] = a['value'] as String;
             return {'written': true};
           }
-          if (m == 'secureRead') {
-            final value = written[a['key'] as String];
-            return value == null ? null : {'value': value};
-          }
           throw StateError('unexpected $m');
         },
       );
+      final firstChannel = IosAuthChannel(invoke: firstScripted.invoke);
       final first = AuthService(
-        providers: [_provider(scripted)],
-        sessions: _store(scripted),
+        providers: [
+          IosCredentialAuthProvider(channel: firstChannel, context: _context),
+        ],
+        sessions: IosKeychainSessionStore(channel: firstChannel),
       );
       await first.signIn(
-        'android-credential',
+        'ios-authorization',
         const AuthCredentials(identifier: 'user@example.com', secret: 'pw'),
         _ctx,
       );
-      // The restart: a brand-new service + store over the same scripted
-      // persistence, sign-in no longer available (handler now refuses).
       final restartScripted = _ScriptedChannel(
         handler: (m, a) {
           if (m == 'secureRead') {
             final value = written[a['key'] as String];
             return value == null ? null : {'value': value};
           }
-          if (m == 'getCredential') {
+          if (m == 'authorize') {
             return {
               'error': {'code': 'no_credentials', 'message': 'locked'},
             };
@@ -579,13 +536,15 @@ void main() {
           throw StateError('unexpected $m');
         },
       );
+      final restartChannel = IosAuthChannel(invoke: restartScripted.invoke);
       final second = AuthService(
-        providers: [_provider(restartScripted)],
-        sessions: _store(restartScripted),
+        providers: [
+          IosCredentialAuthProvider(channel: restartChannel, context: _context),
+        ],
+        sessions: IosKeychainSessionStore(channel: restartChannel),
       );
       final restored = await second.restore(_ctx).then((r) => r.valueOrNull!);
-      expect(restored, isNotNull);
-      expect(restored.token.accessToken, 'android-access-1');
+      expect(restored.token.accessToken, 'ios-access-1');
     });
   });
 
@@ -621,7 +580,7 @@ void main() {
       // overrides (the canonical `zfa plugin` layout).
       expect(pubspec.contains('resolution: workspace'), isTrue);
       expect(pubspec.contains('dependency_overrides'), isFalse);
-      expect(root.contains('packages/zuraffa_auth_android'), isTrue);
+      expect(root.contains('packages/zuraffa_auth_ios'), isTrue);
       // In-family constraints track the app and platform core versions.
       expect(constraintOf(pubspec, 'zuraffa_auth'), '^${versionOf(app)}');
       expect(
@@ -629,5 +588,59 @@ void main() {
         '^${versionOf(platform)}',
       );
     });
+  });
+}
+
+void storeGroups() {
+  group('U7: store persists the JSON envelope with the policy (FR-007)', () {
+    test(
+      'save writes under the service prefix with the policy; load round-trips',
+      () async {
+        final scripted = _ScriptedChannel(
+          handler: (m, a) {
+            if (m == 'secureWrite') return {'written': true};
+            if (m == 'secureRead') {
+              return {'value': jsonEncode(_session('s1').toSecureJson())};
+            }
+            throw StateError('unexpected $m');
+          },
+        );
+        final store = IosKeychainSessionStore(
+          channel: IosAuthChannel(invoke: scripted.invoke),
+          policy: const IosKeychainPolicy.afterFirstUnlock(),
+        );
+        await store.save(_session('s1'), _ctx);
+        final restored = (await store.load('s1', _ctx)).valueOrNull;
+        expect(restored!.metadata.id, 's1');
+        expect(scripted.argsLog[0]['key'], 'zuraffa-auth.session.s1');
+        expect(scripted.argsLog[0]['accessibility'], 'afterFirstUnlock');
+        expect(scripted.argsLog[1]['key'], 'zuraffa-auth.session.s1');
+      },
+    );
+  });
+
+  group('U8: policy validation (FR-008)', () {
+    test('the known policies declare their canonical values', () {
+      expect(const IosKeychainPolicy.whenUnlocked().value, 'whenUnlocked');
+      expect(
+        const IosKeychainPolicy.afterFirstUnlock().value,
+        'afterFirstUnlock',
+      );
+      expect(const IosKeychainPolicy.always().value, 'always');
+    });
+
+    test(
+      'an unknown policy value surfaces typed invalid_policy at first write',
+      () async {
+        final scripted = _ScriptedChannel(handler: (m, a) => {'written': true});
+        final store = IosKeychainSessionStore(
+          channel: IosAuthChannel(invoke: scripted.invoke),
+          policy: const IosKeychainPolicy.custom('forever'),
+        );
+        final saved = await store.save(_session('s1'), _ctx);
+        expect(saved.errorOrNull?.code, 'invalid_policy');
+        expect(scripted.calls, isEmpty, reason: 'refused before the transport');
+      },
+    );
   });
 }

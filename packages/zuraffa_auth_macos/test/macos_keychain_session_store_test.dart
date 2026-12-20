@@ -3,6 +3,6 @@
 /// The adapter suite exercises the platform store; the paired path drives it.
 library;
 
-import 'macos_auth_adapter_test.dart' as suite;
+import 'macos_auth_adapter_suite.dart' as suite;
 
-void main() => suite.main();
+void main() => suite.storeGroups();

@@ -314,16 +314,27 @@ class _JsonFileSessionStore implements SessionStorePort {
   Directory get _dir => Directory('${root.path}/demo-sessions');
   File _fileFor(String id) => File('${_dir.path}/$id.json');
 
+  /// The one typed failure for an IO error: the port promises a [Result],
+  /// so no raw [FileSystemException] crosses this boundary.
+  AppFailure _ioFailure(Object error) => AppFailure.storage(
+    message: 'The demo session store could not reach its files: $error',
+    code: SessionFailures.backendCode,
+  );
+
   @override
   Future<Result<void, AppFailure>> save(
     SessionSnapshot snapshot,
     ZfaContext context,
   ) async {
     context.cancellation.throwIfCancelled();
-    await _dir.create(recursive: true);
-    await _fileFor(snapshot.metadata.id)
-        .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
-    return const Ok<void, AppFailure>(null);
+    try {
+      await _dir.create(recursive: true);
+      await _fileFor(snapshot.metadata.id)
+          .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+      return const Ok<void, AppFailure>(null);
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
+    }
   }
 
   @override
@@ -332,15 +343,18 @@ class _JsonFileSessionStore implements SessionStorePort {
     ZfaContext context,
   ) async {
     context.cancellation.throwIfCancelled();
-    final file = _fileFor(id);
-    if (!await file.exists())
-      return const Ok<SessionSnapshot?, AppFailure>(null);
     try {
+      final file = _fileFor(id);
+      if (!await file.exists()) {
+        return const Ok<SessionSnapshot?, AppFailure>(null);
+      }
       return Ok<SessionSnapshot?, AppFailure>(
         SessionSnapshot.fromSecureJson(
           jsonDecode(await file.readAsString()) as Map<String, Object?>,
         ),
       );
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
     } catch (_) {
       // A malformed payload can fail as a cast/type error as well as a
       // FormatException: the store's contract is one typed corrupt failure.
@@ -351,10 +365,14 @@ class _JsonFileSessionStore implements SessionStorePort {
   @override
   Future<Result<bool, AppFailure>> delete(String id, ZfaContext context) async {
     context.cancellation.throwIfCancelled();
-    final file = _fileFor(id);
-    if (!await file.exists()) return const Ok<bool, AppFailure>(false);
-    await file.delete();
-    return const Ok<bool, AppFailure>(true);
+    try {
+      final file = _fileFor(id);
+      if (!await file.exists()) return const Ok<bool, AppFailure>(false);
+      await file.delete();
+      return const Ok<bool, AppFailure>(true);
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
+    }
   }
 
   @override
@@ -362,19 +380,23 @@ class _JsonFileSessionStore implements SessionStorePort {
     ZfaContext context,
   ) async {
     context.cancellation.throwIfCancelled();
-    if (!await _dir.exists()) {
-      return const Ok<List<SessionSnapshot>, AppFailure>([]);
+    try {
+      if (!await _dir.exists()) {
+        return const Ok<List<SessionSnapshot>, AppFailure>([]);
+      }
+      final snapshots = <SessionSnapshot>[];
+      await for (final entry in _dir.list()) {
+        if (entry is! File || !entry.path.endsWith('.json')) continue;
+        final name = entry.uri.pathSegments.last;
+        final id = name.substring(0, name.length - '.json'.length);
+        final loaded = await load(id, context);
+        if (loaded.isErr) return Err(loaded.errorOrNull!);
+        final snapshot = loaded.valueOrNull;
+        if (snapshot != null) snapshots.add(snapshot);
+      }
+      return Ok<List<SessionSnapshot>, AppFailure>(snapshots);
+    } on FileSystemException catch (error) {
+      return Err(_ioFailure(error));
     }
-    final snapshots = <SessionSnapshot>[];
-    await for (final entry in _dir.list()) {
-      if (entry is! File || !entry.path.endsWith('.json')) continue;
-      final name = entry.uri.pathSegments.last;
-      final id = name.substring(0, name.length - '.json'.length);
-      final loaded = await load(id, context);
-      if (loaded.isErr) return Err(loaded.errorOrNull!);
-      final snapshot = loaded.valueOrNull;
-      if (snapshot != null) snapshots.add(snapshot);
-    }
-    return Ok<List<SessionSnapshot>, AppFailure>(snapshots);
   }
 }

@@ -10,5 +10,8 @@ void main() {
     expect(SessionMeta, isNotNull);
     expect(SessionSnapshot, isNotNull);
     expect(SessionService, isNotNull);
+    expect(CookieRecord, isNotNull);
+    expect(StoragePartition, isNotNull);
+    expect(StorageRecord, isNotNull);
   });
 }

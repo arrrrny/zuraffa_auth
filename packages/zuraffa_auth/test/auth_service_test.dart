@@ -5,6 +5,6 @@
 /// paired path drives it.
 library;
 
-import 'auth_service_suite_test.dart' as suite;
+import 'auth_service_suite.dart' as suite;
 
-void main() => suite.main();
+void main() => suite.serviceGroups();

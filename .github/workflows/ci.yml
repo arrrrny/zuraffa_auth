@@ -4,7 +4,8 @@ name: CI
 # fleet's reusable gates. The federated-plugin gate proves the manifest
 # contract (endorsements, lockstep, kernel-only platform interface, API
 # goldens, conformance suite) and the workspace; the mutation gate grades the
-# diff; the proof job records the ZFA proof and TDD evidence.
+# diff from its dedicated mutation.yml caller; the proof job records the ZFA
+# proof and TDD evidence.
 #
 # The reusable workflows are pinned to a commit, never a branch: a moving
 # ref would let a gate change under a merged PR.
@@ -28,20 +29,16 @@ jobs:
     with:
       test-concurrency: 2
 
-  mutation:
-    name: Mutation gate
-    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@dc053b07798d06e69983e57ddba59877a86eeeb0
-    with:
-      mode: diff
-      auto-scope: true
-      auto-workspace: true
-      min-kill-rate: 100
-
   proof:
     name: Proof and TDD evidence
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # `zfa tdd verify --branch --base origin/$BASE` resolves the base
+          # ref with `git rev-parse`; the default depth-1 checkout has no
+          # origin/$BASE, so the full history must be fetched here.
+          fetch-depth: 0
       - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
         with:
           channel: stable

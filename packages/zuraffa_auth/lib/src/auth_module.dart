@@ -25,6 +25,15 @@ class AuthModule extends ZfaModule {
   /// revocation, or clearing a corrupt payload) that must not block sign-out.
   final void Function(Object error, StackTrace stackTrace)? onBestEffortFailure;
 
+  /// The platform registry this module owns, released by [stop].
+  ///
+  /// It is injected by the creator that registered the port (an app, or a
+  /// conformance test). A registry is never closed implicitly: the
+  /// process-wide `authPlatform` is shared by every consumer in the isolate
+  /// and [ZfaPlatformPortRegistry.dispose] is terminal, so a module that did
+  /// not receive one leaves it untouched.
+  final ZfaPlatformPortRegistry<AuthPlatformPort>? platform;
+
   AuthService? _service;
 
   AuthModule({
@@ -32,6 +41,7 @@ class AuthModule extends ZfaModule {
     this.sessions,
     this.sessionKey = 'auth',
     this.onBestEffortFailure,
+    this.platform,
   });
 
   /// The service this module started, or `null` before [start].
@@ -67,10 +77,12 @@ class AuthModule extends ZfaModule {
   @override
   Future<void> stop() async {
     _service = null;
-    // Releases the platform contract this module drove (ZFA019): the
-    // registered port is disposed and the registry is closed. stop() is the
-    // module's terminal teardown; a restart needs a fresh registry (tests use
-    // the platform package's `resetForTesting` to keep the slot open).
-    await authPlatform.dispose();
+    // Releases only the registry this module was given (ZFA019). The
+    // process-wide `authPlatform` is shared by every consumer in the isolate
+    // and `dispose()` is terminal (it closes the slot for good: `port`,
+    // `register` and `resetForTesting` all throw afterwards), so it is never
+    // closed here. A caller that wants teardown to release a port injects the
+    // registry it owns as [platform].
+    await platform?.dispose();
   }
 }
