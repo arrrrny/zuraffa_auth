@@ -1,3 +1,7 @@
+## 8.0.0-dev.59 - 2026-12-21
+
+- Release the `zuraffa_session 8.0.0-dev.58` API: `SessionSnapshot.fromTrusted` / `SessionMeta.fromTrusted` (the #45 fix) are published, so consumers resolving the dev.58 session train compile again (#48).
+
 ## 8.0.0-dev.58 - 2026-12-21
 
 - Mono-version fleet alignment to 8.0.0-dev.58; internal dependencies refreshed; xml override 7.1.0.
