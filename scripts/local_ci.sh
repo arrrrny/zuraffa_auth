@@ -1022,6 +1022,9 @@ class Runner:
         self.current_ctx = None
         self.absent_prefixes = ci_absent_prefixes()
         self.pinned_toolchain = None
+        # Directories a step prepended through $GITHUB_PATH, applied to every
+        # later step of the same job (GitHub's runner does the same).
+        self.path_additions = []
 
     # ------------------------------------------------------------ job plumbing
 
@@ -1103,6 +1106,9 @@ class Runner:
         self.job_continue = bool(job.get("continue-on-error"))
         self.job_unsoftened = False
         self.pinned_toolchain = None
+        # A matrix combination is its own job in CI: $GITHUB_PATH additions do
+        # not leak from one combo to another.
+        self.path_additions = []
         for n, step in enumerate(steps, 1):
             if self.stopped:
                 return
@@ -1371,6 +1377,19 @@ class Runner:
         env["GITHUB_REF_NAME"] = self.github["ref_name"]
         env["GITHUB_EVENT_NAME"] = self.args.get("event", "pull_request")
 
+        # GitHub hands every step a writable $GITHUB_PATH file: each line a
+        # step appends there is PREPENDED to PATH for the job's later steps
+        # (ci.yml's "Activate the proof toolchain" does exactly that). Left
+        # unset, `echo … >> "$GITHUB_PATH"` appends to an empty filename and
+        # the step dies under `set -e` on a workflow CI runs fine.
+        fd, gh_path_name = tempfile.mkstemp(prefix="github_path_", dir=self.runner_temp)
+        os.close(fd)
+        gh_path = Path(gh_path_name)
+        env["GITHUB_PATH"] = str(gh_path)
+        if self.path_additions:
+            env["PATH"] = os.pathsep.join(
+                [*self.path_additions, env.get("PATH", "")])
+
         shell = step.get("shell") or "bash"
         if shell not in ("bash", "sh"):
             self.skip(head, f"shell: {shell} (not reproduced locally)")
@@ -1392,6 +1411,16 @@ class Runner:
         started = time.time()
         code, output = stream_command(cmd, cwd, env)
         took = f"{time.time() - started:5.1f}s"
+        # Collect $GITHUB_PATH writes for the job's later steps, whether or not
+        # this step passed: GitHub applies them before it evaluates the step's
+        # conclusion, and a failed step still runs its cleanup writes.
+        added = [line.strip() for line in gh_path.read_text().splitlines()
+                 if line.strip()]
+        gh_path.unlink(missing_ok=True)
+        if added:
+            self.path_additions = added + self.path_additions
+            print(f"  {CYAN}note{RESET} $GITHUB_PATH: {', '.join(added)} "
+                  "prepended to PATH for later steps")
         if code == 0:
             self.out.ran += 1
             print(f"{GREEN}✓ {took} {head}{RESET}")

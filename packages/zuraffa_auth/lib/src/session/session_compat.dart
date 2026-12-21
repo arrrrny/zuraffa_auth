@@ -14,6 +14,7 @@ export 'package:zuraffa_session/zuraffa_session.dart' show CookieRecord;
 export 'package:zuraffa_session/zuraffa_session.dart' show InMemorySessionStore;
 export 'package:zuraffa_session/zuraffa_session.dart' show SessionFailures;
 export 'package:zuraffa_session/zuraffa_session.dart' show SessionMeta;
+export 'package:zuraffa_session/zuraffa_session.dart' show SessionMetaExpiry;
 export 'package:zuraffa_session/zuraffa_session.dart' show SessionService;
 export 'package:zuraffa_session/zuraffa_session.dart' show SessionSnapshot;
 export 'package:zuraffa_session/zuraffa_session.dart' show SessionStorePort;

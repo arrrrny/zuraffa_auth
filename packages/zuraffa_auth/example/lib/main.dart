@@ -330,7 +330,7 @@ class _JsonFileSessionStore implements SessionStorePort {
     try {
       await _dir.create(recursive: true);
       await _fileFor(snapshot.metadata.id)
-          .writeAsString(jsonEncode(snapshot.toSecureJson()), flush: true);
+          .writeAsString(jsonEncode(snapshot.toWire()), flush: true);
       return const Ok<void, AppFailure>(null);
     } on FileSystemException catch (error) {
       return Err(_ioFailure(error));
@@ -349,9 +349,9 @@ class _JsonFileSessionStore implements SessionStorePort {
         return const Ok<SessionSnapshot?, AppFailure>(null);
       }
       return Ok<SessionSnapshot?, AppFailure>(
-        SessionSnapshot.fromSecureJson(
+        SessionSnapshot.fromWire(
           jsonDecode(await file.readAsString()) as Map<String, Object?>,
-        ),
+        ).getOrThrow(),
       );
     } on FileSystemException catch (error) {
       return Err(_ioFailure(error));

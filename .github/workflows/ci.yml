@@ -51,10 +51,34 @@ jobs:
       - name: Proof (workspace root)
         run: zfa proof check
       - name: Proof (every member)
+        # Per member: the boundary chain needs the member as its root. The
+        # platform interface is the one member where zfa ALSO discovers a
+        # federated workspace at the member and then demands the
+        # workspace-level CI files one directory up (ZFA019,
+        # arrrrny/zuraffa#2570). The workspace-level step above owns that
+        # audit, so exactly those workspace-level findings are tolerated
+        # here; any other finding still fails.
         run: |
           for member in packages/*/; do
             [ -f "$member/pubspec.yaml" ] || continue
-            (cd "$member" && zfa proof check)
+            if out="$(cd "$member" && zfa proof check --json)"; then
+              echo "proof ok: $member"
+              continue
+            fi
+            if printf '%s' "$out" | jq -e '
+                  (.diagnostics | length) > 0
+                  and all(.diagnostics[]; .code == "ZFA019")
+                  and all(.diagnostics[];
+                          .filePath == "pubspec.yaml"
+                          or .filePath == "scripts/local_ci.sh"
+                          or (.filePath | startswith(".github/workflows/")))
+                ' >/dev/null 2>&1; then
+              echo "proof ok: $member (only the member-as-workspace-root" \
+                   "ZFA019 misfire, arrrrny/zuraffa#2570)"
+              continue
+            fi
+            printf '%s\n' "$out"
+            exit 1
           done
       - name: TDD evidence
         # Per member: the audit pairs each package's lib/ with its test/ and

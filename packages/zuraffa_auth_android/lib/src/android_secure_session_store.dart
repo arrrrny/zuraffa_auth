@@ -26,7 +26,7 @@ class AndroidSecureSessionStore implements SessionStorePort {
   ) => _guard(context, () async {
     final result = await channel.call('secureWrite', {
       'key': '$keyPrefix${snapshot.metadata.id}',
-      'value': jsonEncode(snapshot.toSecureJson()),
+      'value': jsonEncode(snapshot.toWire()),
     });
     if (result.isErr) throw result.errorOrNull!;
   });
@@ -44,9 +44,9 @@ class AndroidSecureSessionStore implements SessionStorePort {
     if (value is! String) return null;
     final SessionSnapshot snapshot;
     try {
-      snapshot = SessionSnapshot.fromSecureJson(
+      snapshot = SessionSnapshot.fromWire(
         jsonDecode(value) as Map<String, Object?>,
-      );
+      ).getOrThrow();
     } on Object {
       // A present but unreadable entry is a typed failure, never a crash.
       throw SessionFailures.corrupt(id);
