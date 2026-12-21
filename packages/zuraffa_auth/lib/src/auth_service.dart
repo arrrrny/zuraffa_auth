@@ -319,8 +319,8 @@ class AuthService {
   ) async {
     try {
       final saved = await sessions.save(
-        SessionSnapshot(
-          metadata: SessionMeta(
+        SessionSnapshot.fromTrusted(
+          metadata: SessionMeta.fromTrusted(
             id: sessionKey,
             type: 'auth',
             origin: 'zuraffa://auth',
@@ -328,8 +328,8 @@ class AuthService {
             createdAt: session.createdAt,
             updatedAt: session.updatedAt,
           ),
-          cookies: const [],
-          partitions: const [],
+          cookies: const <CookieRecord>[],
+          partitions: const <StoragePartition>[],
           credentials: {_kAuthJson: jsonEncode(session.toWire())},
         ),
         context,

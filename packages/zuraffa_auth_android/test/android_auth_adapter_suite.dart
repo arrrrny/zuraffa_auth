@@ -30,8 +30,8 @@ class _ScriptedChannel {
   }
 }
 
-SessionSnapshot _session(String id) => SessionSnapshot(
-  metadata: SessionMeta(
+SessionSnapshot _session(String id) => SessionSnapshot.fromTrusted(
+  metadata: SessionMeta.fromTrusted(
     id: id,
     type: 'auth',
     origin: 'https://example.com',
@@ -39,9 +39,9 @@ SessionSnapshot _session(String id) => SessionSnapshot(
     createdAt: 1,
     updatedAt: 2,
   ),
-  cookies: const [],
-  partitions: const [],
-  credentials: const {},
+  cookies: const <CookieRecord>[],
+  partitions: const <StoragePartition>[],
+  credentials: const <String, String>{},
 );
 
 final _ctx = ZfaContext.root();
@@ -552,7 +552,7 @@ void storeGroups() {
           handler: (m, a) {
             if (m == 'secureWrite') return {'written': true};
             if (m == 'secureRead') {
-              return {'value': jsonEncode(_session('s1').toSecureJson())};
+              return {'value': jsonEncode(_session('s1').toWire())};
             }
             throw StateError('unexpected $m');
           },
@@ -594,7 +594,7 @@ void storeGroups() {
     });
 
     test('list skips unreadable entries and keeps the rest', () async {
-      final good = jsonEncode(_session('good').toSecureJson());
+      final good = jsonEncode(_session('good').toWire());
       final scripted = _ScriptedChannel(
         handler: (m, a) {
           if (m == 'secureKeys') {

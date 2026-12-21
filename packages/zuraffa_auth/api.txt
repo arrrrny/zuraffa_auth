@@ -1,4 +1,5 @@
 environment:
+  flutter: >=3.41.0
   sdk: ^3.11.0
 package:zuraffa_auth/zuraffa_auth.dart:
   $AuthIdentity (class extends Object, abstract):
@@ -232,17 +233,33 @@ package:zuraffa_auth/zuraffa_auth.dart:
     list (static method: List<AuthToken> Function({int count = 10}))
     maybeSingle (static method: AuthToken? Function({int depth = 0, int seed = 0}))
     single (static method: AuthToken Function({int depth = 0, int seed = 0}))
-  CookieRecord (class extends Object):
-    new (const constructor: CookieRecord Function({required String domain, int? expiresAt, required bool httpOnly, required String name, required String path, required bool secure, required String value}))
-    fromJson (constructor: CookieRecord Function(Map<String, dynamic>))
+  CookieRecord (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<CookieRecord>)
+    domainPointer (static const getter: String = '/domain')
+    expiresAtPointer (static const getter: String = '/expiresAt')
+    httpOnlyPointer (static const getter: String = '/httpOnly')
+    lenses (static const getter: CookieRecordLenses = CookieRecordLenses())
+    namePointer (static const getter: String = '/name')
+    pathPointer (static const getter: String = '/path')
+    securePointer (static const getter: String = '/secure')
+    valuePointer (static const getter: String = '/value')
+    fromJson (static method: ZorphyBoundaryResult<CookieRecord> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<CookieRecord> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<CookieRecord, Object?>? Function(String))
+    fromTrusted (const constructor: CookieRecord Function({required String domain, int? expiresAt, required bool httpOnly, required String name, required String path, required bool secure, required String value}))
+    copyWith (getter: CookieRecordCopyWith)
     domain (getter: String)
     expiresAt (getter: int?)
+    hashCode (getter: int)
     httpOnly (getter: bool)
     name (getter: String)
     path (getter: String)
     secure (getter: bool)
     value (getter: String)
+    == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   CredentialStreamProvider (class extends Object, abstract):
     new (constructor: CredentialStreamProvider Function())
     credentialStream (getter: Stream<AuthResult?>)
@@ -291,54 +308,104 @@ package:zuraffa_auth/zuraffa_auth.dart:
     notFound (static method: AppFailure Function(String))
     unauthenticated (static method: AppFailure Function({String? provider, String? renewalHint}))
     unsupported (static method: AppFailure Function())
-  SessionMeta (class extends Object):
-    new (const constructor: SessionMeta Function({required int createdAt, int? expiresAt, required String id, required String origin, required String profileId, required String type, required int updatedAt}))
-    fromJson (constructor: SessionMeta Function(Map<String, dynamic>))
+  SessionMeta (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    createdAtPointer (static const getter: String = '/createdAt')
+    descriptor (static const getter: ZorphyValueDescriptor<SessionMeta>)
+    expiresAtPointer (static const getter: String = '/expiresAt')
+    idPointer (static const getter: String = '/id')
+    lenses (static const getter: SessionMetaLenses = SessionMetaLenses())
+    originPointer (static const getter: String = '/origin')
+    profileIdPointer (static const getter: String = '/profileId')
+    typePointer (static const getter: String = '/type')
+    updatedAtPointer (static const getter: String = '/updatedAt')
+    fromJson (static method: ZorphyBoundaryResult<SessionMeta> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<SessionMeta> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<SessionMeta, Object?>? Function(String))
+    fromTrusted (const constructor: SessionMeta Function({required int createdAt, int? expiresAt, required String id, required String origin, required String profileId, required String type, required int updatedAt}))
+    copyWith (getter: SessionMetaCopyWith)
     createdAt (getter: int)
     expiresAt (getter: int?)
+    hashCode (getter: int)
     id (getter: String)
     origin (getter: String)
     profileId (getter: String)
     type (getter: String)
     updatedAt (getter: int)
-    copyWith (method: SessionMeta Function({int? createdAt, Object? expiresAt = Object(), String? id, String? origin, String? profileId, String? type, int? updatedAt}))
-    isExpired (method: bool Function({int? at}))
+    == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SessionService (class extends Object):
     new (constructor: SessionService Function({required SessionStorePort store}))
-    list (method: Future<Result<List<SessionMeta>, AppFailure>> Function(ZfaContext, {String? profile}))
+    list (method: Future<Result<List<SessionMeta>, AppFailure>> Function({required ZfaContext context, String? profile}))
     load (method: Future<Result<SessionSnapshot?, AppFailure>> Function(String, ZfaContext))
     logout (method: Future<Result<void, AppFailure>> Function(String, ZfaContext))
     save (method: Future<Result<void, AppFailure>> Function(SessionSnapshot, ZfaContext))
-  SessionSnapshot (class extends Object):
-    new (const constructor: SessionSnapshot Function({required List<CookieRecord> cookies, required Map<String, String> credentials, required SessionMeta metadata, required List<StoragePartition> partitions}))
-    fromSecureJson (constructor: SessionSnapshot Function(Map<String, dynamic>))
+  SessionSnapshot (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    cookiesPointer (static const getter: String = '/cookies')
+    credentialsPointer (static const getter: String = '/credentials')
+    descriptor (static const getter: ZorphyValueDescriptor<SessionSnapshot>)
+    lenses (static const getter: SessionSnapshotLenses = SessionSnapshotLenses())
+    metadataPointer (static const getter: String = '/metadata')
+    partitionsPointer (static const getter: String = '/partitions')
+    fromJson (static method: ZorphyBoundaryResult<SessionSnapshot> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<SessionSnapshot> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<SessionSnapshot, Object?>? Function(String))
+    fromTrusted (constructor: SessionSnapshot Function({required List<CookieRecord> cookies, required Map<String, String> credentials, required SessionMeta metadata, required List<StoragePartition> partitions}))
     cookies (getter: List<CookieRecord>)
+    copyWith (getter: SessionSnapshotCopyWith)
     credentials (getter: Map<String, String>)
+    hashCode (getter: int)
     metadata (getter: SessionMeta)
     partitions (getter: List<StoragePartition>)
-    toMetadataDocument (method: Map<String, dynamic> Function())
-    toMetadataPatch (method: Map<String, dynamic> Function())
-    toSecureJson (method: Map<String, dynamic> Function())
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   SessionStorePort (class extends Object, abstract):
     new (constructor: SessionStorePort Function())
     delete (method: Future<Result<bool, AppFailure>> Function(String, ZfaContext))
     listAll (method: Future<Result<List<SessionSnapshot>, AppFailure>> Function(ZfaContext))
     load (method: Future<Result<SessionSnapshot?, AppFailure>> Function(String, ZfaContext))
     save (method: Future<Result<void, AppFailure>> Function(SessionSnapshot, ZfaContext))
-  StoragePartition (class extends Object):
-    new (const constructor: StoragePartition Function({required String area, required List<StorageRecord> entries, required String origin}))
-    fromJson (constructor: StoragePartition Function(Map<String, dynamic>))
+  StoragePartition (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    areaPointer (static const getter: String = '/area')
+    descriptor (static const getter: ZorphyValueDescriptor<StoragePartition>)
+    entriesPointer (static const getter: String = '/entries')
+    lenses (static const getter: StoragePartitionLenses = StoragePartitionLenses())
+    originPointer (static const getter: String = '/origin')
+    fromJson (static method: ZorphyBoundaryResult<StoragePartition> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<StoragePartition> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<StoragePartition, Object?>? Function(String))
+    fromTrusted (constructor: StoragePartition Function({required String area, required List<StorageRecord> entries, required String origin}))
     area (getter: String)
+    copyWith (getter: StoragePartitionCopyWith)
     entries (getter: List<StorageRecord>)
+    hashCode (getter: int)
     origin (getter: String)
+    == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
-  StorageRecord (class extends Object):
-    new (const constructor: StorageRecord Function({required String key, required String value}))
-    fromJson (constructor: StorageRecord Function(Map<String, dynamic>))
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  StorageRecord (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<StorageRecord>)
+    keyPointer (static const getter: String = '/key')
+    lenses (static const getter: StorageRecordLenses = StorageRecordLenses())
+    valuePointer (static const getter: String = '/value')
+    fromJson (static method: ZorphyBoundaryResult<StorageRecord> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<StorageRecord> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<StorageRecord, Object?>? Function(String))
+    fromTrusted (const constructor: StorageRecord Function({required String key, required String value}))
+    copyWith (getter: StorageRecordCopyWith)
+    hashCode (getter: int)
     key (getter: String)
     value (getter: String)
+    == (method: bool Function(Object))
     toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  SessionMetaExpiry (extension on SessionMeta):
+    isExpired (method: bool Function({int? at}))
 dart:async:
   Future (referenced)
   Stream (referenced)
@@ -366,11 +433,12 @@ package:zorphy_annotation/src/patch.dart (^3.9.6):
   ZorphyPatch (referenced)
 package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.9.6):
   ZorphySingleKeyDescriptor (referenced)
+  ZorphyValueDescriptor (referenced)
 package:zorphy_annotation/src/zorphy_field.dart (^3.9.6):
   ZorphyField (referenced)
 package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.6):
   ZorphyWireMode (referenced)
-package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.51):
+package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.58):
   AuthPlatformPort (referenced)
 package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.51):
   ZfaBootstrapBuilder (referenced)
@@ -387,19 +455,30 @@ package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.51):
   Result (referenced)
 package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.51):
   ZfaPlatformPortRegistry (referenced)
-package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.58):
   InMemorySessionStore (see above)
-package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.58):
   SessionFailures (see above)
-package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.58):
   CookieRecord (see above)
+  CookieRecordCopyWith (referenced)
+  CookieRecordLenses (referenced)
   StoragePartition (see above)
+  StoragePartitionCopyWith (referenced)
+  StoragePartitionLenses (referenced)
   StorageRecord (see above)
-package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.51):
+  StorageRecordCopyWith (referenced)
+  StorageRecordLenses (referenced)
+package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.58):
   SessionMeta (see above)
-package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.51):
+  SessionMetaCopyWith (referenced)
+  SessionMetaLenses (referenced)
+  SessionMetaExpiry (see above)
+package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.58):
   SessionService (see above)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.51):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.58):
   SessionSnapshot (see above)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.51):
+  SessionSnapshotCopyWith (referenced)
+  SessionSnapshotLenses (referenced)
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.58):
   SessionStorePort (see above)
