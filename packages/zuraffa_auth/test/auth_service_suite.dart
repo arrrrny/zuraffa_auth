@@ -322,6 +322,18 @@ void serviceGroups() {
 
       expect(result.errorOrNull!.code, 'auth_session_corrupt');
     });
+
+    test('U13b: the persisted snapshot survives the strict session wire '
+        'boundary (fromWire of its own toWire)', () async {
+      _value(await auth.signIn('kimi', _creds(), context));
+      final stored = (await store.listAll(context)).valueOrNull!.single;
+
+      final decoded = SessionSnapshot.fromWire(stored.toWire()).getOrThrow();
+
+      expect(decoded.metadata.id, stored.metadata.id);
+      expect(decoded.metadata.profileId, stored.metadata.profileId);
+      expect(decoded.credentials['authJson'], stored.credentials['authJson']);
+    });
   });
 
   group('identity mapping (FR-006)', () {
@@ -508,8 +520,8 @@ AuthSession _fullSession() => AuthSession.fromTrusted(
 /// A store hand-seeded with a session whose credential payload is shaped by
 /// the test (missing `authJson` key, or corrupted JSON) — the shape-mismatch
 /// seams.
-SessionSnapshot _sessionWithoutAuthJson() => SessionSnapshot(
-  metadata: SessionMeta(
+SessionSnapshot _sessionWithoutAuthJson() => SessionSnapshot.fromTrusted(
+  metadata: SessionMeta.fromTrusted(
     id: 'auth',
     type: 'auth',
     origin: 'zuraffa://auth',
@@ -517,24 +529,25 @@ SessionSnapshot _sessionWithoutAuthJson() => SessionSnapshot(
     createdAt: 1_000_000,
     updatedAt: 1_000_000,
   ),
-  cookies: const [],
-  partitions: const [],
+  cookies: const <CookieRecord>[],
+  partitions: const <StoragePartition>[],
   credentials: const {'notAuth': 'unrelated'},
 );
 
-SessionSnapshot _sessionWithPayload(String payload) => SessionSnapshot(
-  metadata: SessionMeta(
-    id: 'auth',
-    type: 'auth',
-    origin: 'zuraffa://auth',
-    profileId: 'kimi',
-    createdAt: 1_000_000,
-    updatedAt: 1_000_000,
-  ),
-  cookies: const [],
-  partitions: const [],
-  credentials: {'authJson': payload},
-);
+SessionSnapshot _sessionWithPayload(String payload) =>
+    SessionSnapshot.fromTrusted(
+      metadata: SessionMeta.fromTrusted(
+        id: 'auth',
+        type: 'auth',
+        origin: 'zuraffa://auth',
+        profileId: 'kimi',
+        createdAt: 1_000_000,
+        updatedAt: 1_000_000,
+      ),
+      cookies: const <CookieRecord>[],
+      partitions: const <StoragePartition>[],
+      credentials: {'authJson': payload},
+    );
 
 /// A deterministic, scriptable provider for tests.
 class FakeAuthProvider extends AuthProvider {
