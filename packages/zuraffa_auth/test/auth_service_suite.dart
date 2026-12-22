@@ -262,6 +262,22 @@ void serviceGroups() {
 
       expect(failures.single, isA<StateError>());
     });
+
+    test('U8d: a typed store delete failure while clearing a corrupt payload '
+        'is reported through onBestEffortFailure', () async {
+      final corrupt = ErrDeleteSessions();
+      await corrupt.save(_sessionWithPayload('not-json'), context);
+      final failures = <Object>[];
+      final observed = AuthService(
+        sessions: corrupt,
+        now: () => 1_000_000,
+        onBestEffortFailure: (error, _) => failures.add(error),
+      );
+
+      _value(await observed.signOut(context));
+
+      expect(failures.single, same(corrupt.deleteFailure));
+    });
   });
 
   group('persistence + default store (FR-005)', () {
@@ -666,4 +682,19 @@ class ThrowingDeleteSessions extends MemorySessions {
     String id,
     ZfaContext context,
   ) async => throw StateError('store delete down');
+}
+
+/// A store whose deletes answer a typed failure (not a throw), so the
+/// `cleared.isErr` best-effort branch is exercised too.
+class ErrDeleteSessions extends MemorySessions {
+  final AppFailure deleteFailure = AppFailure.storage(
+    message: 'store delete down',
+    code: 'auth_storage_failed',
+  );
+
+  @override
+  Future<Result<bool, AppFailure>> delete(
+    String id,
+    ZfaContext context,
+  ) async => Err(deleteFailure);
 }
