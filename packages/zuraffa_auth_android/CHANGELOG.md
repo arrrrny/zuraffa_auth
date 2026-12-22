@@ -1,3 +1,7 @@
+## 8.0.0-dev.60 - 2026-12-22
+
+dev.60 release: zorphy 3.11.0, zuraffa_ci 1.5.4, mutation_test 2.0.3, mutation_gate 0.18.5
+
 ## 8.0.0-dev.59 - 2026-12-21
 
 - Release the `zuraffa_session 8.0.0-dev.58` API: `SessionSnapshot.fromTrusted` / `SessionMeta.fromTrusted` (the #45 fix) are published, so consumers resolving the dev.58 session train compile again (#48).
