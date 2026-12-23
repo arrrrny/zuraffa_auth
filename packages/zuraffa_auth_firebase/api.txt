@@ -62,23 +62,23 @@ package:firebase_auth/firebase_auth.dart (^7.2.0):
   FirebaseAuth (referenced)
 package:google_sign_in/google_sign_in.dart (^7.2.0):
   GoogleSignIn (referenced)
-package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.60):
+package:zuraffa_auth/src/domain/entities/auth_token/auth_token.dart (^8.0.0-dev.61):
   AuthToken (referenced)
-package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.60):
+package:zuraffa_auth/src/domain/entities/enums/auth_provider_kind.dart (^8.0.0-dev.61):
   AuthProviderKind (referenced)
-package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.60):
+package:zuraffa_auth/src/domain/permission/auth_provider.dart (^8.0.0-dev.61):
   AuthCredentials (referenced)
   AuthProvider (referenced)
   AuthResult (referenced)
   CredentialStreamProvider (see above)
-package:zuraffa_auth/src/firebase/firebase_auth_exception.dart (^8.0.0-dev.60):
+package:zuraffa_auth/src/firebase/firebase_auth_exception.dart (^8.0.0-dev.61):
   FirebaseAuthException (see above)
-package:zuraffa_auth/src/firebase/firebase_auth_gateway.dart (^8.0.0-dev.60):
+package:zuraffa_auth/src/firebase/firebase_auth_gateway.dart (^8.0.0-dev.61):
   FirebaseAuthGateway (see above)
   FirebaseSignInMethod (see above)
-package:zuraffa_auth/src/firebase/firebase_auth_provider.dart (^8.0.0-dev.60):
+package:zuraffa_auth/src/firebase/firebase_auth_provider.dart (^8.0.0-dev.61):
   FirebaseAuthProvider (see above)
-package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.60):
+package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.61):
   AuthPlatformPort (referenced)
 package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.58):
   ZfaContext (referenced)
