@@ -1,7 +1,7 @@
 name: zuraffa_auth_example
 description: "Demonstrates every zuraffa_auth operation end to end on android, ios and macos."
 publish_to: 'none'
-version: 8.0.0-dev.61
+version: 8.0.0-dev.63
 resolution: workspace
 
 environment:
