@@ -156,7 +156,7 @@ jobs:
         run: dart pub get --no-example
 
       - name: sweep
-        run: dart run mutation_test -f xunit -o mutation-out mutation-scope.xml
+        run: dart run zuraffa_mutation_test -f xunit -o mutation-out mutation-scope.xml
 
       - name: grade
         run: >-
