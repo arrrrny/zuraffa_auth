@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  mutation-scope.xml — the workspace-level curated scope for the Mutation
+  workflow. Only sources whose tests kill EVERY mutant belong here; every
+  other hand-written source is a recorded gap in a package's
+  mutation-sweep-backlog.txt (zuraffa_auth's inventory test keeps that list
+  honest), and `.github/workflows/mutation.yml` sweeps this manifest rather
+  than an --auto-scope tree.
+
+  auth_service.dart is graded by the package-level scope in
+  packages/zuraffa_auth/mutation-scope.xml (same command), which the
+  test.yml mutation-gate job runs. It is listed here too so a workspace
+  sweep routes it to that package's suite through the <package> block.
+-->
 <mutations version="1.2">
   <files>
-    <file>packages/zuraffa_auth_platform_interface/lib/src/zuraffa_auth_platform.dart</file>
+    <file>packages/zuraffa_auth/lib/src/auth_service.dart</file>
   </files>
+  <package root="packages/zuraffa_auth" test-command="dart test -j 2 test/auth_service_test.dart test/auth_module_test.dart test/auth_test.dart"/>
   <commands>
-    <command group="test">dart test -j 2 packages</command>
+    <command group="test" expected-return="0" working-directory="." timeout="900">dart test -j 2</command>
   </commands>
 </mutations>
