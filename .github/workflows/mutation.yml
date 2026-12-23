@@ -15,6 +15,15 @@ permissions:
 jobs:
   mutation:
     name: Mutation gate
+    # The reusable workflow's sharded `aggregate` job requests
+    # `statuses: write` to record its full-scope certification, and GitHub
+    # validates that request statically even for `mode: diff`, where the job
+    # never runs. Granting it here is the documented caller contract; the
+    # called workflow's own top-level permissions keep it away from the jobs
+    # that execute the mutated code and the tests.
+    permissions:
+      contents: read
+      statuses: write
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@ce86f31e0da2cd5aabe5571e5d39441bf2a78c01
     with:
       mode: diff
