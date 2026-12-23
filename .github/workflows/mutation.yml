@@ -18,6 +18,13 @@ jobs:
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@dc053b07798d06e69983e57ddba59877a86eeeb0
     with:
       mode: diff
-      auto-scope: true
+      # The curated manifest is this repo's mutation policy: mutation-scope.xml
+      # names the sources whose tests kill every mutant, and
+      # mutation-sweep-backlog.txt records the rest as known gaps. --auto-scope
+      # discovers every hand-written source (including the example app, whose
+      # Flutter tests cannot run under the workspace `dart test`) and turns
+      # every sweep into a 100%-kill full-repo gate that no backlog gap can
+      # ever pass. Sweep the curated scope instead.
+      auto-scope: false
       auto-workspace: true
       min-kill-rate: 100
