@@ -80,7 +80,7 @@ package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.61):
   Result (referenced)
 package:zuraffa_core/src/runtime/service/zfa_services.dart (^8.0.0-dev.61):
   SecureCredentialService (referenced)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.63):
   SessionSnapshot (referenced)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.63):
   SessionStorePort (referenced)

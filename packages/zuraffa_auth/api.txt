@@ -420,23 +420,23 @@ dart:core:
   String (referenced)
   bool (referenced)
   int (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.1):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.3):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.1):
+package:zorphy_annotation/src/boundary.dart (^3.11.3):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.1):
+package:zorphy_annotation/src/lens.dart (^3.11.3):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.1):
+package:zorphy_annotation/src/patch.dart (^3.11.3):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.1):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.3):
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.1):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.3):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.1):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.3):
   ZorphyWireMode (referenced)
 package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.63):
   AuthPlatformPort (referenced)
@@ -455,11 +455,11 @@ package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.61):
   Result (referenced)
 package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.61):
   ZfaPlatformPortRegistry (referenced)
-package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.63):
   InMemorySessionStore (see above)
-package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.63):
   SessionFailures (see above)
-package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.63):
   CookieRecord (see above)
   CookieRecordCopyWith (referenced)
   CookieRecordLenses (referenced)
@@ -469,16 +469,16 @@ package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.61):
   StorageRecord (see above)
   StorageRecordCopyWith (referenced)
   StorageRecordLenses (referenced)
-package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.63):
   SessionMeta (see above)
   SessionMetaCopyWith (referenced)
   SessionMetaLenses (referenced)
   SessionMetaExpiry (see above)
-package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.63):
   SessionService (see above)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.63):
   SessionSnapshot (see above)
   SessionSnapshotCopyWith (referenced)
   SessionSnapshotLenses (referenced)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.61):
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.63):
   SessionStorePort (see above)
