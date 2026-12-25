@@ -11,7 +11,7 @@ resolution: workspace
 dependencies:
   zuraffa_auth: ^8.0.0-dev.63
   zuraffa_auth_platform_interface: ^8.0.0-dev.63
-  zuraffa_core: ^8.0.0-dev.61
+  zuraffa_core: ^8.0.0-dev.63
   zuraffa_session: ^8.0.0-dev.63
 
 dev_dependencies:

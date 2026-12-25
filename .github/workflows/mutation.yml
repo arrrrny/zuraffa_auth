@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
       statuses: write
-    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@ce86f31e0da2cd5aabe5571e5d39441bf2a78c01 # v0.18.7
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@ce86f31e0da2cd5aabe5571e5d39441bf2a78c01
     with:
       mode: diff
       # The curated manifest is this repo's mutation policy: mutation-scope.xml
