@@ -3,7 +3,7 @@ description: >-
   Typed authentication for the Zuraffa ecosystem: pluggable providers
   behind a pure-Dart port, token auto-refresh, and session persistence
   via zuraffa_session.
-version: 8.0.0-dev.63
+version: 8.0.0-dev.66
 homepage: https://zuraffa.com
 
 environment:
@@ -14,10 +14,10 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  zorphy_annotation: ^3.11.3
-  zuraffa_auth_platform_interface: ^8.0.0-dev.63
-  zuraffa_core: ^8.0.0-dev.63
-  zuraffa_session: ^8.0.0-dev.63
+  zorphy_annotation: ^3.11.4
+  zuraffa_auth_platform_interface: ^8.0.0-dev.66
+  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_session: ^8.0.0-dev.66
 
 dev_dependencies:
   api_summary: ^1.3.1
@@ -25,10 +25,10 @@ dev_dependencies:
   coverage: ^1.15.1
   lints: ^6.0.0
   mocktail: ^1.0.5
-  zuraffa_mutation_test: ^2.0.6
+  zuraffa_mutation_test: ^2.0.7
   test: ^1.25.0
-  zorphy: ^3.11.3
-  zuraffa_mutation_gate: ^0.18.7
+  zorphy: ^3.11.4
+  zuraffa_mutation_gate: ^0.19.0
 
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
