@@ -41,4 +41,8 @@ ZURAFFA_CI_VERSION="${ZURAFFA_CI_VERSION:=^1.5.7}"
 zci_engine_guard || exit 2
 
 cd "$root"
-exec dart run zuraffa_ci:local_ci "$@"
+# Execute the SAME globally activated engine the guard validated above.
+# `dart run` would resolve the workspace dependency instead, so the gate would
+# run an engine the guard never validated once that constraint is bumped
+# outside the pin. `dart pub global run` runs the guarded engine.
+exec dart pub global run zuraffa_ci:local_ci "$@"
