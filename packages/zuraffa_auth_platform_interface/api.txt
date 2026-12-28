@@ -30,10 +30,10 @@ dart:core:
   Object (referenced)
   String (referenced)
   bool (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.70):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.70):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.70):
   ZfaPlatformPort (referenced)
   ZfaPlatformPortRegistry (referenced)

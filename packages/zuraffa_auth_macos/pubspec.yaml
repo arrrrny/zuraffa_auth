@@ -9,7 +9,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_core: ^8.0.0-dev.70
   zuraffa_session: ^8.0.0-dev.70
   zuraffa_auth: ^8.0.0-dev.70
   zuraffa_auth_platform_interface: ^8.0.0-dev.70

@@ -442,20 +442,20 @@ package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.4):
   ZorphyWireMode (referenced)
 package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.70):
   AuthPlatformPort (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.70):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.70):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.70):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.70):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.70):
   NetworkFailureReason (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.70):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.70):
   ZfaPlatformPortRegistry (referenced)
 package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.70):
   InMemorySessionStore (see above)
