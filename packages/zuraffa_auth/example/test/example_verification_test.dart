@@ -872,17 +872,14 @@ void main() {
       'packages/zuraffa_auth_firebase/example',
     ];
     for (final rel in siblingDirs) {
-      final pubspec = File('../../../../$rel/pubspec.yaml');
       // Running from packages/zuraffa_auth/example -> ../../../ is repo root.
-      final resolved = pubspec.existsSync()
-          ? pubspec
-          : File('../../../$rel/pubspec.yaml');
+      final pubspec = File('../../../$rel/pubspec.yaml');
       expect(
-        resolved.existsSync(),
+        pubspec.existsSync(),
         isTrue,
         reason: 'Missing example pubspec at $rel/pubspec.yaml',
       );
-      final text = resolved.readAsStringSync();
+      final text = pubspec.readAsStringSync();
       expect(text, contains('publish_to:'));
       expect(text, contains('path: ../'));
     }
