@@ -34,6 +34,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     refreshFailed (static method: AppFailure Function(String))
     unknownProvider (static method: AppFailure Function(String))
   AuthIdentity (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<AuthIdentity>)
     displayNamePointer (static const getter: String = '/displayName')
     emailPointer (static const getter: String = '/email')
     idPointer (static const getter: String = '/id')
@@ -193,6 +194,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
   AuthToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     accessTokenPointer (static const getter: String = '/accessToken')
+    descriptor (static const getter: ZorphyValueDescriptor<AuthToken>)
     expiresAtPointer (static const getter: String = '/expiresAt')
     lenses (static const getter: AuthTokenLenses = AuthTokenLenses())
     refreshTokenPointer (static const getter: String = '/refreshToken')
