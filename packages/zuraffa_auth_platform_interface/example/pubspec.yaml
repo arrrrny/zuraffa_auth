@@ -1,6 +1,8 @@
 name: zuraffa_auth_platform_interface_example
 description: Offline self-verifying example for zuraffa_auth_platform_interface.
 publish_to: none
+version: 8.0.0-dev.66
+resolution: workspace
 
 environment:
   sdk: ^3.11.0
@@ -9,10 +11,6 @@ dependencies:
   zuraffa_auth_platform_interface:
     path: ../
   zuraffa_core: ^8.0.0-dev.66
-
-dependency_overrides:
-  zuraffa_auth_platform_interface:
-    path: ../
 
 dev_dependencies:
   lints: ^6.0.0
