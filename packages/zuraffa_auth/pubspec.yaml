@@ -16,7 +16,7 @@ dependencies:
     sdk: flutter
   zorphy_annotation: ^3.11.4
   zuraffa_auth_platform_interface: ^8.0.0-dev.70
-  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_core: ^8.0.0-dev.70
   zuraffa_session: ^8.0.0-dev.70
 
 dev_dependencies:
