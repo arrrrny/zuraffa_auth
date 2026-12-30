@@ -255,10 +255,10 @@ final class AuthToken implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 abstract interface class AuthTokenCopyWith {
   AuthToken call({
     String? accessToken,
-    String? refreshToken,
+    Object? refreshToken = _sentinel,
     String? tokenType,
-    int? expiresAt,
-    String? scope,
+    Object? expiresAt = _sentinel,
+    Object? scope = _sentinel,
   });
 }
 

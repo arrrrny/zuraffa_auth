@@ -247,7 +247,7 @@ abstract interface class AuthIdentityCopyWith {
     String? id,
     AuthProviderKind? provider,
     String? displayName,
-    String? email,
+    Object? email = _sentinel,
     String? subject,
   });
 }

@@ -14,9 +14,9 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  zorphy_annotation: ^3.11.4
+  zorphy_annotation: ^3.11.8
   zuraffa_auth_platform_interface: ^8.0.0-dev.72
-  zuraffa_core: ^8.0.0-dev.70
+  zuraffa_core: ^8.0.0-dev.72
   zuraffa_session: ^8.0.0-dev.72
 
 dev_dependencies:
@@ -25,10 +25,10 @@ dev_dependencies:
   coverage: ^1.15.1
   lints: ^6.0.0
   mocktail: ^1.0.5
-  zuraffa_mutation_test: ^2.0.7
+  zuraffa_mutation_test: ^2.0.11
   test: ^1.25.0
-  zorphy: ^3.11.4
-  zuraffa_mutation_gate: ^0.19.0
+  zorphy: ^3.11.8
+  zuraffa_mutation_gate: ^0.20.2
 
 repository: https://github.com/arrrrny/zuraffa_auth
 issue_tracker: https://github.com/arrrrny/zuraffa_auth/issues
