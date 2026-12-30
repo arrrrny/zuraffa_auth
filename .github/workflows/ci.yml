@@ -14,22 +14,25 @@ on:
   push:
     branches: [master, main]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   federated:
+    if: github.event.action != 'closed'
     name: Federated plugin gate
     uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@1526f2dce32b7d796953df1b388d9a11b2a83244
     with:
       test-concurrency: 2
 
   proof:
+    if: github.event.action != 'closed'
     name: Proof and TDD evidence
     runs-on: ubuntu-latest
     steps:
@@ -96,6 +99,7 @@ jobs:
           done
 
   quality:
+    if: github.event.action != 'closed'
     name: Coverage and API goldens
     runs-on: ubuntu-latest
     steps:
@@ -113,6 +117,7 @@ jobs:
         run: bash scripts/check_api.sh
 
   native:
+    if: github.event.action != 'closed'
     name: Native ${{ matrix.os }}
     strategy:
       fail-fast: false
