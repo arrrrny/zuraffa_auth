@@ -50,7 +50,6 @@ jobs:
     # with the same SHA-pinned caller contract as the daily sweep. The full
     # sweep above remains the schedule/dispatch gate.
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       statuses: write
