@@ -11,6 +11,11 @@ environment:
 workspace:
   - packages/zuraffa_auth
   - packages/zuraffa_auth/example
+  - packages/zuraffa_auth_ios/example
+  - packages/zuraffa_auth_android/example
+  - packages/zuraffa_auth_firebase/example
+  - packages/zuraffa_auth_macos/example
+  - packages/zuraffa_auth_platform_interface/example
   - packages/zuraffa_auth_platform_interface
   - packages/zuraffa_auth_android
   - packages/zuraffa_auth_ios

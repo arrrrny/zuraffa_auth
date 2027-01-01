@@ -1,13 +1,24 @@
-# zuraffa_auth_macos
+# zuraffa_auth_macos example
 
-macOS adapter for zuraffa_auth — local-authorization provider and data-protection Keychain store with partition-scoped writes.
+Offline self-verifying example exercising all 6 primary symbols exported by
+`package:zuraffa_auth_macos/zuraffa_auth_macos.dart` over a fake `ChannelInvoke`
+seam.
 
-## Usage
+## Run
 
-```dart
-import 'package:zuraffa_auth_macos/zuraffa_auth_macos.dart';
-
-void main() {
-  // zuraffa_auth_macos entrypoint
-}
+```bash
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+dart analyze --fatal-infos
+dart run
 ```
+
+## Coverage
+
+| Requirement | Public Surface | Assertions |
+| ----------- | -------------- | ---------- |
+| REQ-09 | `MacosAuthChannel`, `MacosAuthContext`, `MacosAuthException`, `MacosCredentialAuthProvider`, `MacosKeychainSessionStore`, `MacosSecureCredentialProvider` | Context & `dataProtection` propagation, partition-scoped writes & isolation, sign-in/refresh/sign-out, credential CRUD, `MacosAuthException` mapping |
+
+## Known Gaps & Workarounds
+
+None.

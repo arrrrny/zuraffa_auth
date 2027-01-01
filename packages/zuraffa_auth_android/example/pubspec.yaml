@@ -1,0 +1,21 @@
+name: zuraffa_auth_android_example
+description: Offline self-verifying example for zuraffa_auth_android.
+publish_to: none
+version: 8.0.0-dev.72
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  zuraffa_auth:
+    path: ../../zuraffa_auth
+  zuraffa_auth_android:
+    path: ../
+  zuraffa_auth_platform_interface:
+    path: ../../zuraffa_auth_platform_interface
+  zuraffa_core: ^8.0.0-dev.66
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.0

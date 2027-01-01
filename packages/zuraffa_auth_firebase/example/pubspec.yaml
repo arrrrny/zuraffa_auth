@@ -1,0 +1,27 @@
+name: zuraffa_auth_firebase_example
+description: Offline self-verifying Flutter example for zuraffa_auth_firebase.
+publish_to: none
+version: 8.0.0-dev.72
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  zuraffa_auth:
+    path: ../../zuraffa_auth
+  zuraffa_auth_firebase:
+    path: ../
+  zuraffa_auth_platform_interface:
+    path: ../../zuraffa_auth_platform_interface
+  zuraffa_core: ^8.0.0-dev.66
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
