@@ -4,6 +4,7 @@ name: Mutation
 # reports, off the pull-request path. Pinned to a commit.
 
 on:
+  pull_request:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
@@ -17,7 +18,10 @@ concurrency:
 
 jobs:
   mutation:
-    name: Mutation gate
+    name: Mutation gate (full, daily)
+    # The daily full-scope sweep; off the pull-request path, where the
+    # mutation-diff job grades the changed slice instead.
+    if: github.event_name != 'pull_request'
     # The reusable workflow's sharded `aggregate` job requests
     # `statuses: write` to record its full-scope certification, and GitHub
     # validates that request statically even for `mode: diff`, where the job
@@ -39,6 +43,23 @@ jobs:
       min-kill-rate: 100
       aggregate-shards: true
       certify: true
+
+  mutation-diff:
+    name: Mutation gate (diff, pull request)
+    # The PR slice gate: `mode: diff` grades only the changed slice of a PR
+    # with the same SHA-pinned caller contract as the daily sweep. The full
+    # sweep above remains the schedule/dispatch gate.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@ce86f31e0da2cd5aabe5571e5d39441bf2a78c01
+    with:
+      mode: diff
+      auto-scope: false
+      auto-workspace: true
+      min-kill-rate: 100
 
   mutation-package:
     # The 100% mutation gate over packages/zuraffa_auth's mutation-scope.xml:
