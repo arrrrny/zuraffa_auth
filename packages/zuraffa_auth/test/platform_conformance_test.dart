@@ -58,8 +58,16 @@ final class _AuthSubject implements ZfaPlatformConformanceSubject {
     return result.map<Object?>((payload) => payload);
   }
 
+  // The two shapes the platform boundary can deliver, declared so the
+  // suite's taxonomy check is not vacuous (zuraffa_core#362).
   @override
-  Map<Object, String> get platformErrors => const <Object, String>{};
+  Map<Object, String> get platformErrors => <Object, String>{
+    AppFailure.unexpected(
+      message: 'the platform refused the call',
+      code: zfaPlatformChannelErrorCode,
+    ): zfaPlatformChannelErrorCode,
+    StateError('no Auth host is registered'): zfaPlatformNativeErrorCode,
+  };
 
   @override
   ZfaPlatformPort? registerWith() {
