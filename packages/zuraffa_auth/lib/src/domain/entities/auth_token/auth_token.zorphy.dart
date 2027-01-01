@@ -32,6 +32,9 @@ final class AuthToken implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 
   static const AuthTokenLenses lenses = AuthTokenLenses();
 
+  static const ZorphyValueDescriptor<AuthToken> descriptor =
+      _AuthTokenDescriptor._();
+
   static const String accessTokenPointer = '/accessToken';
 
   static const String refreshTokenPointer = '/refreshToken';
@@ -252,10 +255,10 @@ final class AuthToken implements ZorphyValueBase, ZorphyBoundedWireEncodable {
 abstract interface class AuthTokenCopyWith {
   AuthToken call({
     String? accessToken,
-    String? refreshToken,
+    Object? refreshToken = _sentinel,
     String? tokenType,
-    int? expiresAt,
-    String? scope,
+    Object? expiresAt = _sentinel,
+    Object? scope = _sentinel,
   });
 }
 
@@ -493,4 +496,64 @@ abstract final class AuthTokenFields {
 
   static AuthToken _setScope(AuthToken root, String? value) =>
       root.copyWith(scope: value);
+}
+
+/// The reflection-free value descriptor for [AuthToken] (arrrrny/zorphy#1167).
+final class _AuthTokenDescriptor implements ZorphyValueDescriptor<AuthToken> {
+  const _AuthTokenDescriptor._();
+
+  String get typeName {
+    return 'AuthToken';
+  }
+
+  List<Field<AuthToken, Object?>> get fields {
+    return [
+      Field<AuthToken, Object?>(
+        'accessToken',
+        (entity) => entity.accessToken,
+        (entity, value) => entity.copyWith(accessToken: value as String),
+      ),
+      Field<AuthToken, Object?>(
+        'refreshToken',
+        (entity) => entity.refreshToken,
+        (entity, value) => entity.copyWith(refreshToken: value as String?),
+      ),
+      Field<AuthToken, Object?>(
+        'tokenType',
+        (entity) => entity.tokenType,
+        (entity, value) => entity.copyWith(tokenType: value as String),
+      ),
+      Field<AuthToken, Object?>(
+        'expiresAt',
+        (entity) => entity.expiresAt,
+        (entity, value) => entity.copyWith(expiresAt: value as int?),
+      ),
+      Field<AuthToken, Object?>(
+        'scope',
+        (entity) => entity.scope,
+        (entity, value) => entity.copyWith(scope: value as String?),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(AuthToken entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<AuthToken> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return AuthToken.fromWire(raw, mode: mode);
+  }
+
+  Field<AuthToken, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

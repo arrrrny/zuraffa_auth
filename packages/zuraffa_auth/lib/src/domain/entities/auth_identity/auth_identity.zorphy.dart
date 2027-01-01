@@ -33,6 +33,9 @@ final class AuthIdentity
 
   static const AuthIdentityLenses lenses = AuthIdentityLenses();
 
+  static const ZorphyValueDescriptor<AuthIdentity> descriptor =
+      _AuthIdentityDescriptor._();
+
   static const String idPointer = '/id';
 
   static const String providerPointer = '/provider';
@@ -244,7 +247,7 @@ abstract interface class AuthIdentityCopyWith {
     String? id,
     AuthProviderKind? provider,
     String? displayName,
-    String? email,
+    Object? email = _sentinel,
     String? subject,
   });
 }
@@ -482,4 +485,65 @@ abstract final class AuthIdentityFields {
 
   static AuthIdentity _setSubject(AuthIdentity root, String value) =>
       root.copyWith(subject: value);
+}
+
+/// The reflection-free value descriptor for [AuthIdentity] (arrrrny/zorphy#1167).
+final class _AuthIdentityDescriptor
+    implements ZorphyValueDescriptor<AuthIdentity> {
+  const _AuthIdentityDescriptor._();
+
+  String get typeName {
+    return 'AuthIdentity';
+  }
+
+  List<Field<AuthIdentity, Object?>> get fields {
+    return [
+      Field<AuthIdentity, Object?>(
+        'id',
+        (entity) => entity.id,
+        (entity, value) => entity.copyWith(id: value as String),
+      ),
+      Field<AuthIdentity, Object?>(
+        'provider',
+        (entity) => entity.provider,
+        (entity, value) => entity.copyWith(provider: value as AuthProviderKind),
+      ),
+      Field<AuthIdentity, Object?>(
+        'displayName',
+        (entity) => entity.displayName,
+        (entity, value) => entity.copyWith(displayName: value as String),
+      ),
+      Field<AuthIdentity, Object?>(
+        'email',
+        (entity) => entity.email,
+        (entity, value) => entity.copyWith(email: value as String?),
+      ),
+      Field<AuthIdentity, Object?>(
+        'subject',
+        (entity) => entity.subject,
+        (entity, value) => entity.copyWith(subject: value as String),
+      ),
+    ];
+  }
+
+  Map<String, Object?> toWire(AuthIdentity entity) {
+    return entity.toWire();
+  }
+
+  ZorphyBoundaryResult<AuthIdentity> fromWire(
+    Map<String, Object?> raw, {
+    ZorphyWireMode mode = ZorphyWireMode.tolerant,
+  }) {
+    return AuthIdentity.fromWire(raw, mode: mode);
+  }
+
+  Field<AuthIdentity, Object?>? fieldByPath(String jsonPointer) {
+    final name = jsonPointer.startsWith('/')
+        ? jsonPointer.substring(1)
+        : jsonPointer;
+    for (final field in fields) {
+      if (field.name == name) return field;
+    }
+    return null;
+  }
 }

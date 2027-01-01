@@ -34,6 +34,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     refreshFailed (static method: AppFailure Function(String))
     unknownProvider (static method: AppFailure Function(String))
   AuthIdentity (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    descriptor (static const getter: ZorphyValueDescriptor<AuthIdentity>)
     displayNamePointer (static const getter: String = '/displayName')
     emailPointer (static const getter: String = '/email')
     idPointer (static const getter: String = '/id')
@@ -56,7 +57,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   AuthIdentityCopyWith (class extends Object, abstract, interface):
-    call (method: AuthIdentity Function({String? displayName, String? email, String? id, AuthProviderKind? provider, String? subject}))
+    call (method: AuthIdentity Function({String? displayName, Object? email, String? id, AuthProviderKind? provider, String? subject}))
   AuthIdentityFields (class extends Object, abstract, final):
     all (static getter: List<ZorphyField<AuthIdentity, Object?>>)
     displayName (static const getter: ZorphyField<AuthIdentity, String>)
@@ -193,6 +194,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     validMap (static method: Map<String, Object?> Function({int seed = 0}))
   AuthToken (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
     accessTokenPointer (static const getter: String = '/accessToken')
+    descriptor (static const getter: ZorphyValueDescriptor<AuthToken>)
     expiresAtPointer (static const getter: String = '/expiresAt')
     lenses (static const getter: AuthTokenLenses = AuthTokenLenses())
     refreshTokenPointer (static const getter: String = '/refreshToken')
@@ -214,7 +216,7 @@ package:zuraffa_auth/zuraffa_auth.dart:
     toString (method: String Function())
     toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
   AuthTokenCopyWith (class extends Object, abstract, interface):
-    call (method: AuthToken Function({String? accessToken, int? expiresAt, String? refreshToken, String? scope, String? tokenType}))
+    call (method: AuthToken Function({String? accessToken, Object? expiresAt, Object? refreshToken, Object? scope, String? tokenType}))
   AuthTokenFields (class extends Object, abstract, final):
     accessToken (static const getter: ZorphyField<AuthToken, String>)
     all (static getter: List<ZorphyField<AuthToken, Object?>>)
@@ -420,46 +422,46 @@ dart:core:
   String (referenced)
   bool (referenced)
   int (referenced)
-package:zorphy_annotation/src/archetype_bases.dart (^3.11.4):
+package:zorphy_annotation/src/archetype_bases.dart (^3.11.8):
   ZorphyBoundedWireEncodable (referenced)
   ZorphyEntityBase (referenced)
   ZorphyValueBase (referenced)
-package:zorphy_annotation/src/boundary.dart (^3.11.4):
+package:zorphy_annotation/src/boundary.dart (^3.11.8):
   ZorphyBoundaryResult (referenced)
-package:zorphy_annotation/src/lens.dart (^3.11.4):
+package:zorphy_annotation/src/lens.dart (^3.11.8):
   ZorphyLens (referenced)
-package:zorphy_annotation/src/patch.dart (^3.11.4):
+package:zorphy_annotation/src/patch.dart (^3.11.8):
   PatchValue (referenced)
   ZorphyPatch (referenced)
-package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.11.8):
   ZorphySingleKeyDescriptor (referenced)
   ZorphyValueDescriptor (referenced)
-package:zorphy_annotation/src/zorphy_field.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_field.dart (^3.11.8):
   ZorphyField (referenced)
-package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.4):
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.11.8):
   ZorphyWireMode (referenced)
-package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.66):
+package:zuraffa_auth_platform_interface/src/auth_platform_port.dart (^8.0.0-dev.72):
   AuthPlatformPort (referenced)
-package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.72):
   ZfaBootstrapBuilder (referenced)
   ZfaModule (referenced)
-package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.72):
   ZfaTypeRegistry (referenced)
-package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.72):
   ZfaContext (referenced)
-package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.72):
   AppFailure (referenced)
-package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/network_failure_reason.dart (^8.0.0-dev.72):
   NetworkFailureReason (referenced)
-package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.72):
   Result (referenced)
-package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.66):
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.72):
   ZfaPlatformPortRegistry (referenced)
-package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/in_memory_session_store.dart (^8.0.0-dev.72):
   InMemorySessionStore (see above)
-package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/session_failure.dart (^8.0.0-dev.72):
   SessionFailures (see above)
-package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.72):
   CookieRecord (see above)
   CookieRecordCopyWith (referenced)
   CookieRecordLenses (referenced)
@@ -469,16 +471,16 @@ package:zuraffa_session/src/v8/session_material.dart (^8.0.0-dev.66):
   StorageRecord (see above)
   StorageRecordCopyWith (referenced)
   StorageRecordLenses (referenced)
-package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/session_metadata.dart (^8.0.0-dev.72):
   SessionMeta (see above)
   SessionMetaCopyWith (referenced)
   SessionMetaLenses (referenced)
   SessionMetaExpiry (see above)
-package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/session_service.dart (^8.0.0-dev.72):
   SessionService (see above)
-package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/session_snapshot.dart (^8.0.0-dev.72):
   SessionSnapshot (see above)
   SessionSnapshotCopyWith (referenced)
   SessionSnapshotLenses (referenced)
-package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.66):
+package:zuraffa_session/src/v8/session_store_port.dart (^8.0.0-dev.72):
   SessionStorePort (see above)

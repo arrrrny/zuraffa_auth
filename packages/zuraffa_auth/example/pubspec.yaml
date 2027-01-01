@@ -1,7 +1,7 @@
 name: zuraffa_auth_example
 description: "Demonstrates every zuraffa_auth operation end to end on android, ios and macos."
 publish_to: 'none'
-version: 8.0.0-dev.66
+version: 8.0.0-dev.72
 resolution: workspace
 
 environment:
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zuraffa_core: ^8.0.0-dev.66
+  zuraffa_core: ^8.0.0-dev.72
   zuraffa_auth:
     path: ../
   # WORKAROUND(federated-plugin-endorsement): https://github.com/arrrrny/zuraffa_auth/issues/65 — .workarounds/federated-plugin-endorsement/workaround.md

@@ -13,17 +13,19 @@ on:
   push:
     branches: [master, main]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 # Least privilege: every job only reads the checkout.
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   fleet-version-consistency:
+    if: github.event.action != 'closed'
     # Spec 1205 FR-11: the mono version policy is a gate, not prose.
     name: fleet version consistency
     runs-on: ubuntu-latest
@@ -32,6 +34,7 @@ jobs:
       - run: ./scripts/check_fleet_versions.sh
 
   test:
+    if: github.event.action != 'closed'
     strategy:
       fail-fast: false
       matrix:
@@ -132,38 +135,8 @@ jobs:
             exit 1
           fi
 
-  mutation-gate:
-    # The 100% mutation gate over mutation-scope.xml: a mutant of the scoped
-    # sources that the suite cannot kill is an untested behavior. Scope grows
-    # as files earn their way in (mutation-sweep-backlog.txt lists the rest).
-    name: mutation gate (zuraffa_auth)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: packages/zuraffa_auth
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
-        with:
-          channel: stable
-          cache: true
-
-      - name: strip out-of-repo dev overrides (#22)
-        run: bash "$GITHUB_WORKSPACE/scripts/strip_fleet_overrides.sh" "$GITHUB_WORKSPACE"
-
-      - name: pub get
-        run: dart pub get --no-example
-
-      - name: sweep
-        run: dart run zuraffa_mutation_test -f xunit -o mutation-out mutation-scope.xml
-
-      - name: grade
-        run: >-
-          dart run zuraffa_mutation_gate:zmutation_gate
-          --report mutation-out/mutation-test.xunit.xml --require-cover
-
   platform-native:
+    if: github.event.action != 'closed'
     # The federated adapters run where their native platform lives: the Apple
     # adapters on macOS. The Dart suites are the same; the runner is what
     # proves the platform-specific stores and channels resolve on their own

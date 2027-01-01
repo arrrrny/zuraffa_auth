@@ -963,7 +963,11 @@ abstract final class AuthSessionFields {
 
 /// The reflection-free descriptor for [AuthSession] (issue #251).
 final class _AuthSessionDescriptor
-    implements ZorphySingleKeyDescriptor<AuthSession> {
+    implements
+        ZorphySingleKeyDescriptor<AuthSession>,
+        ZorphyPatchWireDecodable<AuthSession>,
+        ZorphyKeyMapDigestible<AuthSession>,
+        ZorphySingleKeyDigestible<AuthSession> {
   const _AuthSessionDescriptor._();
 
   String get typeName {
@@ -1014,6 +1018,13 @@ final class _AuthSessionDescriptor
     final text = value == null ? '' : value.toString();
     final tag = value == null ? '~' : '=';
     return '${field.length}:$field^@$tag${text.length}:$text|';
+  }
+
+  String keyDigestOf(Object key) {
+    if (key is! String) {
+      throw ArgumentError.value(key, 'id', 'expected String');
+    }
+    return _keySegment('id', key);
   }
 
   Object? keyComponent(AuthSession entity, String field) {
@@ -1097,6 +1108,31 @@ final class _AuthSessionDescriptor
     ZorphyWireMode mode = ZorphyWireMode.tolerant,
   }) {
     return AuthSession.fromWire(raw, mode: mode);
+  }
+
+  ZorphyBoundaryResult<ZorphyPatch<AuthSession>> patchFromWire(
+    Map<String, Object?> raw,
+  ) {
+    return AuthSessionPatch.fromWire(
+      raw,
+    ).fold<ZorphyBoundaryResult<ZorphyPatch<AuthSession>>>(
+      (value) => BoundaryOk<ZorphyPatch<AuthSession>>(value),
+      (error) => BoundaryErr<ZorphyPatch<AuthSession>>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
+  }
+
+  ZorphyBoundaryResult<String> keyDigestFromMap(Map<String, Object?> key) {
+    final decoded = decodeKey(key);
+    return decoded.fold<ZorphyBoundaryResult<String>>(
+      (value) => BoundaryOk<String>(_keySegment('id', value)),
+      (error) => BoundaryErr<String>(
+        targetType: error.targetType,
+        violations: error.violations,
+      ),
+    );
   }
 
   Object principalKeyOf(AuthSession entity) {

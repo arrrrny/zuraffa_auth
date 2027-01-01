@@ -137,6 +137,6 @@ void main() {
         ),
       ),
     );
-    expect(source, contains('mode: diff'));
+    expect(source, contains('mode: sharded'));
   });
 }
