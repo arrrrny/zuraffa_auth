@@ -1,7 +1,7 @@
 name: zuraffa_auth_firebase_example
 description: Offline self-verifying Flutter example for zuraffa_auth_firebase.
 publish_to: none
-version: 8.0.0-dev.66
+version: 8.0.0-dev.72
 resolution: workspace
 
 environment:

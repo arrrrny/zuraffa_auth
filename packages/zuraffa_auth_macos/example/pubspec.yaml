@@ -1,7 +1,7 @@
 name: zuraffa_auth_macos_example
 description: Offline self-verifying example for zuraffa_auth_macos.
 publish_to: none
-version: 8.0.0-dev.66
+version: 8.0.0-dev.72
 resolution: workspace
 
 environment:
