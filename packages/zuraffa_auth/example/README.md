@@ -46,13 +46,3 @@ flutter run
 | REQ-09 | `zuraffa_auth_macos` | `MacosAuthChannel`, `MacosAuthContext`, `MacosAuthException`, `MacosCredentialAuthProvider`, `MacosKeychainSessionStore`, `MacosSecureCredentialProvider` | Partition-scoped writes, `dataProtection`, credential CRUD, `MacosAuthException` mapping |
 | REQ-10 | `zuraffa_auth_firebase` | `FirebaseAuthChannel`, `FirebasePluginsGateway` (+ 5 re-exports) | Re-export identity parity with `zuraffa_auth`, offline `protocolCode`, channel call/events |
 | REQ-11 | All 6 `example/` dirs | `ZuraffaAuthExampleApp`, `DemoAuthProvider`, `AuthPage`, pub.dev example metadata | Valid `publish_to: none` + `path: ../` across all 6 packages, accurate API docs, widget + headless verification tests |
-
-## Known Gaps & Workarounds
-
-- **[arrrrny/zuraffa_auth#65](https://github.com/arrrrny/zuraffa_auth/issues/65)** —
-  `zuraffa_auth` endorses `default_package: zuraffa_auth_android/ios/macos`,
-  but those siblings are pure-Dart packages without
-  `flutter.plugin.implements: zuraffa_auth`, causing repeated Flutter plugin
-  warnings during `pub get`/`analyze`/`test`. Examples wire siblings directly
-  via relative `path:` dependencies. Tracked in
-  `.workarounds/federated-plugin-endorsement/workaround.md`.

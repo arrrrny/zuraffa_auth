@@ -13,10 +13,6 @@ dependencies:
   zuraffa_core: ^8.0.0-dev.72
   zuraffa_auth:
     path: ../
-  # WORKAROUND(federated-plugin-endorsement): https://github.com/arrrrny/zuraffa_auth/issues/65 — .workarounds/federated-plugin-endorsement/workaround.md
-  # This example participates in the root workspace (`resolution: workspace`).
-  # Wiring every sibling explicitly by relative path lets the headless
-  # verification suite exercise the entire federated plugin family offline.
   zuraffa_auth_platform_interface:
     path: ../../zuraffa_auth_platform_interface
   zuraffa_auth_android:
