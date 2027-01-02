@@ -48,8 +48,13 @@ jobs:
       - name: Resolve
         run: flutter pub get
       - name: Activate the proof toolchain
+        # Pinned: zuraffa_codegen 8.0.0-dev.76..79 do not compile (duplicate
+        # `Field` import from code_builder and zorphy_annotation in
+        # lib/src/self_host + core/builder/factories). Bump with the next
+        # clean dev release once upstream fixes it (see the
+        # zuraffa_codegen dev.76+ compile regression).
         run: |
-          dart pub global activate zuraffa_codegen '^8.0.0-dev.51'
+          dart pub global activate zuraffa_codegen 8.0.0-dev.75
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
       - name: Proof (workspace root)
         run: zfa proof check
