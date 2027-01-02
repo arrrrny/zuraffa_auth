@@ -49,10 +49,6 @@ flutter run
 
 ## Known Gaps & Workarounds
 
-- **[arrrrny/zuraffa_auth#65](https://github.com/arrrrny/zuraffa_auth/issues/65)** —
-  `zuraffa_auth` endorses `default_package: zuraffa_auth_android/ios/macos`,
-  but those siblings are pure-Dart packages without
-  `flutter.plugin.implements: zuraffa_auth`, causing repeated Flutter plugin
-  warnings during `pub get`/`analyze`/`test`. Examples wire siblings directly
-  via relative `path:` dependencies. Tracked in
-  `.workarounds/federated-plugin-endorsement/workaround.md`.
+- **Resolved by #67** — `zuraffa_auth` no longer endorses `default_package`
+  for the pure-Dart adapters. The examples still wire the siblings explicitly
+  via relative `path:` dependencies, which remains required.
